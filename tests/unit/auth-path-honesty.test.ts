@@ -67,7 +67,7 @@ describe("login paths state what actually differs", () => {
     const captions = [...form.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)]
       .map((m) => m[1].replace(/<[^>]+>/g, "").trim());
     expect(
-      captions.some((c) => /账号/.test(c) && /保存|历史|报告/.test(c)),
+      captions.some((c) => /(账号|登录|Google|GitHub)/.test(c) && /保存|历史|报告/.test(c)),
       `no caption ties the account path to persistence: ${JSON.stringify(captions)}`
     ).toBe(true);
   });

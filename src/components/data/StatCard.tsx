@@ -22,23 +22,22 @@ export function StatCard({ label, value, hint, icon, progress, className }: Stat
   return (
     <div
       className={cn(
-        "rounded-xl border border-slate-200/70 bg-white p-6 shadow-sm",
+        "rounded-xl border border-[var(--interve-border)] bg-white p-5",
         className
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {icon && (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center text-[var(--interve-text-secondary)] [&_svg]:h-4 [&_svg]:w-4">
             {icon}
           </span>
         )}
-        {/* F5: label slate-500 (4.8:1 on white) — slate-400 eyebrow failed axe color-contrast. */}
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
+        <p className="text-ui-sm font-normal text-[var(--interve-text-secondary)]">{label}</p>
       </div>
-      <p className="mt-4 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
+      <p className="mt-3 text-ui-2xl font-medium leading-none tabular-nums text-[var(--interve-text-title)]">{value}</p>
       {typeof progress === "number" && (
         <div
-          className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+          className="mt-4 h-1 w-full overflow-hidden rounded-full bg-[var(--interve-bg-accent)]"
           role="progressbar"
           aria-valuenow={Math.round(progress)}
           aria-valuemin={0}
@@ -46,12 +45,12 @@ export function StatCard({ label, value, hint, icon, progress, className }: Stat
           aria-label={`${label}进度`}
         >
           <div
-            className="h-full rounded-full bg-emerald-500 transition-all"
+            className="h-full rounded-full bg-[var(--interve-brand-accent)] transition-[width] duration-300 ease-[var(--ease-primary)]"
             style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
           />
         </div>
       )}
-      {hint && <p className="mt-3 text-sm leading-6 text-slate-500">{hint}</p>}
+      {hint && <p className="mt-2 text-xs leading-5 text-[var(--interve-text-secondary)]">{hint}</p>}
     </div>
   );
 }

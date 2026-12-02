@@ -40,6 +40,7 @@ describe("board-state key ownership", () => {
       "interve_scratchpad_content",
       "interve_scratchpad_mode",
       "interve_scratchpad_logs",
+      "interve_scratchpad_validation",
       "interve_system_design_content",
     ]);
   });

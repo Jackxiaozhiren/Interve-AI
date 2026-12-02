@@ -104,7 +104,10 @@ describe("the architecture doc's route line matches the tree", () => {
     // splitter turns "`csp-report` (report-only, no session to check)" into a
     // token that matches nothing and reads as a passing check.
     const clause = /the exceptions are([^(]*(?:\([^)]*\)[^.(]*)*)\./i.exec(doc.replace(/\s+/g, " "));
-    const named = clause ? [...clause[1].matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]).sort() : [];
+    // Lanes can be nested (`billing/webhook`), so the name pattern carries the
+    // slash. The first version read `[a-z0-9-]+` and silently dropped the nested
+    // lane from the doc's own list, reporting a mismatch it could not fix.
+    const named = clause ? [...clause[1].matchAll(/`([a-z0-9/-]+)`/g)].map((m) => m[1]).sort() : [];
     expect(clause, "the sentence that names the exceptions is gone").not.toBeNull();
     expect(named, `lanes the doc names (${named.join(", ")}) vs the tree (${UNGUARDED.join(", ")})`).toEqual(
       [...UNGUARDED].sort()

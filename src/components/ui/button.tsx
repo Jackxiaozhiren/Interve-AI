@@ -4,28 +4,25 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors duration-300 outline-none select-none focus-visible:border-sky-400 focus-visible:ring-3 focus-visible:ring-sky-400/20 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors duration-150 outline-none select-none focus-visible:border-[var(--interve-brand-accent)] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-gradient-to-b from-sky-400 to-sky-500 text-white interve-shadow-xs hover:interve-shadow-card ring-1 ring-sky-300/50",
-        // S2 (2026-11-21): the two variants InterveButton carried that the
-        // stock set lacked. primary is the light brand surface with brand
-        // text; text is the borderless tinted link-button. danger maps onto
-        // destructive through the compat layer in interve-ui/button.
+        default: "bg-[var(--interve-text-title)] text-white hover:bg-[#3A3630] active:bg-[#55504A]",
+        // primary = the one emphasis color, used rarely (main action / selection).
         primary:
-          "bg-[var(--interve-brand-surface)] text-[var(--interve-brand-accent)] hover:bg-[#D6E4FF] hover:interve-shadow-button active:bg-[#BFDBFF] disabled:bg-[#F2F3F5] disabled:text-[var(--interve-text-disabled)] disabled:shadow-none",
-        text: "bg-transparent text-[var(--interve-brand-accent)] hover:bg-[var(--interve-brand-surface)] active:bg-[#D6E4FF] disabled:text-[var(--interve-text-disabled)] disabled:bg-transparent",
+          "bg-[var(--interve-brand-accent)] text-white hover:bg-[#1B4B8F] active:bg-[#1B4B8F] disabled:bg-[var(--interve-bg-accent)] disabled:text-[var(--interve-text-disabled)]",
+        text: "bg-transparent text-[var(--interve-brand-accent)] hover:bg-[var(--interve-bg-accent)] disabled:text-[var(--interve-text-disabled)]",
         outline:
-          "glass hover:bg-sky-50/50 hover:text-sky-900 interve-shadow-xs border border-zinc-200/50",
+          "bg-white text-[var(--interve-text-title)] border border-[var(--interve-border)] hover:bg-[var(--interve-bg-secondary)]",
         secondary:
-          "bg-zinc-100 text-zinc-900 hover:bg-zinc-200/80 border border-zinc-200/50",
+          "bg-[var(--interve-bg-secondary)] text-[var(--interve-text-title)] border border-[var(--interve-border)] hover:bg-[var(--interve-bg-accent)]",
         ghost:
-          "hover:bg-zinc-100/60 hover:text-zinc-900",
+          "hover:bg-[var(--interve-bg-secondary)] text-[var(--interve-text-body)]",
         destructive:
-          "bg-rose-500 text-white hover:bg-rose-600 focus-visible:border-rose-500/50 focus-visible:ring-rose-500/30 interve-shadow-xs",
-        link: "text-sky-600 underline-offset-4 hover:underline",
-        glass: "interve-glass-heavy hover:bg-white/90 hover:interve-shadow-card",
+          "bg-[var(--interve-danger-text)] text-white hover:bg-[#8E1B21]",
+        link: "text-[var(--interve-brand-accent)] underline-offset-4 hover:underline",
+        glass: "interve-glass-heavy text-[var(--interve-text-title)] hover:bg-[var(--interve-bg-secondary)]",
       },
       size: {
         default:
@@ -57,10 +54,7 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(
-        "interve-hoverable interve-focus-glow",
-        buttonVariants({ variant, size, className })
-      )}
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
   );

@@ -66,8 +66,6 @@ export const InterveButton = React.forwardRef<
         size={SIZE_MAP[size]}
         className={cn(
           "inline-flex items-center justify-center font-medium select-none",
-          "interve-focus-glow will-change-transform",
-          variant === "primary" ? "interve-hoverable-primary" : "interve-hoverable",
           className
         )}
         {...props}

@@ -15,22 +15,22 @@ export function HomeNav() {
       transparent
       logo={
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-[var(--interve-brand-accent)] to-[#6AA1FF] flex items-center justify-center interve-shadow-sm">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--interve-brand-accent)]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
             </svg>
           </div>
-          <span className="font-semibold text-ui-base tracking-tight text-[var(--interve-text-title)]">Interve AI</span>
+          <span className="text-base font-medium text-[var(--interve-text-title)]">Interve AI</span>
         </Link>
       }
       actions={
         <>
-          <Link href="/login">
-            <InterveButton variant="text" size="sm">登录</InterveButton>
-          </Link>
-          <Link href="/signup">
-            <InterveButton variant="primary" size="sm" className="interve-shadow-sm">免费开始</InterveButton>
-          </Link>
+            <Link href="/login">
+              <InterveButton variant="text" size="sm">登录</InterveButton>
+            </Link>
+            <Link href="/signup">
+              <InterveButton variant="primary" size="sm">免费开始</InterveButton>
+            </Link>
         </>
       }
     >

@@ -18,7 +18,6 @@ import { APP_VERSION } from "../../src/lib/app-version";
 import { walkRepo } from "./repo-tree";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
-const HEROS = ["src/components/home/HeroSection.tsx", "src/app/landing/page.tsx"];
 
 const read = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
 
@@ -54,14 +53,8 @@ describe("no copy may carry a version of its own", () => {
   });
 });
 
-describe("both heroes render from the one constant", () => {
-  it.each(HEROS)("%s interpolates instead of retyping", (rel) => {
-    expect(read(rel)).toMatch(/Interve AI v\$\{APP_VERSION\}/);
-  });
-
-  it("has both files importing the owner", () => {
-    for (const rel of HEROS) {
-      expect(read(rel)).toMatch(/from "@\/lib\/app-version"/);
-    }
-  });
-});
+// The launch badge was removed from both heroes in the 2026-11 visual pass:
+// a version number on a marketing hero is decoration, not a claim a visitor
+// can verify. The invariants that remain are the important ones — the shared
+// constant matches package.json, and no copy invents a version of its own.
+// This arm is therefore retired rather than weakened to accept either shape.

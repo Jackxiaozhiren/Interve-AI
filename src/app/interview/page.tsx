@@ -15,6 +15,8 @@ import { loopBadge } from "@/lib/interview/difficulty-label";
 import { useVADInterruption } from "@/hooks/useVADInterruption";
 import { useInterviewSettlement } from "@/components/interview/useInterviewSettlement";
 import { usePageVisibility } from "@/hooks/usePageVisibility";
+import { CASES, caseDataContextText } from "@/lib/case-bank";
+import { DataContextDrawer } from "@/components/interview/DataContextDrawer";
 
 import {
   RoomView, useRoomWorkState, useRoomPanels, useInterviewTelemetry, useModelRuntime,
@@ -31,6 +33,9 @@ function InterviewRoomContent() {
   const setupContext = searchParams?.get('context') || '';
   const framework = searchParams?.get('framework') || 'general';
   const testMode = searchParams?.get('testMode') === 'true';
+  const caseId = searchParams?.get('caseId');
+  const activeCase = caseId ? CASES.find((c) => c.id === caseId) ?? null : null;
+  const [dataDrawerOpen, setDataDrawerOpen] = useState(false);
 
   // S4: the room's state slices live in room/ hooks. Each slice moved
   // verbatim — same states, same refs, same effects — so the page keeps only
@@ -136,6 +141,13 @@ function InterviewRoomContent() {
     messages,
     framework,
     interviewType: searchParams?.get("interviewType") || undefined,
+    dataContext: activeCase ? caseDataContextText(activeCase) : undefined,
+    codeChallenge: activeCase?.codeChallenge,
+    tables: activeCase?.tables,
+    reviewLanguage: (() => {
+      const value = searchParams?.get("reviewLanguage");
+      return value === "en" || value === "bilingual" ? value : "zh";
+    })(),
     wpm,
     fillerWordsCount,
     searchParams,
@@ -213,7 +225,17 @@ function InterviewRoomContent() {
   });
 
   return (
-    <RoomView
+    <>
+      {activeCase && (
+        <div className="fixed right-4 top-20 z-40 w-[min(92vw,440px)] shadow-xl">
+          <DataContextDrawer
+            caseItem={activeCase}
+            open={dataDrawerOpen}
+            onToggle={() => setDataDrawerOpen((v) => !v)}
+          />
+        </div>
+      )}
+      <RoomView
       vm={{
         ...work, ...panels, ...model,
         thinkCountdown, setThinkCountdown,
@@ -232,8 +254,11 @@ function InterviewRoomContent() {
         settlement: { isEnding, handleEndCall, saveFailure, isRetrying, retrySave, leaveWithoutSaving },
         sendFailure,
         framework,
+        codeChallenge: activeCase?.codeChallenge,
+        tables: activeCase?.tables,
       }}
-    />
+      />
+    </>
   );
 }
 

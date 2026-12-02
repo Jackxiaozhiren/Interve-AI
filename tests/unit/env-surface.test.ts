@@ -65,6 +65,12 @@ const REQUIRED_SECRET_TYPE = [
   // Not read via process.env anywhere: @ai-sdk/google's default provider reads
   // it itself, which is exactly how it escaped the scan above.
   "GOOGLE_GENERATIVE_AI_API_KEY",
+  // Route A BYOK + cloud billing. All are server-only; none is NEXT_PUBLIC_*.
+  "ANTHROPIC_API_KEY",
+  "OLLAMA_API_KEY",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
+  "SUPABASE_SERVICE_ROLE_KEY",
 ];
 
 const CREDENTIAL_SHAPED = /(?:_API_KEY|_SECRET|_TOKEN)$/;

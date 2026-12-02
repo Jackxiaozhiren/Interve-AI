@@ -14,10 +14,13 @@ import { describeApiFailure, readApiJson } from "@/lib/api/read-response";
 import {
   readScratchpadContent,
   readScratchpadMode,
+  writeCodeValidation,
   writeScratchpadContent,
   writeScratchpadLogs,
   writeScratchpadMode,
 } from "@/lib/interview/board-state";
+import { validateCode, type CodeValidation } from "@/lib/code-check/validator";
+import type { CodeChallenge, DataTable } from "@/lib/code-check/types";
 
 const Editor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -33,13 +36,21 @@ interface TechnicalScratchpadProps {
   isOpen: boolean;
   onClose: () => void;
   problemStatement?: string | null;
+  /** Present only for benchmark cases that ship a deterministic local challenge. */
+  codeChallenge?: CodeChallenge;
+  tables?: DataTable[];
 }
 
-export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({ isOpen, onClose, problemStatement }: TechnicalScratchpadProps) {
+export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({
+  isOpen, onClose, problemStatement, codeChallenge, tables,
+}: TechnicalScratchpadProps) {
   const [mode, setMode] = useState<"code" | "notes">("code");
   const [content, setContent] = useState("");
   const [copied, setCopied] = useState(false);
-  const [language, setLanguage] = useState("javascript");
+  const [validation, setValidation] = useState<CodeValidation | null>(null);
+  const [language, setLanguage] = useState(() =>
+    codeChallenge?.language === "sql" ? "sql" : codeChallenge?.language === "python" ? "python" : "javascript"
+  );
   const [editorTheme, setEditorTheme] = useState<"light" | "vs-dark">("light");
   
   // AI Analysis State
@@ -196,6 +207,19 @@ export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({ isO
     writeScratchpadMode(mode);
   }, [mode]);
 
+  /**
+   * V3: the same browser-only validator the demo uses. No network call, no
+   * server-side execution — structured assertions and a read-only SELECT
+   * subset only. The outcome is stored with the exact buffer it describes so
+   * settlement can refuse to attach a stale result to edited code.
+   */
+  const runValidation = () => {
+    if (!codeChallenge) return;
+    const next = validateCode(content, codeChallenge, tables ?? []);
+    setValidation(next);
+    writeCodeValidation(content, next);
+  };
+
   const handleCopy = async () => {
     const copiedOk = await copyTextToClipboard(content);
     if (!copiedOk) {
@@ -313,10 +337,22 @@ export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({ isO
                     <option value="javascript">JavaScript</option>
                     <option value="typescript">TypeScript</option>
                     <option value="python">Python</option>
+                    <option value="sql">SQL</option>
                     <option value="java">Java</option>
                     <option value="cpp">C++</option>
                   </select>
                   <div className="h-6 w-px bg-slate-300 mx-1"></div>
+                  {codeChallenge && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={runValidation}
+                      data-testid="interview-validate"
+                      className="h-10 px-4 font-bold tracking-wide"
+                    >
+                      运行校验
+                    </Button>
+                  )}
                   {isRunning ? (
                     <Button
                       onClick={stopExecution}
@@ -378,7 +414,25 @@ export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({ isO
                     }
                   />
                 </div>
-                
+
+                {codeChallenge && validation && (
+                  <div
+                    className="shrink-0 border-t border-slate-200 bg-white px-4 py-3 text-xs"
+                    data-testid="interview-validation-result"
+                    aria-live="polite"
+                  >
+                    <p className={`font-bold ${validation.ok ? "text-emerald-700" : "text-amber-700"}`}>
+                      {validation.ok ? "校验通过" : "校验未通过"} · {validation.mode === "sql" ? "只读 SELECT 子集" : "结构化断言"}
+                    </p>
+                    {validation.error && <p className="mt-1 text-rose-700">{validation.error}</p>}
+                    {validation.checks.map((check) => (
+                      <p key={check.id} className="mt-1 text-slate-600">
+                        · {check.label}：{check.passed ? "通过" : check.detail}
+                      </p>
+                    ))}
+                  </div>
+                )}
+
                 {/* Terminal Pane */}
                 <AnimatePresence>
                   {isTerminalOpen && (

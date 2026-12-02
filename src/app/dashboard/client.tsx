@@ -13,7 +13,6 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { buttonVariants } from "@/components/ui/button";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
-import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { db, type Interview } from "@/lib/db";
 import type { ServerListRead } from "@/lib/supabase/server-reads";
 import { sessionScore, toEvaluationView } from "@/lib/eval-compat";
@@ -38,7 +37,6 @@ import {
   Trophy,
   ClockCountdown,
   Target,
-  TrendUp,
   UserCircle,
   CalendarBlank,
   Play,
@@ -154,16 +152,16 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
           variants={fadeUpVariant}
         >
           <PageHeader
-            eyebrow="Step 3 · Review"
-            title="Interve AI 控制台"
-            description={`你的面试成长仪表盘 · ${completedSessions.length} 次已完成面试`}
+            eyebrow="面试成长"
+            title="控制台"
+            description={`${completedSessions.length} 次已完成的模拟面试`}
             actions={
               <Link
                 href="/setup"
-                className={buttonVariants({ variant: "default", className: "rounded-full px-8 h-14 gap-3 font-semibold text-base interve-shadow-button bg-[#165DFF] hover:bg-[#4080FF] text-white transition-all active:scale-[0.98] border border-[#165DFF]/20 group" })}
+                className={buttonVariants({ variant: "primary", className: "gap-2" })}
               >
-                <Plus weight="bold" className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
-                New Mock Interview
+                <Plus weight="regular" className="h-4 w-4" />
+                开始一场练习
               </Link>
             }
           />
@@ -178,54 +176,37 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
         >
           {/* Total Sessions Card */}
           <motion.div variants={bentoCardVariant} className="md:col-span-4">
-            <SpotlightCard className="p-8 h-full bg-gradient-to-br from-white/70 to-sky-50/30 group">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-xl bg-sky-500 text-white flex items-center justify-center interve-shadow-card group-hover:scale-110 transition-transform duration-500">
-                  <ChartLine weight="duotone" className="w-7 h-7" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest">Total Sessions</h3>
-                  <p className="text-ui-2xs text-muted-foreground font-mono uppercase tracking-widest mt-0.5">All Time</p>
-                </div>
+            <SpotlightCard className="h-full p-5">
+              <div className="mb-4 flex items-center gap-2 text-[var(--interve-text-secondary)]">
+                <ChartLine weight="regular" className="h-4 w-4" />
+                <span className="text-ui-sm">模拟面试</span>
               </div>
-              <div className="text-[3.5rem] font-light text-[#111111] leading-none mb-2">
-                <AnimatedCounter value={totalSessions} />
+              <div className="mb-2 text-ui-2xl font-medium leading-none tabular-nums text-[var(--interve-text-title)]">
+                {totalSessions}
               </div>
-              <div className="flex items-center gap-2 text-emerald-600 text-sm font-bold">
-                <TrendUp weight="bold" className="w-4 h-4" />
-                <span>{completedSessions.length} completed</span>
-              </div>
+              <p className="text-xs text-[var(--interve-text-secondary)]">累计 · 已完成 {completedSessions.length} 场</p>
             </SpotlightCard>
           </motion.div>
 
           {/* Average Score Card */}
           <motion.div variants={bentoCardVariant} className="md:col-span-4">
-            <SpotlightCard className="p-8 h-full bg-gradient-to-br from-white/70 to-emerald-50/30 group">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-xl bg-emerald-500 text-white flex items-center justify-center interve-shadow-card group-hover:scale-110 transition-transform duration-500">
-                  <Target weight="duotone" className="w-7 h-7" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest">Average Score</h3>
-                  <p className="text-ui-2xs text-muted-foreground font-mono uppercase tracking-widest mt-0.5">
-                    {readiness.scoredCount}/{readiness.totalCount} evaluated
-                  </p>
-                </div>
+            <SpotlightCard className="h-full p-5">
+              <div className="mb-4 flex items-center gap-2 text-[var(--interve-text-secondary)]">
+                <Target weight="regular" className="h-4 w-4" />
+                <span className="text-ui-sm">平均得分</span>
+                <span className="ml-auto text-xs tabular-nums">{readiness.scoredCount}/{readiness.totalCount} 已评分</span>
               </div>
-              <div className="text-[3.5rem] font-light text-[#111111] leading-none mb-2">
+              <div className="mb-2 text-ui-2xl font-medium leading-none tabular-nums text-[var(--interve-text-title)]">
                 {readiness.average === null ? (
-                  <span aria-label="No evaluated sessions yet">—</span>
+                  <span aria-label="尚无已评分的面试">—</span>
                 ) : (
-                  <AnimatedCounter value={readiness.average} />
+                  <>{readiness.average}<span className="ml-1 text-base text-[var(--interve-text-secondary)]">/100</span></>
                 )}
-                {readiness.average !== null && <span className="text-xl text-muted-foreground ml-1">/100</span>}
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden mt-4">
-                <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-500"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${readiness.average ?? 0}%` }}
-                  transition={{ duration: 1.2, ease: "easeOut", delay: 0.3 }}
+              <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-[var(--interve-bg-accent)]">
+                <div
+                  className="h-full rounded-full bg-[var(--interve-brand-accent)]"
+                  style={{ width: `${readiness.average ?? 0}%` }}
                 />
               </div>
             </SpotlightCard>
@@ -233,20 +214,16 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
 
           {/* Latest Session Quick Card */}
           <motion.div variants={bentoCardVariant} className="md:col-span-4">
-            <SpotlightCard className="p-8 h-full bg-gradient-to-br from-white/70 to-violet-50/30 group">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-xl bg-violet-500 text-white flex items-center justify-center interve-shadow-card group-hover:scale-110 transition-transform duration-500">
-                  <ClockCountdown weight="duotone" className="w-7 h-7" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest">Latest Session</h3>
-                  <p className="text-ui-2xs text-muted-foreground font-mono uppercase tracking-widest mt-0.5">
-                    {sessions[0]?.createdAt ? format(new Date(sessions[0].createdAt), "yyyy-MM-dd") : "N/A"}
-                  </p>
-                </div>
+            <SpotlightCard className="h-full p-5">
+              <div className="mb-4 flex items-center gap-2 text-[var(--interve-text-secondary)]">
+                <ClockCountdown weight="regular" className="h-4 w-4" />
+                <span className="text-ui-sm">最近一场</span>
+                <span className="ml-auto text-xs tabular-nums">
+                  {sessions[0]?.createdAt ? format(new Date(sessions[0].createdAt), "yyyy-MM-dd") : "—"}
+                </span>
               </div>
-              <h4 className="text-lg font-semibold text-[#111111] leading-snug mb-3 line-clamp-2">
-                {sessions[0]?.title || "Untitled Session"}
+              <h4 className="mb-3 text-base font-medium leading-snug text-[var(--interve-text-title)] line-clamp-2">
+                {sessions[0]?.title || "未命名面试"}
               </h4>
               {/* Phase 4: readiness (V2) or badged legacy verdict. */}
               {(() => {
@@ -279,15 +256,10 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
           >
             {/* Growth Trend */}
             <motion.div variants={bentoCardVariant}>
-              <SpotlightCard className="p-8 bg-gradient-to-br from-white/70 to-sky-50/20">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-lg bg-sky-50 border border-sky-100 flex items-center justify-center">
-                    <TrendUp weight="duotone" className="w-5 h-5 text-sky-500" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-serif text-[#111111]">Growth Trend</h3>
-                    <p className="text-xs font-mono text-slate-500 uppercase tracking-widest">Score progression</p>
-                  </div>
+              <SpotlightCard className="p-5">
+                <div className="mb-6">
+                  <h3 className="text-base font-medium text-[var(--interve-text-title)]">得分趋势</h3>
+                  <p className="mt-1 text-xs text-[var(--interve-text-secondary)]">每次练习的得分变化</p>
                 </div>
                 {trendData.length > 1 ? (
                   <GrowthTrendChart
@@ -307,21 +279,16 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
 
             {/* Skill Radar */}
             <motion.div variants={bentoCardVariant}>
-              <SpotlightCard className="p-8 bg-gradient-to-br from-white/70 to-violet-50/20">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-lg bg-violet-50 border border-violet-100 flex items-center justify-center">
-                    <Target weight="duotone" className="w-5 h-5 text-violet-500" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-serif text-[#111111]">Skill Breakdown</h3>
-                    <p className="text-xs font-mono text-slate-500 uppercase tracking-widest">
-                      {radar.axes.length === 0
-                        ? "Nothing scored yet"
-                        : radar.comparable
-                          ? "Latest vs First"
-                          : "Latest session"}
-                    </p>
-                  </div>
+              <SpotlightCard className="p-5">
+                <div className="mb-6">
+                  <h3 className="text-base font-medium text-[var(--interve-text-title)]">能力维度</h3>
+                  <p className="mt-1 text-xs text-[var(--interve-text-secondary)]">
+                    {radar.axes.length === 0
+                      ? "尚无已评分的维度"
+                      : radar.comparable
+                        ? "最近一场与首场对比"
+                        : "最近一场"}
+                  </p>
                 </div>
                 {radar.axes.length > 0 ? (
                   <SkillBreakdownChart
@@ -360,15 +327,9 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
           variants={fadeUpVariant}
           className="pt-4"
         >
-          <div className="mb-10 flex justify-between items-end">
-            <div>
-              <h2 className="text-[2rem] font-serif tracking-tight text-[#111111] leading-none mb-2">
-                Session History
-              </h2>
-              <p className="text-sm font-medium text-slate-500">
-                Click any session to view its full dossier
-              </p>
-            </div>
+          <div className="mb-6">
+            <h2 className="text-2xl font-medium text-[var(--interve-text-title)]">练习记录</h2>
+            <p className="mt-1 text-sm text-[var(--interve-text-secondary)]">点开任意一场，查看完整复盘</p>
           </div>
 
           <motion.div
@@ -393,30 +354,26 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
                     setSelectedSession(session);
                   }
                 }}
-                className="bg-white/60 hover:bg-white/90 backdrop-blur-xl border border-white/60 hover:border-white rounded-4xl p-5 sm:p-8 interve-shadow-card hover:interve-shadow-modal transition-all duration-500 ease-out cursor-pointer relative overflow-hidden group hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                className="rounded-xl border border-[var(--interve-border)] bg-white p-5 transition-colors duration-150 ease-[var(--ease-primary)] hover:bg-[var(--interve-bg-secondary)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interve-brand-accent)]"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-sky-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                <div className="flex items-center gap-3 sm:gap-8 relative z-10">
+                <div className="flex items-center gap-4">
                   {/* Score Circle (Phase 4: unified V2/legacy score). At 390px
                       an 80px circle plus 32px gutters left the title 87px wide
                       and pushed the readiness badge past the clipped edge. */}
-                  <div className="shrink-0 w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-slate-50 border-2 border-slate-100 flex flex-col items-center justify-center group-hover:border-sky-200 group-hover:bg-sky-50/50 transition-colors duration-500">
+                  <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full border border-[var(--interve-border)] bg-[var(--interve-bg-secondary)]">
                     {sessionScore(session) !== null ? (
-                      <>
-                        <span className="text-2xl font-bold text-[#111111] leading-none">
-                          {sessionScore(session)}
-                        </span>
-                        <span className="text-ui-2xs font-bold text-muted-foreground uppercase tracking-widest">Score</span>
-                      </>
+                      <span className="text-xl font-medium leading-none tabular-nums text-[var(--interve-text-title)]">
+                        {sessionScore(session)}
+                      </span>
                     ) : (
-                      <UserCircle weight="duotone" className="w-10 h-10 text-slate-300" />
+                      <UserCircle weight="regular" className="h-6 w-6 text-[var(--interve-text-placeholder)]" />
                     )}
                   </div>
 
                   {/* Session Info */}
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-xl font-semibold text-[#111111] truncate group-hover:text-sky-800 transition-colors duration-300">
-                      {session.title || "Untitled Session"}
+                    <h3 className="truncate text-base font-medium text-[var(--interve-text-title)]">
+                      {session.title || "未命名面试"}
                     </h3>
                     <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-2">
                       <span className="flex items-center gap-1.5 text-sm text-slate-500">
@@ -431,8 +388,8 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
                           ? v.readinessLabel
                           : READINESS_META[v.readinessLabel as ReadinessLevel]?.label ?? v.readinessLabel;
                         return (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-ui-2xs font-bold uppercase tracking-wider bg-slate-50 text-slate-600 border border-slate-200">
-                            <Trophy weight="fill" className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--interve-text-secondary)]">
+                            <Trophy weight="regular" className="h-3.5 w-3.5" />
                             {label}
                           </span>
                         );
@@ -441,10 +398,8 @@ export default function DashboardPage({ initial }: DashboardClientProps) {
                   </div>
 
                   {/* Action */}
-                  <div className="shrink-0">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-50 group-hover:bg-sky-700 text-muted-foreground group-hover:text-white flex items-center justify-center transition-all duration-500 interve-shadow-focus group-hover:interve-shadow-card">
-                      <Play weight="fill" className="w-5 h-5" />
-                    </div>
+                  <div className="shrink-0 text-[var(--interve-text-secondary)]">
+                    <Play weight="regular" className="h-5 w-5" />
                   </div>
                 </div>
               </motion.div>

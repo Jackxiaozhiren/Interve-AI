@@ -12,11 +12,14 @@
  * the read the interview page depends on has one place to be tested against.
  */
 import type { LogEntry } from "@/hooks/useCodeExecutor";
+import type { CodeValidation, StoredCodeValidation } from "@/lib/code-check/types";
+import { sanitizeStoredCodeValidation } from "@/lib/code-check/validator";
 
 export const BOARD_KEYS = {
   scratchpadContent: "interve_scratchpad_content",
   scratchpadMode: "interve_scratchpad_mode",
   scratchpadLogs: "interve_scratchpad_logs",
+  codeValidation: "interve_scratchpad_validation",
   designCanvas: "interve_system_design_content",
 } as const;
 
@@ -117,6 +120,41 @@ export function readScratchpadCodeContext(): string {
   const logLines = readScratchpadLogLines();
   if (logLines.length === 0) return content;
   return `${content}\n\n【Terminal Output / Execution Logs】:\n${logLines.join("\n")}`;
+}
+
+/** Last local validation, tied to the exact buffer it validated. */
+export function writeCodeValidation(code: string, validation: CodeValidation, now = Date.now()): void {
+  const record: StoredCodeValidation = { version: 1, code, validation, validatedAt: now };
+  writeItem(BOARD_KEYS.codeValidation, JSON.stringify(record));
+}
+
+export function readCodeValidation(): StoredCodeValidation | null {
+  const raw = readItem(BOARD_KEYS.codeValidation);
+  if (!raw) return null;
+  try {
+    return sanitizeStoredCodeValidation(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+/** Per-report evidence mirror. Kept under the session prefix so the privacy wipe covers it. */
+export function codeValidationReportKey(interviewId: number | string): string {
+  return `interve_session_code_validation_${interviewId}`;
+}
+
+export function writeReportCodeValidation(interviewId: number | string, record: StoredCodeValidation): void {
+  writeItem(codeValidationReportKey(interviewId), JSON.stringify(record));
+}
+
+export function readReportCodeValidation(interviewId: number | string): StoredCodeValidation | null {
+  const raw = readItem(codeValidationReportKey(interviewId));
+  if (!raw) return null;
+  try {
+    return sanitizeStoredCodeValidation(JSON.parse(raw));
+  } catch {
+    return null;
+  }
 }
 
 export function readDesignCanvas(): string {

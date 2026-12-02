@@ -159,6 +159,35 @@ export function mockV2Evaluation() {
     weaknesses: ["Mock gap"],
     nextDrills: ["Mock drill"],
     qaReview: [],
+    staff_level_rewrite: [
+      {
+        dimensionId: "relevance",
+        weakEvidence: "Mock answer excerpt addressing the question.",
+        staffAnswer:
+          "I would first restate the decision, then quantify the baseline and the post-change value, name the measurement window, and state which trade-off I accepted.",
+        staffAnswerZh:
+          "我会先复述决策，再给出基线数值、变更后数值、测量窗口，以及我接受的取舍。",
+        followups: [
+          {
+            question: "How do you know the improvement was not caused by seasonality?",
+            questionZh: "你怎么排除提升来自季节性因素？",
+            why: "Probes causal reasoning.",
+          },
+          {
+            question: "What metric would have made you abandon this approach?",
+            questionZh: "什么指标会让你放弃这个方案？",
+            why: "Probes pre-registered decision criteria.",
+          },
+        ],
+      },
+    ],
+    next_killer_followups: [
+      {
+        question: "Walk me through the counterfactual you used.",
+        questionZh: "讲一下你使用的反事实基线。",
+        why: "Probes experiment literacy.",
+      },
+    ],
     // The contract says a V2 evaluation carries a roadmap, and the report reads it as
     // the candidate's first question ("what do I do next"). The mock omitted it, so the
     // section never rendered in the mock lane — which is why the fold assertion below

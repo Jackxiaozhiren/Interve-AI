@@ -16,6 +16,7 @@ import { PrintLayout } from "@/components/interview/PrintLayout";
 import { retryPracticeHref } from "@/lib/retry-link";
 import { toEvaluationView } from "@/lib/eval-compat";
 import { ReadinessBadge, ReadinessDisclaimer, LegacyBanner, DimensionsSection, StrengthsDrills } from "@/components/patterns/EvaluationView";
+import { StaffRewriteSection } from "@/components/patterns/StaffRewriteSection";
 
 type TabId = 'diagnostic' | 'dimensions' | 'readiness';
 
@@ -391,6 +392,9 @@ export default function ReplayClient({ id, initial }: ReplayClientProps) {
                       <Star className="w-12 h-12 text-slate-300 mb-4" />
                       <p className="text-sm">Dimension data is not available for this session.</p>
                     </div>
+                  )}
+                  {view.kind === "v2" && (
+                    <StaffRewriteSection view={view} />
                   )}
                 </motion.div>
               )}

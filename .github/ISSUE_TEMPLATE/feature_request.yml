@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a capability, a track, or a rubric change.
+title: "[feat] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The practice problem
+      description: What can a candidate not do today? Describe the loop step that breaks, not the feature you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Track / rubric / benchmark case
+        - Evaluation and evidence
+        - Interview room (voice, code, whiteboard)
+        - Report, replay, drills
+        - Open-core / self-hosting
+        - Docs and tooling
+    validations:
+      required: true
+  - type: textarea
+    id: boundary
+    attributes:
+      label: Boundary check
+      description: |
+        This project will not score faces, voices or personalities, will not infer protected attributes, and will not produce hire/no-hire verdicts. Explain how the proposal stays inside that line.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

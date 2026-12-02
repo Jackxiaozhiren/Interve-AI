@@ -32,6 +32,10 @@ export interface DimensionView {
   rationale: string;
   confidence: "high" | "medium" | "low";
   improvement: string;
+  /** Route A calibration: explicit evidence provenance + abstention. */
+  evidenceQuotes?: string[];
+  confidenceLevel?: "high" | "medium" | "low";
+  abstentionFlag?: "insufficient_evidence" | null;
 }
 
 export interface EvaluationView {
@@ -48,6 +52,9 @@ export interface EvaluationView {
   strengths: string[];
   weaknesses: string[];
   nextDrills: string[];
+  /** Staff-level coaching cards for the two weakest dimensions (V2 only). */
+  staffRewrites?: NonNullable<EvaluationV2["staff_level_rewrite"]>;
+  killerFollowups?: NonNullable<EvaluationV2["next_killer_followups"]>;
   disclaimer: string | null;
 }
 
@@ -116,10 +123,15 @@ export function toEvaluationView(interview: Interview): EvaluationView {
         rationale: d.rationale,
         confidence: d.confidence,
         improvement: d.improvement,
+        evidenceQuotes: d.evidence_quotes ?? d.evidence,
+        confidenceLevel: d.confidence_level ?? d.confidence,
+        abstentionFlag: d.abstention_flag ?? null,
       })),
       strengths: v2.strengths ?? [],
       weaknesses: v2.weaknesses ?? [],
       nextDrills: v2.nextDrills ?? [],
+      staffRewrites: v2.staff_level_rewrite ?? [],
+      killerFollowups: v2.next_killer_followups ?? [],
       disclaimer: null, // V2 UI renders the standard disclaimer itself.
     };
   }
@@ -138,6 +150,8 @@ export function toEvaluationView(interview: Interview): EvaluationView {
       strengths: [],
       weaknesses: [],
       nextDrills: [],
+      staffRewrites: [],
+      killerFollowups: [],
       disclaimer: "Legacy assessment (pre-rubric): scores were generated without anchored criteria or captured evidence.",
     };
   }
@@ -153,6 +167,40 @@ export function toEvaluationView(interview: Interview): EvaluationView {
     strengths: [],
     weaknesses: [],
     nextDrills: [],
+    staffRewrites: [],
+    killerFollowups: [],
+    disclaimer: null,
+  };
+}
+
+/** Deterministic view model for an evaluation that has no Interview row (demo). */
+export function toEvaluationViewFromEvaluation(v2: EvaluationV2): EvaluationView {
+  return {
+    kind: "v2",
+    legacy: false,
+    rubricId: v2.rubricId,
+    readinessLabel: v2.readiness,
+    readinessRationale: v2.readinessRationale,
+    average: evaluationAverage(v2.dimensions),
+    confidence: overallConfidence(v2.dimensions),
+    dimensions: v2.dimensions.map((d) => ({
+      id: d.id,
+      name: d.id,
+      score100: Math.min(100, Math.max(0, d.score * 20)),
+      anchorLevel: d.score,
+      evidence: d.evidence,
+      rationale: d.rationale,
+      confidence: d.confidence,
+      improvement: d.improvement,
+      evidenceQuotes: d.evidence_quotes ?? d.evidence,
+      confidenceLevel: d.confidence_level ?? d.confidence,
+      abstentionFlag: d.abstention_flag ?? null,
+    })),
+    strengths: v2.strengths ?? [],
+    weaknesses: v2.weaknesses ?? [],
+    nextDrills: v2.nextDrills ?? [],
+    staffRewrites: v2.staff_level_rewrite ?? [],
+    killerFollowups: v2.next_killer_followups ?? [],
     disclaimer: null,
   };
 }

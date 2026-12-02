@@ -18,7 +18,7 @@ import { useInterveStore } from "@/store/useInterveStore";
 import { HardwareCheckPanel } from "@/components/setup/HardwareCheckPanel";
 import { useHardwareCheck } from "@/hooks/useHardwareCheck";
 import { TextSelectionMenu } from "@/components/setup/TextSelectionMenu";
-import { INTERVIEW_TYPES, getInterviewType } from "@/ai/interview/types";
+import { INTERVIEW_TRACKS, getInterviewTrack, getInterviewType, type InterviewTrack } from "@/ai/interview/types";
 import { RUBRICS } from "@/ai/rubrics";
 import { buildInterviewPlan, type InterviewPlan } from "@/ai/interview/plan";
 import { normalizeGrounding } from "@/ai/evidence";
@@ -39,8 +39,6 @@ const DURATION_OPTIONS = [
   { sec: 1200, label: "20 min" },
   { sec: 1800, label: "30 min" },
 ];
-
-const DEFAULT_CUSTOM_TYPE_TEXT = "General free-flowing interview across behavioral and technical topics.";
 
 const roles = [
   { id: "frontend", name: "Frontend Engineer", icon: Code },
@@ -109,8 +107,13 @@ export default function SetupPage() {
   // Phase 7 goal-based session: type/difficulty/duration are all wired —
   // type selects the evaluation rubric, difficulty seeds the adaptive loop,
   // duration sets its time budget. No decorative options.
-  const [selectedInterviewType, setSelectedInterviewType] = useState("custom");
-  const [customTypeText, setCustomTypeText] = useState(DEFAULT_CUSTOM_TYPE_TEXT);
+  // Route A: the candidate picks one of four vertical tracks; the track
+  // resolves to a canonical legacy type so plans/rubrics/records stay stable.
+  const [selectedTrack, setSelectedTrack] = useState<InterviewTrack["id"]>("ds-strategy");
+  const [selectedInterviewType, setSelectedInterviewType] = useState(
+    INTERVIEW_TRACKS[0].defaultTypeId,
+  );
+  const [reviewLanguage, setReviewLanguage] = useState<"zh" | "en" | "bilingual">("zh");
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>("medium");
   const [selectedDurationSec, setSelectedDurationSec] = useState(900);
   const [context, setContext] = useState("");
@@ -204,6 +207,7 @@ export default function SetupPage() {
         timeBudgetSec: selectedDurationSec,
         strengths: alignmentReport?.strengths,
         gaps: alignmentReport?.gaps,
+        reviewLanguage,
       });
 
       const interviewData = {
@@ -214,7 +218,6 @@ export default function SetupPage() {
         problemStatement,
         status: 'in_progress' as const,
         interviewType: planType.id,
-        customTypeDescription: planType.id === "custom" ? customTypeText.substring(0, 500) : undefined,
         difficulty: selectedDifficulty,
         timeBudgetSec: selectedDurationSec,
         plan,
@@ -315,7 +318,10 @@ export default function SetupPage() {
         timeBudgetSec: String(selectedDurationSec),
         stressTest: stressTest.toString(),
         aiModel: aiModel,
-        context: context.substring(0, 500)
+        reviewLanguage,
+        context: reviewLanguage === "zh"
+          ? context.substring(0, 500)
+          : `${context}\nInterview interviewer language: English. Debrief language: ${reviewLanguage === "bilingual" ? "English then Simplified Chinese" : "English"}.`.substring(0, 500)
       });
       if (localOnlyReason) {
         // Do not open the room behind the candidate's back. Retrying the write
@@ -354,74 +360,45 @@ export default function SetupPage() {
       />
       <div className="max-w-[1400px] mx-auto flex flex-col lg:flex-row min-h-screen relative">
         
-        {/* Left Side: Editorial Typography & Ambient Glass (Sticky) */}
-        <div className="lg:w-[45%] lg:sticky lg:top-0 lg:h-screen p-8 lg:p-16 flex flex-col justify-between relative z-10 border-r border-slate-200/40 bg-white/30 backdrop-blur-3xl">
-          {/* Advanced Mesh Gradient Background */}
-          <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
-             <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-sky-300/30 rounded-full blur-[120px] mix-blend-multiply animate-pulse" style={{ animationDuration: '10s' }} />
-             <div className="absolute bottom-1/4 right-0 w-[400px] h-[400px] bg-emerald-300/20 rounded-full blur-[100px] mix-blend-multiply" />
-             <div className="absolute top-1/2 left-0 w-[300px] h-[300px] bg-teal-200/20 rounded-full blur-[100px] mix-blend-multiply" />
-          </div>
-          
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }} 
-            animate={{ opacity: 1, x: 0 }} 
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <h1 className="text-[3.5rem] md:text-[5rem] font-serif tracking-tighter text-slate-900 leading-[1.05] mb-6 drop-shadow-sm">
-              Design<br />Your Target<br />
-              <span className="relative inline-block">
-                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-teal-500 to-emerald-500 drop-shadow-sm">Interview.</span>
-                 <motion.div 
-                   className="absolute -bottom-2 left-0 w-full h-1 bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full opacity-30"
-                   initial={{ scaleX: 0, opacity: 0 }}
-                   animate={{ scaleX: 1, opacity: 0.3 }}
-                   transition={{ delay: 0.8, duration: 1, ease: "easeOut" }}
-                   style={{ transformOrigin: 'left' }}
-                 />
-              </span>
+        {/* Left Side: quiet paper panel (Sticky) */}
+        <div className="relative z-10 flex min-h-screen flex-col justify-between border-r border-[var(--interve-divider)] bg-[var(--interve-bg-secondary)] p-8 lg:sticky lg:top-0 lg:h-screen lg:w-[45%] lg:p-16">
+          <div>
+            <p className="mb-4 text-xs font-medium text-[var(--interve-text-secondary)]">练习设置</p>
+            <h1 className="mb-6 max-w-sm text-ui-2xl font-medium leading-[1.15] text-[var(--interve-text-title)] lg:text-ui-3xl">
+              设定你的目标岗位
             </h1>
-            <p className="text-slate-500 font-medium text-lg max-w-sm leading-relaxed tracking-wide">
-              Calibrate the AI&apos;s technical depth, personality, and focus areas to match your exact career goals.
+            <p className="max-w-sm text-sm leading-6 text-[var(--interve-text-secondary)]">
+              选择目标岗位、经验级别和侧重点，面试会按你的设定出题，复盘也按这些维度评分
             </p>
-          </motion.div>
+          </div>
 
-          {/* Liquid Glass Info Card */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-            className="hidden lg:block mt-12 p-8 rounded-3xl bg-white/70 border border-white/90 interve-shadow-hover backdrop-blur-xl relative overflow-hidden group hover:interve-shadow-modal transition-all duration-500"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-white/60 via-white/20 to-transparent pointer-events-none group-hover:from-white/80 transition-all duration-500" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="relative w-3 h-3">
-                  <div className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-70" />
-                  <div className="absolute inset-[2px] rounded-full bg-emerald-500 interve-shadow-focus" />
-                </div>
-                <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">System Ready</span>
-              </div>
-              <p className="text-slate-600 font-medium leading-relaxed">Model engines are primed. Configure parameters on the right to initialize your personalized session.</p>
+          {/* Quiet state card */}
+          <div className="mt-12 hidden p-5 lg:block">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--interve-success-text)]" />
+              <span className="text-xs text-[var(--interve-text-secondary)]">准备就绪</span>
             </div>
-          </motion.div>
+            <p className="text-sm leading-6 text-[var(--interve-text-body)]">
+              模型已就绪。在右侧设定参数后即可开始这场练习
+            </p>
+          </div>
         </div>
 
         {/* Right Side: Scrollable Forms (Bento UI) */}
         <div className="lg:w-[55%] p-8 lg:p-16 lg:py-24 overflow-y-auto z-10 flex flex-col">
           <div className="max-w-2xl mx-auto w-full flex-grow flex flex-col">
             {/* Step 眉题：维持 Setup → Interview → Review 叙事 */}
-            <p aria-live="polite" className="mb-6 font-mono text-ui-2xs font-bold uppercase tracking-[0.18em] text-slate-600">
-              Step {currentStep} of {totalSteps} · Setup → Interview → Review
+            <p aria-live="polite" className="mb-6 text-xs text-[var(--interve-text-secondary)]">
+              第 {currentStep} 步，共 {totalSteps} 步 · 设置 → 面试 → 复盘
             </p>
             {/* Stepper Progress */}
             <div className="mb-12 flex items-center justify-between relative">
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-100 rounded-full -z-10 overflow-hidden">
-                <motion.div 
-                  className="h-full bg-gradient-to-r from-sky-400 to-emerald-400"
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 -z-10 h-1 w-full overflow-hidden rounded-full bg-[var(--interve-bg-accent)]">
+                <motion.div
+                  className="h-full bg-[var(--interve-brand-accent)]"
                   initial={{ width: 0 }}
                   animate={{ width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%` }}
-                  transition={{ duration: 0.5, ease: "easeInOut" }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 />
               </div>
               {/* Two numbers live on this row, and neither was checkable when it was
@@ -676,15 +653,16 @@ export default function SetupPage() {
             {/* Interview Type (Phase 7: selects evaluation rubric + tooling) */}
             <WizardSection title="Interview Type" index="03c">
 
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 relative">
-                {INTERVIEW_TYPES.map((t) => {
-                  const isSelected = selectedInterviewType === t.id;
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 relative">
+                {INTERVIEW_TRACKS.map((track) => {
+                  const isSelected = selectedTrack === track.id;
                   return (
                     <button
-                      key={t.id}
+                      key={track.id}
                       onClick={() => {
-                        setSelectedInterviewType(t.id);
-                        if (t.needsCoding) setIncludeCoding(true);
+                        setSelectedTrack(track.id);
+                        setSelectedInterviewType(track.defaultTypeId);
+                        if (track.needsCoding) setIncludeCoding(true);
                       }}
                       className={`group relative p-4 rounded-xl text-left transition-all duration-300 outline-none flex flex-col gap-1 border ${
                         isSelected
@@ -694,31 +672,44 @@ export default function SetupPage() {
                       aria-pressed={isSelected}
                     >
                       <span className={`font-semibold tracking-wide text-ui-base ${isSelected ? 'text-slate-900' : 'text-slate-600'}`}>
-                        {t.name}
+                        {track.nameZh}
                       </span>
                       <span className={`text-ui-xs leading-snug ${isSelected ? 'text-slate-600' : 'text-muted-foreground'}`}>
-                        {t.nameZh}
+                        {track.name}
+                      </span>
+                      <span className="text-ui-xs leading-snug text-[var(--interve-text-secondary)]">
+                        {track.description}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              {selectedInterviewType === "custom" && (
-                <textarea
-                  value={customTypeText}
-                  onChange={(e) => setCustomTypeText(e.target.value)}
-                  rows={2}
-                  maxLength={500}
-                  placeholder="Describe your custom focus…"
-                  aria-label="Custom interview focus"
-                  className="w-full p-4 rounded-xl border border-slate-200/60 bg-white/70 text-ui-base text-slate-700 focus:outline-none focus:border-sky-300"
-                />
-              )}
               <p className="text-ui-sm text-muted-foreground leading-relaxed">
-                Rubric: {RUBRICS[getInterviewType(selectedInterviewType).rubricId]?.track ?? "General"}
-                {getInterviewType(selectedInterviewType).needsCoding ? " · enables the coding scratchpad" : ""}
-                {getInterviewType(selectedInterviewType).needsWhiteboard ? " · uses the system-design whiteboard" : ""}
+                评分标尺：{RUBRICS[getInterviewType(selectedInterviewType).rubricId]?.track ?? "General"}
+                {getInterviewTrack(selectedTrack)?.needsCoding ? " · 启用代码编辑器" : ""}
+                {getInterviewTrack(selectedTrack)?.needsWhiteboard ? " · 启用系统/实验设计白板" : ""}
               </p>
+              <div className="mt-4">
+                <p className="text-ui-sm font-semibold text-slate-500 mb-2">面试与复盘语言</p>
+                <div className="flex flex-wrap gap-2">
+                  {([
+                    ["zh", "中文面试 · 中文复盘"],
+                    ["en", "英文面试 · 英文复盘"],
+                    ["bilingual", "英文追问 · 中英双语复盘"],
+                  ] as const).map(([value, label]) => (
+                    <Button
+                      key={value}
+                      type="button"
+                      size="sm"
+                      variant={reviewLanguage === value ? "primary" : "outline"}
+                      aria-pressed={reviewLanguage === value}
+                      onClick={() => setReviewLanguage(value)}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
             </WizardSection>
 
             {/* Difficulty & Duration (Phase 7: wired to the adaptive loop) */}

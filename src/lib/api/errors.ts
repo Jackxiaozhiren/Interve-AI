@@ -13,6 +13,8 @@ export const ERROR_CODES = {
   UPSTREAM_ERROR: "UPSTREAM_ERROR",
   INTERNAL: "INTERNAL",
   CONFIG_MISCONFIGURED: "CONFIG_MISCONFIGURED",
+  // Route A cloud: hosted free trial consumed, a paid plan is required.
+  PAYMENT_REQUIRED: "PAYMENT_REQUIRED",
   // Phase 9: model returned shape-valid JSON with zero evidence-grounded
   // dimensions (thin transcript — repair dropped everything). Distinct from
   // UPSTREAM_ERROR so clients/metrics can tell "add signal and retry" (422)

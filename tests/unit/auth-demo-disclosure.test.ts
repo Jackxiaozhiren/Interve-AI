@@ -68,8 +68,10 @@ describe("the demo sign-in door is closed", () => {
   it("promises persistence only for the path that has it", () => {
     // The counterpart line claims reports and replays are saved. If that ever
     // sits under the email form instead of the OAuth one, the page is lying.
+    // Both doors now name the provider in the caption itself; the persistence
+    // claim still has to sit within the same caption block as the account path.
     expect(signup).toMatch(/用账号注册[\s\S]{0,400}都会保存/);
-    expect(loginForm).toMatch(/用账号登录[\s\S]{0,400}都会保存/);
+    expect(loginForm).toMatch(/(用账号登录|用 Google 或 GitHub 登录)[\s\S]{0,400}都会保存/);
   });
 });
 

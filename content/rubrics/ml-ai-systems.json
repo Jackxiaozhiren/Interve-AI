@@ -1,0 +1,51 @@
+{
+  "id": "ml-ai-systems",
+  "version": "2.1.0",
+  "track": "ml-ai-systems",
+  "name": "Machine Learning & AI Systems (calibrated)",
+  "nameZh": "机器学习与 AI 系统（校准版）",
+  "dimensions": [
+    {
+      "id": "ml_coding",
+      "name": "ML coding correctness",
+      "nameZh": "机器学习编码正确性",
+      "weight": 0.35,
+      "anchors": [
+        { "level": 1, "label": "Non-running", "description": "Code cannot run or silently leaks validation data into training." },
+        { "level": 2, "label": "Fragile", "description": "Runs on the happy path but has no shape checks or deterministic seeds." },
+        { "level": 3, "label": "Correct", "description": "Implements the requested logic with explicit shapes, seeds and a test." },
+        { "level": 4, "label": "Reviewed", "description": "Explains complexity, failure modes and how a unit test would catch them." },
+        { "level": 5, "label": "Production-minded", "description": "Adds monitoring and a rollback criterion for distribution shift." }
+      ],
+      "abstentionPrompt": "Ask to see the code and a test before assigning an ML-coding anchor."
+    },
+    {
+      "id": "system_design",
+      "name": "System / experiment design",
+      "nameZh": "系统与实验设计",
+      "weight": 0.35,
+      "anchors": [
+        { "level": 1, "label": "Boxes only", "description": "Draws components with no data flow, bottleneck or failure mode." },
+        { "level": 2, "label": "Named trade-offs", "description": "Names a cache or queue but does not quantify capacity or latency." },
+        { "level": 3, "label": "Coherent", "description": "Shows data flow, a bottleneck and one quantified capacity decision." },
+        { "level": 4, "label": "Resilient", "description": "Adds degradation, backpressure, and an evaluation loop on the whiteboard." },
+        { "level": 5, "label": "Excellent", "description": "Connects offline/online metrics to a concrete rollout and rollback plan." }
+      ],
+      "abstentionPrompt": "Ask for the whiteboard snapshot or a verbal walk-through of the data flow before scoring."
+    },
+    {
+      "id": "evaluation_tradeoff",
+      "name": "Offline / online evaluation",
+      "nameZh": "离线与在线评估权衡",
+      "weight": 0.3,
+      "anchors": [
+        { "level": 1, "label": "Single metric", "description": "Reports one offline metric as if it guaranteed user value." },
+        { "level": 2, "label": "Aware", "description": "Mentions train/serve skew but gives no detection step." },
+        { "level": 3, "label": "Paired", "description": "Pairs an offline metric with an online guardrail and names a skew check." },
+        { "level": 4, "label": "Layered", "description": "Separates ranking quality, latency and business metrics with thresholds." },
+        { "level": 5, "label": "Falsifiable", "description": "States which observed result would stop the rollout and why." }
+      ],
+      "abstentionPrompt": "Ask which online metric would veto an offline win, and at what threshold."
+    }
+  ]
+}

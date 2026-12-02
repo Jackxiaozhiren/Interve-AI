@@ -1,0 +1,65 @@
+{
+  "id": "quant-sharpe-overfit",
+  "version": "1.0.0",
+  "track": "quant-stats",
+  "title": "A beautiful Sharpe from a large parameter grid",
+  "language": "en",
+  "context": {
+    "situation": "A candidate presents a strategy with a 2.1 annualized Sharpe over eight months and asks for capital.",
+    "dataSummary": "360 parameter combinations searched; selected combination has 2.1 Sharpe, 6% max drawdown, 180% monthly turnover, costs not included. Median grid Sharpe is 0.7.",
+    "schema": ["returns(date, strategy_id, r)", "params(strategy_id, window, threshold)", "costs(date, bps)"],
+    "trap": "Selecting the maximum of 360 noisy Sharpe ratios creates a large upward bias; ignoring costs and turnover compounds it."
+  },
+  "questions": [
+    { "id": "q1", "prompt": "What is your null hypothesis, and which test would you run before believing the 2.1 Sharpe?", "why": "Requires hypothesis testing rather than point-estimate admiration." },
+    { "id": "q2", "prompt": "How does the 360-combination search change your confidence interval?", "why": "Targets multiple-testing correction explicitly." },
+    { "id": "q3", "prompt": "Recompute the story after 30% of gross return is lost to costs. Do you still allocate?", "why": "Forces an economic rather than statistical conclusion." }
+  ],
+  "tools": { "monaco": true, "tldraw": false },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "A named test or deflated Sharpe concept",
+    "Recognition of the 360-trial selection bias",
+    "An explicit decision after costs"
+  ],
+  "bilingual": {
+    "en": "Interviewer keeps asking what observation would falsify the strategy.",
+    "zh": "面试官持续追问：什么观测结果会推翻这个策略有效的结论？"
+  },
+  "tables": [
+    {
+      "name": "returns",
+      "description": "策略日收益样本；同一日保留网格最优与中位数两条序列，用于对比选择偏差。",
+      "columns": [
+        { "name": "date", "type": "string", "description": "交易日" },
+        { "name": "strategy_id", "type": "string", "description": "best / median 参数组合" },
+        { "name": "r", "type": "float", "description": "日收益率" },
+        { "name": "cost_bps", "type": "float", "description": "当日成本基点" },
+        { "name": "in_sample", "type": "int", "description": "是否用于参数搜索" }
+      ],
+      "rows": [
+        { "date": "2026-01-05", "strategy_id": "best", "r": 0.014, "cost_bps": 18, "in_sample": 1 },
+        { "date": "2026-01-05", "strategy_id": "median", "r": 0.003, "cost_bps": 6, "in_sample": 1 },
+        { "date": "2026-01-06", "strategy_id": "best", "r": -0.006, "cost_bps": 18, "in_sample": 1 },
+        { "date": "2026-01-06", "strategy_id": "median", "r": 0.001, "cost_bps": 6, "in_sample": 1 },
+        { "date": "2026-01-07", "strategy_id": "best", "r": 0.021, "cost_bps": 19, "in_sample": 1 },
+        { "date": "2026-01-07", "strategy_id": "median", "r": 0.002, "cost_bps": 6, "in_sample": 1 },
+        { "date": "2026-01-08", "strategy_id": "best", "r": 0.009, "cost_bps": 17, "in_sample": 0 },
+        { "date": "2026-01-08", "strategy_id": "median", "r": 0.002, "cost_bps": 6, "in_sample": 0 },
+        { "date": "2026-01-09", "strategy_id": "best", "r": -0.011, "cost_bps": 20, "in_sample": 0 },
+        { "date": "2026-01-09", "strategy_id": "median", "r": 0.001, "cost_bps": 6, "in_sample": 0 }
+      ],
+      "metricNote": "口径：样本内 in_sample=1 的夏普不能代表样本外；360 次网格搜索后的最大值存在显著选择偏差，需扣除成本后再判断。"
+    }
+  ],
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "写出一个可静态校验的夏普检验框架：包含样本外切分、多重检验校正与成本扣除。",
+    "starter": "def deflated_sharpe(returns, trials):\n    # TODO: split in-sample / out-of-sample, adjust for trials, subtract costs\n    pass\n",
+    "checks": [
+      { "id": "sharpe", "label": "提到 Sharpe 口径", "pattern": "sharpe", "hint": "需要明确年化与无风险假设。" },
+      { "id": "multiple-testing", "label": "多重检验校正", "pattern": "trials|bonferroni|deflated|multiple", "hint": "360 次搜索会显著抬高最大夏普。" },
+      { "id": "cost", "label": "扣除交易成本", "pattern": "cost|turnover|bps", "hint": "180% 月换手对应的成本不能忽略。" }
+    ]
+  }
+}

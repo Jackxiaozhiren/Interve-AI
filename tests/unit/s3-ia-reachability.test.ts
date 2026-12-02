@@ -47,8 +47,11 @@ function hasOwnNavigation(src: string): boolean {
 }
 
 describe("S3: every route is reachable from a main navigation surface", () => {
-  it("covers all 22 pages", () => {
-    expect(PAGES.length).toBe(22);
+  it("covers all 25 pages", () => {
+    // /demo is the public, keyless sample route and /pricing is the mode-gated
+    // billing surface; both carry their own outbound links. /share/[token] is
+    // the anonymised scorecard recipient page with its own Demo exit link.
+    expect(PAGES.length).toBe(25);
   });
 
   it("every page has a Link, a return push, a nav-bearing layout, or a declared exemption", () => {

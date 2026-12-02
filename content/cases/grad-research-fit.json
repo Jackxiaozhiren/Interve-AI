@@ -1,0 +1,29 @@
+{
+  "id": "grad-research-fit",
+  "version": "1.0.0",
+  "track": "swe-grad",
+  "title": "Graduate admissions research-fit conversation",
+  "language": "en",
+  "context": {
+    "situation": "A masters applicant is asked why their project fits a faculty lab. The transcript includes an invented number and a vague claim about 'using AI'.",
+    "dataSummary": "Project used 12k labeled rows, a baseline model at 0.71 F1 and a fine-tuned model at 0.78 F1. No ablation was run. The applicant says the lab is 'prestigious'.",
+    "schema": ["experiments(run_id, model, f1, split_seed)", "advisor_lab(lab_id, topic_keywords)"],
+    "trap": "Prestige and a single metric do not establish research fit; the applicant needs a falsifiable link to the lab's actual questions."
+  },
+  "questions": [
+    { "id": "q1", "prompt": "In Monaco, write the F1 computation from a confusion matrix, then explain it in English without using the word 'prestigious'.", "why": "Checks precise technical communication and a visible code artifact in the interview language." },
+    { "id": "q2", "prompt": "On tldraw, map your experiment to one lab question and mark what remains unknown.", "why": "Requires an honest research-fit claim instead of flattery, anchored in a whiteboard artifact." },
+    { "id": "q3", "prompt": "Give the Chinese debrief version of your answer, naming one logical gap.", "why": "Exercises the bilingual review mode with explicit self-critique." }
+  ],
+  "tools": { "monaco": true, "tldraw": true },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A verbatim technical claim in English",
+    "An explicit unknown or limitation",
+    "A Chinese debrief that names one gap"
+  ],
+  "bilingual": {
+    "en": "Interviewer conducts the mock in English and requests a Chinese retrospective.",
+    "zh": "面试官用英文模拟，再要求用中文复盘并指出逻辑漏洞。"
+  }
+}

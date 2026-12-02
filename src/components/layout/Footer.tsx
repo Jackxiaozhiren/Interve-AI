@@ -16,8 +16,8 @@ export function Footer() {
               </div>
               <span className="font-semibold text-ui-lg text-[var(--interve-text-title)]">Interve AI</span>
             </div>
-            <p className="text-sm text-[var(--interve-text-secondary)]">
-              智能、自然、专业的下一代 AI 面试平台。
+            <p className="text-sm leading-6 text-[var(--interve-text-secondary)]">
+              按目标岗位练习中文技术面试，拿到带原话证据的复盘
             </p>
           </div>
           
@@ -41,6 +41,7 @@ export function Footer() {
                 to a signed-out visitor — not a resource page. */}
             <Link href="/chat" className="text-sm text-[var(--interve-text-secondary)] hover:text-[var(--interve-brand-accent)] transition-colors">AI 对话</Link>
             <Link href="/practice" className="text-sm text-[var(--interve-text-secondary)] hover:text-[var(--interve-brand-accent)] transition-colors">面试题库</Link>
+            <Link href="/pricing" className="text-sm text-[var(--interve-text-secondary)] hover:text-[var(--interve-brand-accent)] transition-colors">订阅方案</Link>
           </div>
 
           <div className="flex flex-col gap-3">

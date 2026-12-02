@@ -17,9 +17,13 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 const ROOT = new URL("../../", import.meta.url);
 
 /** Every file under `dir` (repo-relative) whose relative path satisfies `matches`. */
+/** Generated/vendor trees are not source and must not inflate inventory scans. */
+const SKIP_DIRS = new Set(["node_modules", ".next", ".git", ".venv", "dist", "build", "test-results", "playwright-report"]);
+
 export function walkRepo(dir: string, matches: (rel: string) => boolean): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(new URL(dir, ROOT))) {
+    if (SKIP_DIRS.has(entry)) continue;
     const rel = `${dir}/${entry}`;
     if (statSync(new URL(rel, ROOT)).isDirectory()) out.push(...walkRepo(rel, matches));
     else if (matches(rel)) out.push(rel);

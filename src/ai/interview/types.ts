@@ -32,6 +32,74 @@ export const INTERVIEW_TYPES: InterviewTypeDef[] = [
 
 export const INTERVIEW_TYPE_VERSION = "1.0.0";
 
+/**
+ * Route A focus (2026-11-30): four high-value tracks for North-American tech
+ * and graduate applicants. These are the ONLY tracks surfaced in onboarding;
+ * the eleven `INTERVIEW_TYPES` above stay as the storage/rubric compatibility
+ * map so historical sessions and reports keep resolving to the same rubric.
+ */
+export interface InterviewTrack {
+  id: "ds-strategy" | "ml-ai-systems" | "quant-stats" | "swe-grad";
+  name: string;
+  nameZh: string;
+  description: string;
+  /** Canonical type used when the candidate starts this track. */
+  defaultTypeId: string;
+  /** Legacy type ids kept resolvable for old sessions and case tagging. */
+  typeIds: string[];
+  needsCoding: boolean;
+  needsWhiteboard: boolean;
+}
+
+export const INTERVIEW_TRACKS: InterviewTrack[] = [
+  {
+    id: "ds-strategy",
+    name: "Data Science & Product Analytics / Strategy",
+    nameZh: "数据科学与产品策略",
+    description: "Metric moves, A/B design, correlation-vs-causal traps, SQL/Python follow-ups.",
+    defaultTypeId: "data-ml",
+    typeIds: ["data-ml", "product-case", "business-case"],
+    needsCoding: true,
+    needsWhiteboard: false,
+  },
+  {
+    id: "ml-ai-systems",
+    name: "Machine Learning & AI Systems",
+    nameZh: "机器学习与 AI 系统",
+    description: "ML coding, LLM/agent system design on the whiteboard, offline/online evaluation trade-offs.",
+    defaultTypeId: "system-design",
+    typeIds: ["data-ml", "system-design", "technical", "coding"],
+    needsCoding: true,
+    needsWhiteboard: true,
+  },
+  {
+    id: "quant-stats",
+    name: "Quant & Statistical Modeling",
+    nameZh: "量化与统计建模",
+    description: "Probability intuition, hypothesis testing, risk measures and portfolio constraints.",
+    defaultTypeId: "data-ml",
+    typeIds: ["data-ml", "technical"],
+    needsCoding: true,
+    needsWhiteboard: true,
+  },
+  {
+    id: "swe-grad",
+    name: "US Tech SWE & Grad School Admission Mock",
+    nameZh: "北美 SWE 与美研申请模拟",
+    description: "Algorithm coding, system design and bilingual debriefs for US tech/grad interviews.",
+    defaultTypeId: "coding",
+    typeIds: ["coding", "system-design", "technical", "behavioral"],
+    needsCoding: true,
+    needsWhiteboard: true,
+  },
+];
+
+export const INTERVIEW_TRACK_VERSION = "1.0.0";
+
+export function getInterviewTrack(id?: string): InterviewTrack | undefined {
+  return INTERVIEW_TRACKS.find((t) => t.id === id);
+}
+
 export function getInterviewType(id?: string): InterviewTypeDef {
   return INTERVIEW_TYPES.find((t) => t.id === id) ?? INTERVIEW_TYPES[0];
 }

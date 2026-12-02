@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://interve.ai/schema/case.v1.json",
+  "title": "Interve-AI benchmark case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "track", "title", "language", "context", "questions", "tools", "rubricId", "evidenceExpectations"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "string", "const": "1.0.0" },
+    "track": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
+    "title": { "type": "string", "minLength": 6, "maxLength": 160 },
+    "language": { "enum": ["en", "zh"] },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["situation", "dataSummary", "schema", "trap"],
+      "properties": {
+        "situation": { "type": "string", "minLength": 40 },
+        "dataSummary": { "type": "string", "minLength": 40 },
+        "schema": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "trap": { "type": "string", "minLength": 20 }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "prompt", "why"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^q[1-5]$" },
+          "prompt": { "type": "string", "minLength": 20 },
+          "why": { "type": "string", "minLength": 15 }
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["monaco", "tldraw"],
+      "properties": {
+        "monaco": { "type": "boolean" },
+        "tldraw": { "type": "boolean" }
+      }
+    },
+    "rubricId": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
+    "evidenceExpectations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 10 },
+      "minItems": 2
+    },
+    "bilingual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "zh"],
+      "properties": {
+        "en": { "type": "string", "minLength": 20 },
+        "zh": { "type": "string", "minLength": 20 }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "description", "columns", "rows"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*$" },
+          "description": { "type": "string", "minLength": 5 },
+          "columns": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*$" },
+                "type": { "type": "string", "minLength": 2 },
+                "description": { "type": "string" }
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 15,
+            "items": {
+              "type": "object",
+              "additionalProperties": { "type": ["string", "number", "null"] }
+            }
+          },
+          "metricNote": { "type": "string", "minLength": 10 }
+        }
+      }
+    },
+    "codeChallenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "prompt", "starter", "checks"],
+      "properties": {
+        "language": { "enum": ["sql", "python"] },
+        "prompt": { "type": "string", "minLength": 10 },
+        "starter": { "type": "string" },
+        "table": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*$" },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["columns", "rows", "engine"],
+          "properties": {
+            "columns": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "rows": { "type": "array", "items": { "type": "array", "items": { "type": ["string", "number", "null"] } } },
+            "engine": { "const": "browser-select-subset" }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "pattern", "hint"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "label": { "type": "string", "minLength": 2 },
+              "pattern": { "type": "string", "minLength": 2 },
+              "hint": { "type": "string", "minLength": 2 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,19 +1,62 @@
-# Interve AI — Evidence-Grounded Multimodal AI Interview Practice & Assessment Platform
+# Interve AI
+
+**Practice the interview you are actually going to have — and get a score you can argue with.**
+
+Interve AI runs a goal-based mock interview (voice or text, code editor, whiteboard), then grades it against a fixed rubric where **every score carries the verbatim quote it came from, a confidence level, and a drill for the next attempt**. Nothing is scored from a face, a voice tone, or a personality guess.
 
 > For job-seekers: explainable, verifiable training. **Practice only — never a hiring-screening / elimination tool.** No face→emotion/personality/hireability scoring, no protected-attribute inference, no employment decisions. Every score ships with evidence + uncertainty + a training-estimate disclaimer.
+
+## Try it without a key
+
+`/demo` is a public, keyless walkthrough: pick a track, answer one question, see how a debrief is shaped — evidence quotes, confidence, and the trap the answer fell into. No signup, no model call, no data stored.
+
+Screenshots: run `npm run dev` and open `/demo` (public), `/setup` (wizard), `/interview?id=<id>` (live room), `/dashboard` + `/dashboard/report/[id]` + `/dashboard/replay/[id]` (analysis), `/practice` (drills), `/dashboard/privacy` (data rights). `/` and `/landing` are behind the private-pilot home gate by design — set `ALLOW_PUBLIC_HOME=1` to render them anonymously; `/demo` needs no flag.
+
+## The four tracks
+
+The setup wizard asks for one of four tracks, not a list of eleven modes. Each track pins the rubric, the tools, and the kind of follow-up you get.
+
+| Track | What it drills | Tools on |
+|---|---|---|
+| **Data Science & Product Analytics / Strategy** (`ds-strategy`) | Metric moves, A/B design, correlation-vs-causal traps, SQL/Python follow-ups | Code |
+| **Machine Learning & AI Systems** (`ml-ai-systems`) | ML coding, LLM/agent system design, offline-vs-online evaluation trade-offs | Code + whiteboard |
+| **Quant & Statistical Modeling** (`quant-stats`) | Probability intuition, hypothesis testing, risk measures, portfolio constraints | Code + whiteboard |
+| **US Tech SWE & Grad School Admission Mock** (`swe-grad`) | Algorithm coding, system design, bilingual debriefs | Code + whiteboard |
+
+The engine underneath still knows the finer interview types (recruiter screen, behavioral, technical, coding, system design, data/ML, product case, business case, salary negotiation, leadership, custom). A track is the default path through them, and the plan can still mix types when the JD or resume calls for it.
+
+## Why the score is arguable
+
+Three properties separate this from a "rate my answer" wrapper, and each one is enforced by a schema rather than by prompt wording:
+
+1. **Evidence or it did not happen.** A dimension cannot be scored without at least one quote from *this* transcript (`DimensionSchema.evidence`). The report renders the quotes under the score, not in a footnote.
+2. **Confidence is part of the score.** Each dimension states `high | medium | low`, and a low-confidence dimension must name the follow-up that would settle it.
+3. **Abstention is legal.** When the transcript is too short or contains no quotable action, the evaluator sets `abstentionFlag: "insufficient_evidence"` and the report says so instead of inventing a number.
+
+The rubric side is a calibrated, versioned bank under `content/rubrics/` (1–5 anchors per dimension, with the behaviour each level looks like), and the case side is a benchmark bank under `content/cases/` — one worked case per track per failure mode, each with the follow-up that exposes it. `npm run content:validate` checks both against their JSON Schemas in CI, so a contributor cannot add a rubric with a missing anchor.
+
+## Open core: two modes, one codebase
+
+| | `APP_MODE=opensource` (default) | `APP_MODE=cloud` |
+|---|---|---|
+| Paywall | none | plan + credit ledger |
+| Model keys | your own (`BYOK_PROVIDER`, or local) | hosted, metered by the credit ledger |
+| Case bank | all benchmark cases | all benchmark cases (no content gating) |
+| Billing routes | return `mode: "opensource"`, no spend | Stripe Checkout + webhook |
+
+Self-hosting is the default: clone, add a key, run. `APP_MODE=cloud` turns on `user_entitlements` (migration `010`), the quota intercept in the evaluation route, `/pricing`, and the Stripe Checkout/webhook skeleton. The billing code is a working skeleton, not a live store — it needs your Stripe price IDs and webhook secret before it can charge anyone, and `/pricing` says so on the page. Setup steps: [`docs/DEPLOYMENT_SAAS.md`](docs/DEPLOYMENT_SAAS.md).
 
 ## Start here: implementation and evidence
 
 - [Developer setup](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md)
 - [AI evaluation](docs/AI_EVALUATION.md) · [Model limitations](docs/ai-governance/LIMITATIONS.md) · [Privacy](docs/PRIVACY.md) · [Security reporting](SECURITY.md)
+- [Pruning audit — what was removed in this pass, and why](docs/PRUNING_AUDIT_2026-11-30.md)
 - **Use boundary:** This project is for interview practice and feedback, **not** candidate screening, hiring decisions, or automated personality inference.
 - **Reuse boundary:** No repository-level open-source license is currently included. Public source access alone does not grant permission to redistribute or relicense the code; seek the maintainers' permission before reuse.
 
 ## What it is
 
 Goal-based interview training loop: **Setup (target company/role/JD/resume/level/round/language/difficulty → Interview Plan) → GreenRoom preflight → Live interview (voice/text + Monaco coding + tldraw whiteboard, optional camera self-view) → Evidence-grounded evaluation (rubric V2 + readiness, not hire/no-hire) → Diagnose → Drill → Retry → Compare → Track (Dashboard trends / Replay turns / Privacy center).**
-
-Screenshots: run `npm run dev` and open `/landing` (marketing), `/setup` (wizard), `/interview?id=<id>` (live room), `/dashboard` + `/dashboard/report/[id]` + `/dashboard/replay/[id]` (analysis), `/practice` (drills), `/dashboard/privacy` (data rights).
 
 ## Architecture
 
@@ -27,16 +70,16 @@ Setup → interviews (Supabase) → Interview room (useChat stream + Whisper/Kok
 
 ## Features
 
-- 11 interview types (Recruiter/Behavioral/Tech/Coding/SystemDesign/DataML/Product/Business/Salary/Leadership/Custom) + custom text; Easy→Expert adaptive difficulty; 10/15/20/30-min budgets.
+- Four tracks above, each mapping to the engine's interview types and tools; Easy→Expert adaptive difficulty; 10/15/20/30-min budgets; bilingual debrief switch (中文 / English) on the setup step.
 - Resume×JD gap matrix (unknowns stay unknown, gaps-first focus), STAR/behavioral/technical/system-design rubrics (1-5 anchors + verbatim evidence + confidence + improvement drills).
-- 28 drills (one/rubric-dimension) + weakest-first plan + per-question Retry→Compare + attempts deltas.
+- One drill per rubric dimension + weakest-first plan + per-question Retry→Compare + attempts deltas.
 - Replay turn-level (Q/A/transcript/delivery/readiness/retry links); coding review (correctness/complexity/reasoning/tests/quality/expression); diagram review (missing parts/bottlenecks/SPOF/scale/reliability/security/observability/data-flow).
 - Observable-only audio analytics (WPM/filler/interruptions/answer-sec/round-trip/STT confidence — never anxiety/personality/honesty); barge-in (user speech stops TTS); device picker + permission recovery; live captions + keyboard-first recording; Calm/LiveCaptions/Dyslexia modes.
 - Privacy Center: collect/store/purpose/retention/delete/export; resumes encrypted in transit, transcripts user-controlled, raw audio/video never stored by default, frames local-only.
 
 ## Stack
 
-`Next 16.3.5 / React 19.3.0 / TS strict / AI SDK v7 (ai@7.0.111, @ai-sdk/* 4.x) / Zhipu GLM (OpenAI-compat) + Gemini + optional OpenAI / Supabase Postgres / zustand + Context + Orama / MediaRecorder + SpeechRecognition + Whisper (transformers.js) + Kokoro-82M (kokoro-js) + energy VAD / Monaco / tldraw / recharts`. Node 24.x (`engines`, Docker `node:24-alpine`, CI `node-version: 24`).
+`Next 16.3.5 / React 19.3.0 / TS strict / AI SDK v7 (ai@7.0.111, @ai-sdk/* 4.x) / Zhipu GLM (OpenAI-compat) + Gemini + optional OpenAI + Anthropic (BYOK) / Supabase Postgres / zustand + Context + Orama / MediaRecorder + SpeechRecognition + Whisper (transformers.js) + Kokoro-82M (kokoro-js) + energy VAD / Monaco / tldraw / recharts`. Node 24.x (`engines`, Docker `node:24-alpine`, CI `node-version: 24`).
 
 ## Quickstart (clean room)
 
@@ -45,7 +88,7 @@ git clone https://github.com/Jackxiaozhiren/Interve-AI.git
 cd Interve-AI
 npm ci
 cp .env.example .env.local   # fill ZHIPU_API_KEY; generate SESSION_SECRET below
-npm run verify               # lint + typecheck + the vitest suite + build (keyless)
+npm run verify               # content + facts + lint + typecheck + the vitest suite + build (keyless)
 npm run dev                  # http://localhost:3000
 ```
 
@@ -60,6 +103,9 @@ Generate the session secret: `node -e "console.log(require('crypto').randomBytes
 | `OPENAI_API_KEY` | NOT needed (leave blank) | Only for explicit `?model=openai`; the free stack never calls it |
 | `SESSION_SECRET` | Prod auth (FREE, local) | ≥16 chars (64-hex recommended); prod fails closed without it; dev loud fallback |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Optional persistence (FREE tier) | Without them the app runs on local fallback (`local-<uuid>` sessions); with a free project, apply 001+002 then `npm run verify:supabase-free` |
+| `APP_MODE` | Optional | `opensource` (default: no paywall, BYOK) or `cloud` (entitlements + Stripe routes) |
+| `BYOK_PROVIDER` + the key it selects | BYOK only | `openai` → `OPENAI_API_KEY`; `anthropic` → `ANTHROPIC_API_KEY` (+ optional `ANTHROPIC_MODEL`); `ollama` → `OLLAMA_BASE_URL` / `OLLAMA_MODEL`. All server-only |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_*` | Cloud only | Checkout returns 503 until these exist; nothing charges by default |
 
 ## AI
 
@@ -67,14 +113,15 @@ Central registry `src/ai/providers/registry.ts` (ONE construction site/vendor, O
 
 ## Supabase / migrations
 
-7 tables (`interviews, evaluations, practice_sessions, telemetry, achievements, orama_index, assessments`). History frozen: `0001` (UUID/JSONB) vs `001` (BIGSERIAL/TEXT[] + open `USING(true)` policies). Current: `002_session_ownership.sql` (additive: nullable `user_id` + owner indexes + `TO authenticated auth.uid()=user_id` + contained `TO anon user_id IS NULL`; rollback header inside). Never delete history — only add migrations. Free live check: `npm run verify:supabase-free` (anon-key, read-only, skips keyless with exit 0); cross-user denial stays pinned by static contract `tests/integration/rls-policies.test.ts` until two free-tier users exist to exercise it.
+7 tables (`interviews, evaluations, practice_sessions, telemetry, achievements, orama_index, assessments`). History frozen: `0001` (UUID/JSONB) vs `001` (BIGSERIAL/TEXT[] + open `USING(true)` policies). Current: `002_session_ownership.sql` (additive: nullable `user_id` + owner indexes + `TO authenticated auth.uid()=user_id` + contained `TO anon user_id IS NULL`; rollback header inside) and `010_user_entitlements.sql` (cloud mode only: one row per user, credit counter, `consume_hosted_credit` RPC; no client write policy — the Stripe webhook writes with the service-role key). Never delete history — only add migrations. Free live check: `npm run verify:supabase-free` (anon-key, read-only, skips keyless with exit 0); cross-user denial stays pinned by static contract `tests/integration/rls-policies.test.ts` until two free-tier users exist to exercise it.
 
 ## Testing
 
 | Lane | Command |
 |---|---|
-| All keyless ($0) | `npm run verify` (lint 0 errors → typecheck → unit+integration → build; counts come from the run, they are not restated here) |
+| All keyless ($0) | `npm run verify` (content → facts → lint 0 errors → typecheck → unit+integration → build; counts come from the run, they are not restated here) |
 | Unit / integration | `npm run test:unit`, `npm run test:integration` |
+| Content bank | `npm run content:validate` (8 cases / 4 rubrics / 4 tracks against their JSON Schemas) |
 | AI eval keyless | `npm run test:eval` (all suites self-skip, exit 0 — harness + datasets still validated) |
 | AI eval free live (≤3 flash calls) | `npm run test:eval:free` (needs free `ZHIPU_API_KEY`; golden weak-case + smallest injection vector; CI runs it only when the secret exists) |
 | AI eval full (31+3 calls, nightly) | `npm run test:eval` with free key (golden MAE/adjacent/ρ/κ provisional + stability + injection + fairness; 1-concurrency free quota, never per-PR) |
@@ -97,4 +144,8 @@ Vercel (`vercel.json`: `npm ci`) or Docker (`Dockerfile`: `node:24-alpine`, `npm
 
 ## Roadmap / Limitations
 
-Next: Supabase Auth cutover + live RLS/IDOR; keyed nightly evals + human calibration; `generateObject`→`generateText+Output` migration; single-shared-mic-stream refactor; Judge0/Pyodide multi-lang execution; continuous whiteboard vision; strict CSP allowlist; Upstash multi-instance limits; full bilingual prompts (no fake language selector until backend honors it). Heavy local models (Whisper/Kokoro) need cached/offline strategy. See `MASTER_AUDIT.md` P1-P3 + each phase report's "Deferred" section — nothing hidden.
+Next: Supabase Auth cutover + live RLS/IDOR; keyed nightly evals + human calibration; `generateObject`→`generateText+Output` migration; single-shared-mic-stream refactor; Judge0/Pyodide multi-lang execution; continuous whiteboard vision; strict CSP allowlist; Upstash multi-instance limits; full bilingual prompts (no fake language selector until backend honors it). Heavy local models (Whisper/Kokoro) need cached/offline strategy. Billing is a skeleton until live Stripe keys exist. See `MASTER_AUDIT.md` P1-P3 + each phase report's "Deferred" section — nothing hidden.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Short version: `npm run verify` must pass, never delete a test to go green, and every scoring change ships with evidence + uncertainty + eval impact.

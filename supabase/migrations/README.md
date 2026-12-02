@@ -62,6 +62,27 @@
    不接受参数——参数化的 `min_cell` 会被传 1 绕过，"分布"退化成某个人的一行。只
    `GRANT EXECUTE … TO authenticated`，匿名调用者拿不到任何聚合。
 
+10. `010_user_entitlements.sql` —— 云端订阅账本：`user_entitlements`（`plan_tier` /
+    `credits_remaining` / `stripe_customer_id` / `status`）+ `consume_hosted_credit(uuid)`。
+    **状态：当前 linked 项目（bfgglzjltfvfpobzscet）已于 2026-12-01 应用**；
+    其他环境在 `APP_MODE=cloud` 部署前仍必须执行，否则评估接口按 fail-closed
+    返回 `503 CONFIG_MISCONFIGURED`。只有 service_role 能写入；authenticated
+    仅可读自己的一行，anon 没有任何策略。
+11. `011_billing_lifecycle.sql` —— 真实订阅生命周期：`user_entitlements` 增加
+    `stripe_subscription_id` / `current_period_end`；新增 service_role-only 的
+    `billing_events` 与 `record_billing_event()`，让 Stripe 事件 first-write-wins，
+    回放不能重置已消费额度；`consume_hosted_credit()` 增加 `status='active'` 门限，
+    canceled / past_due 立即停止托管消费。
+    **状态：当前 linked 项目（bfgglzjltfvfpobzscet）已于 2026-12-01 应用**；
+    其他环境仍需紧接 010 执行；不新增任何 RLS 策略，anon 与 authenticated
+    对 `billing_events` 都没有 grant。
+12. `012_beta_feedback.sql` —— 盲测反馈表：1–5 评分 + 封闭卡点标签 + 最多
+    300 字评论；`REVOKE ALL` 后只 `GRANT INSERT`，单一 `FOR INSERT` 策略允许
+    anon / authenticated 写入，没有任何 SELECT 策略或 grant，因此普通用户
+    无法读取他人反馈。`APP_MODE=opensource` 或 Supabase 未配置时，写入方
+    （`src/app/api/feedback/route.ts`）优雅降级为本地日志，不依赖此表。
+    **状态：已起草、尚未在任何环境应用**；在 `APP_MODE=cloud` 部署前执行。
+
 ## 冻结文件（只读，永不执行、永不编辑）
 
 - `0001_initial_schema.sql`（88 行）—— 历史遗留的另一份初始 schema，

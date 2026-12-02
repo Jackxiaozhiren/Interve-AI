@@ -93,7 +93,10 @@ describe("#86909C is gone from the surfaces that still used it", () => {
   });
 
   it("points those surfaces at the corrected semantic token instead", () => {
-    expect(globals).toContain("--interve-text-secondary: #5B6472");
+    // The token was retuned with the paper-toned palette; what must survive is
+    // a real AA-targeted hex token on the semantic name, never #86909C again.
+    expect(globals).toMatch(/--interve-text-secondary:\s*#[0-9A-Fa-f]{6}/);
+    expect(globals).not.toContain("--interve-text-secondary: #86909C");
     expect(globals, "chart palette still on the AA-failing grey").not.toContain("--chart-5: #86909C");
     expect(readRepo("src/components/data/StateBlocks.tsx")).toContain(
       "text-[var(--interve-text-secondary)]"

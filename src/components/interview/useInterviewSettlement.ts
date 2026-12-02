@@ -30,6 +30,15 @@ import {
   type SettlementNotice,
 } from "@/lib/interview/settlement-plan";
 import type { createSttSession } from "@/lib/audio/stt";
+import {
+  readCodeValidation,
+  readDesignCanvas,
+  readScratchpadCodeContext,
+  readScratchpadContent,
+  writeReportCodeValidation,
+} from "@/lib/interview/board-state";
+import { buildCodeValidationEnvelope } from "@/lib/code-check/validator";
+import type { CodeChallenge, DataTable } from "@/lib/code-check/types";
 
 export interface SettlementRefs {
   sttSession: { current: ReturnType<typeof createSttSession> };
@@ -46,6 +55,12 @@ export interface SettlementOptions {
   messages: UIMessage[];
   framework: string;
   interviewType?: string;
+  reviewLanguage?: "zh" | "en" | "bilingual";
+  /** Bounded sample-table context from the active benchmark case. */
+  dataContext?: string;
+  /** Present only when the case ships a local, browser-only code challenge. */
+  codeChallenge?: CodeChallenge;
+  tables?: DataTable[];
   wpm: number;
   fillerWordsCount: number;
   searchParams: ReadonlyURLSearchParams | null;
@@ -85,10 +100,41 @@ export function useInterviewSettlement(opts: SettlementOptions) {
 
   /** /api/analyze-interview → the row update it implies. Nothing is written here. */
   const prepare = async (interviewId: string): Promise<"ready" | "analysis-failed"> => {
+    // Multimodal evidence is read at settlement time, not per turn: the final
+    // code and the whiteboard node summary are what the Rubric should score.
+    const codeContext = readScratchpadCodeContext();
+    const systemDesignContext = readDesignCanvas();
+    // V3: the formal room now sends the same bounded validation evidence the
+    // demo has always sent. A stored result is only reused when it describes
+    // the final buffer; otherwise the browser-only validator runs again here.
+    const finalCode = readScratchpadContent();
+    const envelope = buildCodeValidationEnvelope(
+      finalCode,
+      opts.codeChallenge,
+      opts.tables ?? [],
+      readCodeValidation()
+    );
+    if (envelope) {
+      writeReportCodeValidation(interviewId, {
+        version: 1,
+        code: finalCode,
+        validation: envelope.validation,
+        validatedAt: Date.now(),
+      });
+    }
     const res = await fetch("/api/analyze-interview", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: opts.messages, framework: opts.framework, interviewType: opts.interviewType })
+      body: JSON.stringify({
+        messages: opts.messages,
+        framework: opts.framework,
+        interviewType: opts.interviewType,
+        reviewLanguage: opts.reviewLanguage,
+        codeContext,
+        systemDesignContext,
+        dataContext: opts.dataContext,
+        ...(envelope ? { codeValidation: envelope.text } : {}),
+      })
     });
 
     const result = await readApiJson<EvaluationV2>(res);

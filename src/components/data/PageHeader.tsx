@@ -41,15 +41,15 @@ export function PageHeader({
           </Link>
         )}
         {eyebrow && (
-          <p className="mb-2 font-mono text-ui-2xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="mb-2 text-xs font-normal text-[var(--interve-text-secondary)]">
             {eyebrow}
           </p>
         )}
-        <h1 className="tracking-tight text-slate-900 text-3xl md:text-4xl font-semibold leading-tight">
+        <h1 className="text-[var(--interve-text-title)] text-3xl md:text-4xl font-medium leading-tight">
           {title}
         </h1>
         {description && (
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{description}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--interve-text-secondary)]">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}

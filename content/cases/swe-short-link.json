@@ -1,0 +1,29 @@
+{
+  "id": "swe-short-link",
+  "version": "1.0.0",
+  "track": "swe-grad",
+  "title": "Short-link service with custom codes and hotspot keys",
+  "language": "en",
+  "context": {
+    "situation": "Design a short-link service for a US consumer app. Interviews expect both a working coding answer and a whiteboard design walk-through.",
+    "dataSummary": "Roughly ten million new links per day at peak, read-to-write ratio about 100:1, a campaign link receives a sudden hotspot, custom aliases must be globally unique.",
+    "schema": ["links(code, target_url, owner_id, created_at, expires_at)", "clicks(code, ts, region)", "owners(owner_id, plan)"],
+    "trap": "Candidates often draw caches without a uniqueness constraint, or forget that expiry and hotspot handling are the same design problem."
+  },
+  "questions": [
+    { "id": "q1", "prompt": "In Monaco, implement the code-generation function and explain collision handling.", "why": "Anchors the coding portion in visible, reviewable code." },
+    { "id": "q2", "prompt": "On tldraw, draw read path, write path and the cache invalidation rule.", "why": "Requires a system-design artifact with a stated failure mode." },
+    { "id": "q3", "prompt": "What happens when a campaign link becomes a hotspot and its TTL expires at the same time?", "why": "Forces reasoning about two interacting constraints instead of a happy path." }
+  ],
+  "tools": { "monaco": true, "tldraw": true },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "Code mentioning collision handling",
+    "A whiteboard artifact with read and write paths",
+    "A concrete hotspot-plus-expiry failure mode"
+  ],
+  "bilingual": {
+    "en": "Interviewer switches to English for system design, then asks for a Chinese debrief.",
+    "zh": "面试官用英文追问系统设计，再用中文要求复盘。"
+  }
+}

@@ -171,7 +171,7 @@ function afterAuth(request: NextRequest, pathname: string, searchParams: URLSear
    * `--font-inter` falls back to the local/system stack.
    *
    * `'unsafe-inline'` stays, for two measured reasons rather than a shrug:
-   * - 57 `style={{}}` attributes across 34 files (AST count, re-derived by
+   * - 43 `style={{}}` attributes across 31 files (AST count, re-derived by
    *   tests/unit/csp-scope.test.ts, which fails if that number reaches 0 while
    *   this header still allows it — that is the real convergence signal);
    * - Next.js injects its own inline bootstrap scripts, so `script-src 'self'`

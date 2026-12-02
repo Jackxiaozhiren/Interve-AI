@@ -13,6 +13,7 @@ import { getRequestId } from "./request-id";
 import { errorResponse, okResponse, type ErrorCode } from "./errors";
 import { checkRateLimit, getClientIp, type RateLimitRule } from "./rate-limit";
 import { checkUserBudget, defaultUserBudget } from "./user-budget";
+import { checkSessionBudget, estimateTokens, type SessionBudgetRule } from "./session-budget";
 import { readJsonBody } from "./validate";
 import { getSessionFromRequest, type SessionPayload } from "./session";
 import { logApi } from "./logging";
@@ -30,6 +31,8 @@ export interface GuardOptions<T> {
   /** Phase B6: per-user daily AI-call budget. Default ON (env USER_AI_BUDGET_RPD,
    *  default 200) for every authenticated call; set false to opt a route out. */
   userBudget?: { limit?: number } | false;
+  /** Cost fuse for a single session: turn count + estimated tokens. Opt-in. */
+  sessionBudget?: SessionBudgetRule | false;
 }
 
 export interface GuardContext<T> {
@@ -51,6 +54,8 @@ export interface GuardContext<T> {
    * documented here rather than discovered later.
    */
   quota?: { remaining: number; resetMs: number };
+  /** Remaining session-level allowance after this call, when the fuse is on. */
+  sessionQuota?: { remainingTurns: number; remainingTokens: number; resetMs: number };
 }
 
 /**
@@ -188,6 +193,42 @@ export async function guardRequest<T>(
     quota = { remaining: budget.remaining, resetMs: budget.resetMs };
   }
 
+  // 5.5 Per-session turn/token fuse. Runs AFTER validation so malformed or
+  // unauthenticated traffic cannot burn a legitimate session's allowance.
+  let sessionQuota: GuardContext<T>["sessionQuota"];
+  if (opts.sessionBudget !== false && opts.sessionBudget && session.id) {
+    const budget = checkSessionBudget(
+      opts.route,
+      session.id,
+      opts.sessionBudget,
+      estimateTokens(body.data)
+    );
+    if (!budget.allowed) {
+      done(429, { reason: budget.reason ?? "session_budget_exceeded" });
+      return {
+        ok: false,
+        response: errorResponse(
+          "RATE_LIMITED",
+          budget.reason === "token_limit"
+            ? "本场练习的 Token 配额已用完，请开始一场新练习或稍后再试。"
+            : "本场练习的回合数已达上限，请结束并查看复盘，或开始一场新练习。",
+          429,
+          requestId,
+          {
+            "Retry-After": String(Math.max(1, Math.ceil(budget.retryAfterMs / 1000))),
+            "X-Session-Budget-Remaining-Turns": String(budget.remainingTurns),
+            "X-Session-Budget-Remaining-Tokens": String(budget.remainingTokens),
+          }
+        ),
+      };
+    }
+    sessionQuota = {
+      remainingTurns: budget.remainingTurns,
+      remainingTokens: budget.remainingTokens,
+      resetMs: budget.retryAfterMs,
+    };
+  }
+
   return {
     ok: true,
     ctx: {
@@ -196,6 +237,7 @@ export async function guardRequest<T>(
       data: body.data,
       signal: combineSignal(req, opts.timeoutMs ?? 25000),
       quota,
+      sessionQuota,
     },
   };
 }

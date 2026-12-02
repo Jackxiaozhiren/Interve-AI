@@ -131,6 +131,8 @@ describe("the dashboard card", () => {
 
   it("labels the card from the same fact the chart is drawn from", () => {
     // "Latest vs First" was static, so it sat above a single-series chart.
-    expect(page).toMatch(/radar\.comparable\s*\?\s*"Latest vs First"\s*:\s*"Latest session"/);
+    // The card is localized: the chart's `comparable` fact drives the Chinese
+    // label too, so the wording changed without weakening the ownership rule.
+    expect(page).toMatch(/radar\.comparable\s*\?\s*"最近一场与首场对比"\s*:\s*"最近一场"/);
   });
 });

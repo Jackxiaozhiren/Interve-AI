@@ -282,12 +282,12 @@ describe("src/ clipboard discipline", () => {
     expect(owners.map((r) => r.label)).toEqual(["src/lib/clipboard.ts"]);
   });
 
-  it("still ships the six copy claims the rule is written about", () => {
+  it("still ships the declared copy claims the rule is written about", () => {
     const claims = reports.reduce((sum, r) => sum + r.claims, 0);
     const consumerCalls = reports
       .filter((r) => !r.owner)
       .reduce((sum, r) => sum + r.copyCalls, 0);
-    expect({ claims, consumerCalls }).toEqual({ claims: 6, consumerCalls: 6 });
+    expect({ claims, consumerCalls }).toEqual({ claims: 6, consumerCalls: 7 });
   });
 
   it("finds no unowned clipboard access, unawaited call, or unconfirmed success claim", () => {

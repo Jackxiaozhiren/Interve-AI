@@ -5,20 +5,17 @@ import { InterveButton } from "@/components/interve-ui";
 export function CtaSection() {
   return (
     <section className="w-full">
-      <div className="relative overflow-hidden rounded-2xl bg-white border border-[var(--interve-border-light)] p-12 text-center interve-shadow-lg">
-        <div className="absolute inset-0 bg-gradient-to-br from-[var(--interve-brand-surface)] to-white opacity-50"></div>
-        <div className="relative z-10 flex flex-col items-center gap-6">
-          <h2 className="text-3xl lg:text-4xl font-bold text-[var(--interve-text-title)]">准备好改变面试方式了吗？</h2>
-          <p className="text-[var(--interve-text-secondary)] max-w-xl">
-            把简历和目标岗位交给 Interve AI，几分钟后就有一份带原文证据的报告：哪些回答站得住、缺了哪一块、下一句该怎么说。所有记录随时可以导出或删除。
+      <div className="rounded-xl border border-[var(--interve-border)] bg-white p-10">
+        <div className="flex flex-col items-start gap-5">
+          <h2 className="text-2xl font-medium leading-snug text-[var(--interve-text-title)] lg:text-3xl">
+            用一场练习，换一份能照着改的复盘
+          </h2>
+          <p className="max-w-xl text-sm leading-6 text-[var(--interve-text-secondary)]">
+            按目标岗位练一场中文面试，拿到逐条指着原话的报告：哪些回答站得住、缺了哪一块、下一句该怎么说。所有记录随时可以导出或删除。
           </p>
-          <div className="mt-4">
-            <Link href="/signup">
-              <InterveButton size="lg" className="interve-shadow-button">
-                免费创建账户
-              </InterveButton>
-            </Link>
-          </div>
+          <Link href="/signup">
+            <InterveButton size="lg" variant="primary">免费创建账户</InterveButton>
+          </Link>
         </div>
       </div>
     </section>

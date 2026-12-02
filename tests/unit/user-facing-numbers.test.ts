@@ -58,6 +58,10 @@ interface Entry {
 
 /** Digits whose meaning is pinned to code in this repository. */
 const VERIFIED: Record<string, Entry> = {
+  "src/app/demo/page.tsx": {
+    digits: ["15", "2"],
+    why: "the keyless demo promise ('15 秒看懂完整价值') and the Rubric V2 contract label; both are static copy naming a demo goal and an evaluation version, not measured product metrics",
+  },
   "src/app/dashboard/client.tsx": {
     digits: ["100", "2"],
     why: "/100 is the readiness scale's denominator; 2 is `computeProgressInsights`'s own rule that improvementVelocity needs >= 2 scored sessions",
@@ -67,10 +71,14 @@ const VERIFIED: Record<string, Entry> = {
     why: "/100 scale suffix; 'Step 3 · Review' is a step label, not a measurement",
   },
   "src/app/landing/page.tsx": {
-    digits: ["2"],
-    why: "the ordinal in '重录第 2 题' — an example of the kind of action a drill names, not a measurement of anything",
+    digits: ["01", "1.1", "2", "2.4", "24"],
+    why: "the worked evidence example in the hero: round 01, a 2.4s→1.1s load-time illustration, the ordinal 第 2 题, and timestamp 01:24 — all sample copy in a static demo, not product metrics",
   },
   "src/app/not-found.tsx": { digits: ["404"], why: "the HTTP status of the page it renders" },
+  "src/app/pricing/page.tsx": {
+    digits: ["0", "29", "503", "99"],
+    why: "the ¥0 free tier and the $29/$99 Pro prices; 503 is the status the checkout route returns until Stripe is configured, and the banner says so instead of implying a working store. The matching Stripe Price IDs are server-only env values documented in DEPLOYMENT_SAAS.md",
+  },
   "src/app/practice/[id]/client.tsx": { digits: ["100"], why: "/100 scale suffix" },
   "src/app/privacy/page.tsx": {
     digits: ["003", "006", "1.1", "24", "30", "4", "4.7"],
@@ -97,6 +105,10 @@ const VERIFIED: Record<string, Entry> = {
   "src/components/patterns/EvaluationView.tsx": {
     digits: ["100", "5"],
     why: "/100 scale suffix and the rubric's 1-5 anchors (DimensionSchema: int().min(1).max(5))",
+  },
+  "src/components/home/HeroSection.tsx": {
+    digits: ["01", "1.1", "2", "2.4", "24"],
+    why: "the same worked evidence example as /landing: round 01, timestamp 01:24, the ordinal 第 2 题 and a 2.4s→1.1s illustration — sample copy, not measured product metrics",
   },
   "src/components/home/FeaturesSection.tsx": {
     digits: ["2"],

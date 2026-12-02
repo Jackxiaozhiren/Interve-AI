@@ -55,6 +55,9 @@ export async function POST(req: Request) {
     schema: BodySchema,
     maxBytes: 512 * 1024,
     rateLimit: { limit: 30, windowMs: 60_000 },
+    // Cost guard: a single interview turn is bounded by both turn count and
+    // estimated tokens, independent of the IP/per-day call ceilings.
+    sessionBudget: { maxTurns: 120, maxTokens: 120_000 },
     timeoutMs: 55000,
   });
   if (!gate.ok) return gate.response;

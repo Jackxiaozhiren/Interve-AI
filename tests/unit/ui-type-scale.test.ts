@@ -40,7 +40,7 @@ describe("type scale", () => {
   });
 
   it("keeps the scale in use, so the ceiling above cannot be met by deleting type", () => {
-    const adopted = count(/text-ui-(2xs|xs|sm|base|lg|xl|2xl)/g);
+    const adopted = count(/text-ui-(2xs|xs|sm|base|lg|xl|2xl|3xl|4xl)/g);
     expect(adopted, "no file uses the type scale — the tokens are decorative").toBeGreaterThanOrEqual(8);
   });
 

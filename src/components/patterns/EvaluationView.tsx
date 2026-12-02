@@ -99,6 +99,11 @@ export function DimensionsSection({ view }: { view: EvaluationView }) {
             </div>
             <div className="flex items-center gap-2">
               <ConfidenceChip level={dim.confidence} />
+              {dim.abstentionFlag === "insufficient_evidence" && (
+                <span className="text-ui-2xs font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900">
+                  证据不足 · 未可靠打分
+                </span>
+              )}
               <span className="text-sm font-black text-indigo-600">{dim.score100}<span className="text-ui-2xs text-muted-foreground font-bold">/100</span></span>
             </div>
           </div>
@@ -108,7 +113,10 @@ export function DimensionsSection({ view }: { view: EvaluationView }) {
           <p className="text-sm text-slate-700 leading-relaxed mb-3">{dim.rationale}</p>
           {dim.evidence.length > 0 && (
             <div className="space-y-2 mb-3">
-              {dim.evidence.map((q, i) => (
+              <p className="text-ui-2xs font-semibold uppercase tracking-wide text-slate-500">
+                证据溯源 · {(dim.evidenceQuotes ?? dim.evidence).length} 段原话
+              </p>
+              {(dim.evidenceQuotes ?? dim.evidence).map((q, i) => (
                 <p key={i} className="text-ui-sm text-slate-600 italic border-l-2 border-indigo-200 pl-3 flex gap-1.5">
                   <Quotes className="w-3.5 h-3.5 mt-0.5 shrink-0 text-indigo-300" aria-hidden="true" />
                   {q}

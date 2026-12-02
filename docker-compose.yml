@@ -1,5 +1,27 @@
+# Route A: one command starts the product itself. The internal DSA evidence
+# triage app is optional (`docker compose --profile dsa up`) so an open-source
+# contributor is not forced to run a second frontend and a Python service.
 services:
+  web:
+    build: .
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    environment:
+      APP_MODE: ${APP_MODE:-opensource}
+      SESSION_SECRET: ${SESSION_SECRET:-local-development-only-please-change-me}
+      ZHIPU_API_KEY: ${ZHIPU_API_KEY:-}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      ALLOW_PUBLIC_HOME: "1"
+    command: npm run dev -- --hostname 0.0.0.0 --port 3000
+
   dsa-api:
+    profiles: ["dsa"]
     build: ./services/dsa-api
     ports:
       - "8000:8000"
@@ -10,6 +32,7 @@ services:
       retries: 5
 
   dsa-web:
+    profiles: ["dsa"]
     image: node:24-slim
     working_dir: /srv/web
     volumes:

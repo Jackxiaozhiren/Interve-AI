@@ -2,11 +2,11 @@
 @import "tw-animate-css";
 
 /* ═══════════════════════════════════════════════════════════════════
-   Interve AI — Luminous Light Design System
-   Version: 1.0.0
-   
-   100% pure light palette. Zero dark backgrounds.
-   Benchmark: Apple Intelligence + Stripe + Amie + Linear
+   Interve AI — Evidence Desk Design System
+   A paper-toned neutral ramp with one ink-blue accent. All token names
+   are retained so the 90+ pages that consume them keep working; only
+   their values are deliberate. Colour lives in evidence and charts,
+   never in the chrome.
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ── Tailwind v4 Theme Inline ── */
@@ -81,59 +81,69 @@
   --text-ui-xl--line-height: 1.35;
   --text-ui-2xl: 28px;
   --text-ui-2xl--line-height: 1.25;
+  /* Display steps added when the heroes were rebuilt in 2026-11. Without
+     these, the new headlines fell back to arbitrary text-[40px]/[56px]
+     utilities and reopened the debt ratchet the scale was built to close. */
+  --text-ui-3xl: 40px;
+  --text-ui-3xl--line-height: 1.1;
+  --text-ui-4xl: 56px;
+  --text-ui-4xl--line-height: 1.1;
 }
 
 /* ═══════════════════════════════════════
    ROOT — Luminous Light Design Tokens
    ═══════════════════════════════════════ */
 :root {
-  /* ── Color Palette ── */
-  --interve-bg-primary: #FFFFFF;
-  --interve-bg-secondary: #FAFAFC;
-  --interve-bg-accent: #F5F7FF;
-  --interve-brand-surface: #E6F0FF;
+  /* ── Color Palette ──
+     One warm-neutral ramp (paper), three text roles, one accent (ink blue,
+     5.19:1 on paper). Semantic colours are toned down and carry meaning only. */
+  --interve-bg-primary: #FBFAF8;
+  --interve-bg-secondary: #F5F3EF;
+  --interve-bg-accent: #EFEDE7;
+  --interve-brand-surface: #EDEAE3;
   --interve-brand-accent: #165DFF;
-  --interve-brand-accent-hover: #4080FF;
-  --interve-success-surface: #E8FBF2;
-  --interve-success-text: #00B42A;
-  --interve-warning-surface: #FFF7E6;
-  --interve-warning-text: #FF7D00;
-  --interve-danger-surface: #FFECEC;
-  --interve-danger-text: #F53F3F;
-  --interve-text-title: #1D2129;
-  --interve-text-body: #4E5969;
-  /* Phase 13: was #86909C (3.24:1 on white — fails WCAG AA 4.5).
-     #5B6472 measures 5.98:1. Affects all secondary text app-wide. */
-  --interve-text-secondary: #5B6472;
-  --interve-text-placeholder: #C9CDD4;
-  --interve-text-disabled: #C9CDD4;
-  --interve-border: rgba(0, 0, 0, 0.05);
-  --interve-border-hover: rgba(0, 0, 0, 0.08);
-  --interve-border-focus: rgba(22, 93, 255, 0.2);
-  --interve-divider: rgba(0, 0, 0, 0.04);
+  --interve-brand-accent-hover: #1B4B8F;
+  --interve-success-surface: #EDF6EF;
+  --interve-success-text: #1B7A45;
+  --interve-warning-surface: #FBF3E6;
+  --interve-warning-text: #92610E;
+  --interve-danger-surface: #FCEDEC;
+  --interve-danger-text: #B4232A;
+  --interve-text-title: #1C1A17;
+  --interve-text-body: #4A453E;
+  --interve-text-secondary: #575248;
+  --interve-text-placeholder: #8B857B;
+  --interve-text-disabled: #8B857B;
+  --interve-border: rgba(28, 26, 23, 0.09);
+  --interve-border-hover: rgba(28, 26, 23, 0.16);
+  --interve-border-focus: rgba(22, 93, 255, 0.35);
+  --interve-divider: rgba(28, 26, 23, 0.07);
 
-  /* ── Glass Material ── */
-  --interve-glass-bg: rgba(255, 255, 255, 0.92);
-  --interve-glass-blur: 24px;
-  --interve-glass-border: rgba(0, 0, 0, 0.04);
-  --interve-glass-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* ── Glass Material ──
+     Flat raised surfaces. No inner highlight, no coloured Sheen. */
+  --interve-glass-bg: #FFFFFF;
+  --interve-glass-blur: 0px;
+  --interve-glass-border: rgba(28, 26, 23, 0.09);
+  --interve-glass-inner-glow: none;
 
-  /* ── Shadow System ── */
-  --interve-shadow-xs: 0 4px 16px rgba(0, 0, 0, 0.03);
-  --interve-shadow-card: 0 8px 32px rgba(0, 0, 0, 0.04);
-  --interve-shadow-button: 0 4px 16px rgba(22, 93, 255, 0.1);
-  --interve-shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.06);
-  --interve-shadow-modal: 0 24px 80px rgba(0, 0, 0, 0.08);
-  --interve-shadow-focus: 0 0 0 4px rgba(22, 93, 255, 0.12);
+  /* ── Shadow System ──
+     Neutral and small. No coloured shadows. */
+  --interve-shadow-xs: 0 1px 2px rgba(28, 26, 23, 0.05);
+  --interve-shadow-card: 0 2px 8px rgba(28, 26, 23, 0.05);
+  --interve-shadow-button: 0 1px 2px rgba(28, 26, 23, 0.08);
+  --interve-shadow-hover: 0 4px 12px rgba(28, 26, 23, 0.07);
+  --interve-shadow-modal: 0 8px 24px rgba(28, 26, 23, 0.09);
+  --interve-shadow-focus: 0 0 0 3px rgba(22, 93, 255, 0.18);
 
-  /* ── Motion Tokens ── */
-  --ease-primary: cubic-bezier(0.2, 0, 0, 1);
-  --motion-micro: 150ms;
-  --motion-fast: 200ms;
-  --motion-normal: 250ms;
-  --motion-moderate: 300ms;
-  --motion-slow: 350ms;
-  --motion-breathe: 10000ms;
+  /* ── Motion Tokens ──
+     One easing curve, a few durations, no breathing loops. */
+  --ease-primary: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-micro: 120ms;
+  --motion-fast: 160ms;
+  --motion-normal: 200ms;
+  --motion-moderate: 240ms;
+  --motion-slow: 320ms;
+  --motion-breathe: 320ms;
   --motion-cursor-blink: 800ms;
 
   /* ── Spacing (8px grid) ── */
@@ -158,87 +168,70 @@
   --line-height-h2: 32px;
   --line-height-h1: 40px;
 
-  /* ══ Shadcn Compat (keep for existing pages) ══ */
-  --background: #FFFFFF;
-  --foreground: #1D2129;
+  /* ══ Shadcn Compat (names kept; values from the paper ramp) ══ */
+  --background: #FBFAF8;
+  --foreground: #1C1A17;
   --card: #FFFFFF;
-  --card-foreground: #1D2129;
+  --card-foreground: #1C1A17;
   --popover: #FFFFFF;
-  --popover-foreground: #1D2129;
-  --primary: #E6F0FF;
-  --primary-foreground: #165DFF;
-  --secondary: #FAFAFC;
-  --secondary-foreground: #4E5969;
-  --muted: #FAFAFC;
-  /* slate-600. The step this replaces (#86909C) measures 3.24:1 on white and 2.99:1 on
-     the app's grey surfaces — under AA for body text. slate-500 is the obvious smaller
-     step and it is not enough either: 4.76 on white, but 4.34 on slate-100, which this
-     app paints (it is the FlowMap step dot's fill). slate-600 clears 4.5 on every
-     surface in this file — 7.58 white, 7.27 muted, 7.24 slate-50, 6.92 slate-100,
-     6.15 slate-200 — so it is the minimum that is AA everywhere rather than the last
-     step that happened to pass on one background. */
-  --muted-foreground: #475569;
-  --accent: #F5F7FF;
-  --accent-foreground: #165DFF;
-  --destructive: #FFECEC;
-  --destructive-foreground: #F53F3F;
-  --border: rgba(0, 0, 0, 0.05);
-  --input: rgba(0, 0, 0, 0.05);
-  --ring: rgba(22, 93, 255, 0.06);
+  --popover-foreground: #1C1A17;
+  --primary: #1C1A17;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F5F3EF;
+  --secondary-foreground: #4A453E;
+  --muted: #F5F3EF;
+  --muted-foreground: #575248;
+  --accent: #EFEDE7;
+  --accent-foreground: #1C1A17;
+  --destructive: #B4232A;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(28, 26, 23, 0.09);
+  --input: rgba(28, 26, 23, 0.09);
+  --ring: rgba(22, 93, 255, 0.18);
   --radius: 12px;
+  /* One accent leads; the rest are quiet steps of the same ramp. */
   --chart-1: #165DFF;
-  --chart-2: #00B42A;
-  --chart-3: #FF7D00;
-  --chart-4: #F53F3F;
-  --chart-5: #5B6472;
-  --sidebar: #FAFAFC;
-  --sidebar-foreground: #1D2129;
+  --chart-2: #6B8AC4;
+  --chart-3: #9AA7BD;
+  --chart-4: #B9BEC8;
+  --chart-5: #8B857B;
+  --sidebar: #F5F3EF;
+  --sidebar-foreground: #1C1A17;
   --sidebar-primary: #165DFF;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F5F7FF;
-  --sidebar-accent-foreground: #165DFF;
-  --sidebar-border: rgba(0, 0, 0, 0.05);
-  --sidebar-ring: rgba(22, 93, 255, 0.06);
+  --sidebar-accent: #EFEDE7;
+  --sidebar-accent-foreground: #1C1A17;
+  --sidebar-border: rgba(28, 26, 23, 0.09);
+  --sidebar-ring: rgba(22, 93, 255, 0.18);
 }
 
 /* ═══════════════════════════════════════
    GLASS MATERIAL UTILITIES
    ═══════════════════════════════════════ */
 
-/* Standard glass — sidebars, cards, containers */
+/* Flat surfaces — sidebars, cards, containers. No blur, no inner highlight. */
 @utility interve-glass {
   background: var(--interve-glass-bg);
-  backdrop-filter: blur(var(--interve-glass-blur));
-  -webkit-backdrop-filter: blur(var(--interve-glass-blur));
   border: 1px solid var(--interve-glass-border);
-  box-shadow: var(--interve-glass-inner-glow);
 }
 
-/* Heavy glass — modals, dialogs */
+/* Raised surface — modals, dialogs */
 @utility interve-glass-heavy {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 24px 80px rgba(0, 0, 0, 0.08);
+  background: #FFFFFF;
+  border: 1px solid var(--interve-glass-border);
+  box-shadow: var(--interve-shadow-modal);
 }
 
-/* Light glass — input fields, toast */
+/* Light surface — input fields, toast */
 @utility interve-glass-light {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: inset 0 -1px 3px rgba(0, 0, 0, 0.02);
+  background: #FFFFFF;
+  border: 1px solid var(--interve-border);
 }
 
-/* Nav glass — transparent → frosted on scroll */
+/* Nav surface — quiet and opaque */
 @utility interve-glass-nav {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--interve-divider);
 }
 
 /* ═══════════════════════════════════════
@@ -252,51 +245,40 @@
 
 /* ═══════════════════════════════════════
    HOVER/ACTIVE INTERACTION UTILITIES
+   Colour and surface steps only. No lift, no scale, no glow.
    ═══════════════════════════════════════ */
 @utility interve-hoverable {
-  transition: transform var(--motion-normal) var(--ease-primary),
-              box-shadow var(--motion-normal) var(--ease-primary),
-              background-color var(--motion-fast) var(--ease-primary),
-              filter var(--motion-fast) var(--ease-primary),
-              opacity var(--motion-fast) var(--ease-primary);
+  transition: background-color var(--motion-fast) var(--ease-primary),
+              border-color var(--motion-fast) var(--ease-primary),
+              color var(--motion-fast) var(--ease-primary);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.052);
+    background-color: var(--interve-bg-accent);
   }
 
   &:active {
-    transform: scale(0.97) translateY(0);
+    background-color: var(--interve-brand-surface);
   }
 }
 
-/* Primary button enhanced hover — stronger lift + brightness */
+/* Primary button — a small surface step on hover, press scales down slightly. */
 @utility interve-hoverable-primary {
-  transition: transform var(--motion-normal) var(--ease-primary),
-              box-shadow var(--motion-normal) var(--ease-primary),
-              background-color var(--motion-fast) var(--ease-primary),
-              filter var(--motion-fast) var(--ease-primary),
-              opacity var(--motion-fast) var(--ease-primary);
+  transition: background-color var(--motion-fast) var(--ease-primary),
+              transform var(--motion-micro) var(--ease-primary);
 
   &:hover {
-    transform: translateY(-3px);
-    filter: brightness(1.02);
-    box-shadow: 0 8px 24px rgba(22, 93, 255, 0.15);
+    background-color: #1B4B8F;
   }
 
   &:active {
-    transform: scale(0.97) translateY(0);
-    filter: brightness(1);
+    transform: scale(0.98);
   }
 }
 
 @utility interve-focus-glow {
-  transition: transform var(--motion-fast) var(--ease-primary),
-              box-shadow var(--motion-fast) var(--ease-primary),
-              border-color var(--motion-fast) var(--ease-primary);
+  transition: box-shadow var(--motion-fast) var(--ease-primary);
 
-  &:focus {
-    transform: scale(1.01);
+  &:focus-visible {
     box-shadow: var(--interve-shadow-focus);
   }
 }
@@ -321,20 +303,6 @@
 @keyframes interve-page-fade-up {
   0% { opacity: 0; transform: translateY(20px); }
   100% { opacity: 1; transform: translateY(0); }
-}
-
-/* Breathing dots for loading — standardized */
-@keyframes interve-dot-breathe {
-  0%, 100% {
-    background-color: #E6F0FF;
-    transform: scale(0.8);
-    box-shadow: none;
-  }
-  50% {
-    background-color: #165DFF;
-    transform: scale(1.2);
-    box-shadow: 0 0 8px rgba(22, 93, 255, 0.25);
-  }
 }
 
 /* Spinner rotation */
@@ -373,12 +341,6 @@
   100% { opacity: 1; }
 }
 
-/* Background gradient breathe for chat interface */
-@keyframes interve-bg-breathe {
-  0%, 100% { background-position: 0% 0%; }
-  50% { background-position: 100% 100%; }
-}
-
 /* Skeleton shimmer */
 @keyframes shimmer {
   0% { background-position: 200% 0; }
@@ -403,38 +365,11 @@
   100% { transform: translateY(0); }
 }
 
-/* Kept for backward compat with existing pages */
-@keyframes liquid-morph {
-  0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
-  50% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
-  100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
-}
-
-@keyframes color-breathe {
-  0%, 100% { filter: hue-rotate(0deg); }
-  50% { filter: hue-rotate(15deg); }
-}
-
-@keyframes scan-y {
-  0% { transform: translateY(-100%); opacity: 0; }
-  50% { opacity: 1; }
-  100% { transform: translateY(200%); opacity: 0; }
-}
-
-@utility animate-scan {
-  animation: scan-y 3s linear infinite;
-}
-
-/* Legacy glass utility — one page still uses the bare .glass on its stage and header.
-   The four named legacy variants were removed in S1: their call sites now use the
-   interve-glass-* semantic utilities defined above. Deliberately not spelling the
-   retired names here — the migration gate is a literal grep for them. */
+/* Legacy glass utility — kept for the stage/header call sites, flattened to a
+   plain surface. No blur, no saturation, no white inner highlight. */
 @utility glass {
-  background: rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(48px) saturate(180%);
-  -webkit-backdrop-filter: blur(48px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 0 20px rgba(255, 255, 255, 0.2), 0 24px 48px -12px rgba(0, 0, 0, 0.08);
+  background: #FFFFFF;
+  border: 1px solid var(--interve-border);
 }
 
 /* ═══════════════════════════════════════
@@ -470,24 +405,24 @@
     background-color: var(--interve-bg-primary);
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
-    letter-spacing: -0.011em;
+    letter-spacing: 0;
   }
 
   /* ── Text Selection ── */
   ::selection {
-    background-color: rgba(22, 93, 255, 0.1);
-    color: #1D2129;
+    background-color: rgba(22, 93, 255, 0.16);
+    color: #1C1A17;
   }
 
   ::-moz-selection {
-    background-color: rgba(22, 93, 255, 0.1);
-    color: #1D2129;
+    background-color: rgba(22, 93, 255, 0.16);
+    color: #1C1A17;
   }
 
-  /* Headings */
-  h1 { font-size: var(--font-size-h1); line-height: var(--line-height-h1); font-weight: 600; color: var(--interve-text-title); letter-spacing: -0.02em; }
-  h2 { font-size: var(--font-size-h2); line-height: var(--line-height-h2); font-weight: 600; color: var(--interve-text-title); letter-spacing: -0.015em; }
-  h3 { font-size: var(--font-size-h3); line-height: var(--line-height-h3); font-weight: 500; color: var(--interve-text-title); letter-spacing: -0.01em; }
+  /* Headings — hierarchy from size, not weight */
+  h1 { font-size: var(--font-size-h1); line-height: var(--line-height-h1); font-weight: 500; color: var(--interve-text-title); letter-spacing: -0.01em; }
+  h2 { font-size: var(--font-size-h2); line-height: var(--line-height-h2); font-weight: 500; color: var(--interve-text-title); letter-spacing: 0; }
+  h3 { font-size: var(--font-size-h3); line-height: var(--line-height-h3); font-weight: 500; color: var(--interve-text-title); letter-spacing: 0; }
 }
 
 /* ═══════════════════════════════════════
@@ -495,36 +430,30 @@
    ═══════════════════════════════════════ */
 input:focus, textarea:focus, select:focus,
 [contenteditable="true"]:focus {
-  box-shadow: var(--interve-shadow-focus), inset 0 -1px 3px rgba(0, 0, 0, 0.02);
-  border-color: #4080FF !important;
-  transform: scale(1.005);
-  transition: box-shadow var(--motion-fast) var(--ease-primary),
-              border-color var(--motion-fast) var(--ease-primary),
-              transform var(--motion-fast) var(--ease-primary);
+  border-color: var(--interve-brand-accent) !important;
+  transition: border-color var(--motion-fast) var(--ease-primary),
+              box-shadow var(--motion-fast) var(--ease-primary);
 }
 
 /* ═══════════════════════════════════════
-   FOCUS-VISIBLE — Keyboard Navigation
+   FOCUS-VISIBLE — Keyboard Navigation (always visible)
    ═══════════════════════════════════════ */
 :focus-visible {
-  outline: 2px solid rgba(22, 93, 255, 0.5);
+  outline: 2px solid var(--interve-brand-accent);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
-/* Remove focus-visible ring from input/textarea that already have custom focus */
+/* Fields express focus through their border colour instead. */
 input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: none;
 }
 
-/* Interactive element focus rings */
 button:focus-visible,
 a:focus-visible,
 [role="button"]:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid rgba(22, 93, 255, 0.5);
+  outline: 2px solid var(--interve-brand-accent);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 /* ═══════════════════════════════════════
@@ -581,16 +510,16 @@ a:focus-visible,
 }
 
 /* ═══════════════════════════════════════
-   TOOLTIP SPRING ENTRANCE (legacy compat)
+   TOOLTIP ENTRANCE — one easing curve, small rise
    ═══════════════════════════════════════ */
 [data-radix-popper-content-wrapper] > * {
-  animation: tooltip-enter 200ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: tooltip-enter var(--motion-fast) var(--ease-primary) forwards;
   transform-origin: var(--radix-popper-transform-origin, center bottom);
 }
 
 @keyframes tooltip-enter {
-  0% { opacity: 0; transform: scale(0.92) translateY(4px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% { opacity: 0; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 /* ═══════════════════════════════════════

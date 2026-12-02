@@ -277,19 +277,24 @@ describe("route method surface (static)", () => {
     const { join } = await import("node:path");
     const { fileURLToPath } = await import("node:url");
     const apiDir = fileURLToPath(new URL("../../src/app/api/", import.meta.url));
-    const routes = readdirSync(apiDir);
+    // Nested lanes (billing/*) are real routes too; a flat readdir silently
+    // skipped them, which is how a new GET could have landed unpoliced.
+    const routes = readdirSync(apiDir, { recursive: true })
+      .map(String)
+      .filter((f) => f.endsWith("route.ts"));
     expect(routes.length).toBeGreaterThan(0);
     // Deliberate exceptions: the session endpoint needs GET (introspect)
     // and DELETE (logout) alongside POST (issue); H2.4 health is GET-only
     // (load balancers / CI / Docker smoke poll via GET, cannot POST auth).
     const allowed: Record<string, string[]> = { session: ["GET", "DELETE"], health: ["GET"] };
     const postOptional = new Set(["health"]);
-    for (const r of routes) {
-      const src = readFileSync(join(apiDir, r, "route.ts"), "utf8");
-      if (!postOptional.has(r)) expect(src, r).toContain("export async function POST");
+    for (const rel of routes) {
+      const src = readFileSync(join(apiDir, rel), "utf8");
+      const name = rel.split("/").at(-2) ?? rel;
+      if (!postOptional.has(name)) expect(src, rel).toContain("export async function POST");
       for (const m of ["GET", "PUT", "DELETE", "PATCH"]) {
-        if ((allowed[r] ?? []).includes(m)) continue;
-        expect(src, `${r}:${m}`).not.toMatch(new RegExp(`export\\s+(async\\s+)?function\\s+${m}\\b`));
+        if ((allowed[name] ?? []).includes(m)) continue;
+        expect(src, `${rel}:${m}`).not.toMatch(new RegExp(`export\\s+(async\\s+)?function\\s+${m}\\b`));
       }
     }
   });

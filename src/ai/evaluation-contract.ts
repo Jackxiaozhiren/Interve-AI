@@ -57,6 +57,14 @@ export const DimensionSchema = z.object({
   /** Evaluator certainty about THIS dimension given the evidence. */
   confidence: z.enum(["high", "medium", "low"]),
   improvement: z.string().min(1).max(500),
+  /**
+   * Route A calibration fields. They are optional so historical V2 rows stay
+   * readable, but the evaluator prompt is required to emit them: the explicit
+   * names make evidence provenance and abstention auditable rather than implied.
+   */
+  evidence_quotes: z.array(z.string().min(1).max(500)).max(6).optional(),
+  confidence_level: z.enum(["high", "medium", "low"]).optional(),
+  abstention_flag: z.enum(["insufficient_evidence"]).nullable().optional(),
 });
 
 export type DimensionResult = z.infer<typeof DimensionSchema>;
@@ -93,6 +101,28 @@ export const EvaluationV2Schema = z.object({
     behavioral: z.array(z.string().max(300)).max(10),
     resources: z.array(z.string().max(300)).max(10),
   }).optional(),
+  /**
+   * Staff-level coaching layer (optional so historical rows stay readable).
+   * For the TWO weakest dimensions only: what the candidate actually said,
+   * a rewritten answer at US Senior/Staff bar, and the two follow-ups a
+   * senior interviewer is most likely to ask next.
+   */
+  staff_level_rewrite: z.array(z.object({
+    dimensionId: z.string().min(1).max(64),
+    weakEvidence: z.string().min(1).max(500),
+    staffAnswer: z.string().min(1).max(2400),
+    staffAnswerZh: z.string().max(2400).optional(),
+    followups: z.array(z.object({
+      question: z.string().min(1).max(500),
+      questionZh: z.string().max(500).optional(),
+      why: z.string().max(300).optional(),
+    })).max(2),
+  })).max(2).optional(),
+  next_killer_followups: z.array(z.object({
+    question: z.string().min(1).max(500),
+    questionZh: z.string().max(500).optional(),
+    why: z.string().max(300).optional(),
+  })).max(4).optional(),
 });
 
 export type EvaluationV2 = z.infer<typeof EvaluationV2Schema>;

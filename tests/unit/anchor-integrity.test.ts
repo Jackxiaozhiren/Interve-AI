@@ -357,6 +357,9 @@ const UNLINKED: Record<string, string> = {
     "opened from a link the candidate sends outside the product: no in-app navigation can point at " +
     "a token that does not exist until it is generated, and the page is deliberately chrome-free so " +
     "a recipient never sees dashboard navigation.",
+  "/share/[token]":
+    "the scorecard token is generated in the browser at share time and opened from an external link; " +
+    "the static scanner cannot see a runtime-built href, and the page is intentionally chrome-free.",
 };
 
 const deadRoutes = [...ROUTE_OWN_FILE.keys()].filter((r) => r !== "/" && reachedFrom(r).length === 0);

@@ -1,0 +1,51 @@
+{
+  "id": "ds-strategy",
+  "version": "2.1.0",
+  "track": "ds-strategy",
+  "name": "Data Science & Strategy (calibrated)",
+  "nameZh": "数据科学与策略（校准版）",
+  "dimensions": [
+    {
+      "id": "metric_reasoning",
+      "name": "Metric reasoning",
+      "nameZh": "指标拆解与口径",
+      "weight": 0.4,
+      "anchors": [
+        { "level": 1, "label": "No definition", "description": "Names the metric without defining numerator, denominator or observation window." },
+        { "level": 2, "label": "Partial definition", "description": "Defines the metric but ignores cohort mix or instrumentation changes." },
+        { "level": 3, "label": "Sound baseline", "description": "States the metric, cohort, window and at least one confounder explicitly." },
+        { "level": 4, "label": "Layered", "description": "Recomputes by cohort, checks instrumentation, and separates detection from attribution." },
+        { "level": 5, "label": "Decision-grade", "description": "Gives a decision rule with thresholds, risks, and a falsifiable follow-up experiment." }
+      ],
+      "abstentionPrompt": "Ask for the exact numerator, denominator, cohort definition and observation window before scoring."
+    },
+    {
+      "id": "experiment_design",
+      "name": "Experiment design",
+      "nameZh": "实验设计",
+      "weight": 0.35,
+      "anchors": [
+        { "level": 1, "label": "Ad hoc", "description": "Proposes comparing before/after with no control or randomization." },
+        { "level": 2, "label": "Naive A/B", "description": "Mentions A/B but ignores power, interference or guardrails." },
+        { "level": 3, "label": "Valid design", "description": "Defines unit, primary metric, guardrails and a power check." },
+        { "level": 4, "label": "Robust", "description": "Handles SRM, novelty effects and heterogeneous cohorts with pre-registered cuts." },
+        { "level": 5, "label": "Excellent", "description": "Adds sequential-testing control, decision thresholds and a rollback plan." }
+      ],
+      "abstentionPrompt": "Ask which randomization unit, primary metric and guardrails the candidate would use."
+    },
+    {
+      "id": "causal_discipline",
+      "name": "Causal discipline",
+      "nameZh": "因果与相关区分",
+      "weight": 0.25,
+      "anchors": [
+        { "level": 1, "label": "Causal leap", "description": "Treats any observed lift as caused by the treatment without qualification." },
+        { "level": 2, "label": "Hedged", "description": "Says correlation is not causation but offers no alternative explanation." },
+        { "level": 3, "label": "Alternative causes", "description": "Names concrete confounders and proposes a check for at least one." },
+        { "level": 4, "label": "Identifiability", "description": "States the assumptions needed for a causal reading and how to test them." },
+        { "level": 5, "label": "Falsifiable", "description": "Designs a test that would actively disprove the preferred causal story." }
+      ],
+      "abstentionPrompt": "Ask what observation would change the candidate's mind about the causal story."
+    }
+  ]
+}

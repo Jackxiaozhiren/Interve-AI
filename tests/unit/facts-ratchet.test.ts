@@ -45,16 +45,17 @@ describe("audit-facts baseline derivation (V11 Phase 0)", () => {
   });
 
   // Which entries may legitimately have no commit to attribute? Asked of git itself,
-  // with a different command than the collector uses (`cat-file -e HEAD:<path>` rather
-  // than `log -1 -- <path>`), so the check is an outside oracle and not a restatement.
-  const existsInHead = (p: string) => {
-    try {
-      execFileSync("git", ["cat-file", "-e", `HEAD:${p}`], { stdio: "ignore" });
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  // with a different command than the collector uses (`ls-tree -r HEAD` rather than
+  // `log -1 -- <path>`), so the check is an outside oracle and not a restatement.
+  // One `ls-tree` for the whole test replaces a `cat-file` spawn per dirty entry:
+  // under a full parallel run the old shape ran out of its 5s test budget even
+  // though every answer was correct, which made `npm run verify` flaky.
+  const headPaths = new Set(
+    execFileSync("git", ["ls-tree", "-r", "-z", "--name-only", "HEAD"], { encoding: "utf8" })
+      .split("\0")
+      .filter(Boolean),
+  );
+  const existsInHead = (p: string) => headPaths.has(p);
 
   it("attributes every dirty entry to a last touch, or null when it has no history", () => {
     // The old rule was `status.includes("?")`, which made `git add` of a new file —

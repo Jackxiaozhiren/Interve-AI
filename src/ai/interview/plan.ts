@@ -26,6 +26,8 @@ export interface InterviewPlan {
   gaps: GapRow[];
   /** True when built without an alignment report (all rows unknown). */
   ungrounded: boolean;
+  /** Route A: interviewer/debrief language preference. */
+  reviewLanguage?: "zh" | "en" | "bilingual";
 }
 
 export function buildGapMatrix(opts: {
@@ -64,6 +66,7 @@ export function buildInterviewPlan(opts: {
   timeBudgetSec: number;
   strengths?: string[];
   gaps?: string[];
+  reviewLanguage?: "zh" | "en" | "bilingual";
 }): InterviewPlan {
   const gaps = buildGapMatrix({ strengths: opts.strengths, gaps: opts.gaps, rubricDimensions: opts.rubricDimensions });
   const flagged = gaps.filter((g) => g.status === "gap").map((g) => g.skill);
@@ -82,5 +85,6 @@ export function buildInterviewPlan(opts: {
     focusAreas,
     gaps,
     ungrounded: (opts.strengths ?? []).length === 0 && (opts.gaps ?? []).length === 0,
+    reviewLanguage: opts.reviewLanguage ?? "zh",
   };
 }

@@ -29,6 +29,12 @@ const KNOWN_ORPHANS: Record<string, string> = {
   // report-only policy back costs one header. See src/proxy.ts:112 and
   // docs/RELEASE_CHECKLIST.md:18.
   "csp-report": "no report-only policy is set any more; endpoint kept so re-adding one costs a header",
+  // Route A billing lanes. The collector keys nested paths as `billing/*`; the
+  // checkout button does call it, but its literal path is the full nested URL,
+  // so it is adjudicated here rather than silently counted as a dead route.
+  "billing/checkout": "called by CheckoutButton with the full /api/billing/checkout path; collector keys the nested route name",
+  "billing/entitlements": "diagnostic read for the cloud ledger; not yet polled by the dashboard shell",
+  "billing/webhook": "called by Stripe outside the browser by design; signature-verified, no session caller",
 };
 
 // One collector run for the whole file: it shells out to git, so calling it per

@@ -8,6 +8,7 @@
 // ONE retry policy. Routes import from here; a static test enforces it.
 
 import { createOpenAI, type OpenAIProvider } from "@ai-sdk/openai";
+import { createAnthropic, type AnthropicProvider } from "@ai-sdk/anthropic";
 import { google as googleDefault } from "@ai-sdk/google";
 import type { LanguageModel } from "ai";
 
@@ -30,6 +31,12 @@ export const MODEL_IDS = {
   // (supports response_format + structured_outputs, 1M ctx).
   openrouterChat: "nvidia/nemotron-3-ultra-550b-a55b:free",
   openrouterStructured: "deepseek/deepseek-v4-flash-0731:free",
+} as const;
+
+/** BYOK model ids are operator-configurable; defaults are sane, not advertised claims. */
+export const BYOK_MODEL_IDS = {
+  anthropic: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5",
+  ollama: process.env.OLLAMA_MODEL || "llama3.1",
 } as const;
 
 export const DEFAULT_MAX_RETRIES = 2;
@@ -111,12 +118,55 @@ export function openrouter(): OpenAIProvider {
   return openrouterClient;
 }
 
+let anthropicClient: AnthropicProvider | null = null;
+/** BYOK: Anthropic with the operator's own key. Never the default lane. */
+export function anthropic(): AnthropicProvider {
+  if (!anthropicClient) {
+    anthropicClient = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  }
+  return anthropicClient;
+}
+
+let ollamaClient: OpenAIProvider | null = null;
+/** BYOK: local/self-hosted Ollama through its OpenAI-compatible endpoint. */
+export function ollama(): OpenAIProvider {
+  if (!ollamaClient) {
+    ollamaClient = createOpenAI({
+      baseURL: process.env.OLLAMA_BASE_URL || "http://localhost:11434/v1",
+      apiKey: process.env.OLLAMA_API_KEY || "ollama",
+    });
+  }
+  return ollamaClient;
+}
+
+export type ByokProvider = "openai" | "anthropic" | "ollama";
+
+/** One owner for the BYOK choice, so UI labels and server routing cannot drift. */
+export function byokProvider(): ByokProvider {
+  const value = process.env.BYOK_PROVIDER;
+  return value === "anthropic" || value === "ollama" ? value : "openai";
+}
+
+/** Resolve the operator's own key into a model without any hosted fallback. */
+export function resolveByokModel(): { model: LanguageModel; modelId: string } {
+  switch (byokProvider()) {
+    case "anthropic":
+      return { model: anthropic()(BYOK_MODEL_IDS.anthropic), modelId: BYOK_MODEL_IDS.anthropic };
+    case "ollama":
+      return { model: ollama().chat(BYOK_MODEL_IDS.ollama), modelId: BYOK_MODEL_IDS.ollama };
+    default:
+      return { model: openai().chat(MODEL_IDS.gpt4oMini), modelId: MODEL_IDS.gpt4oMini };
+  }
+}
+
 /** Test hook: drops singletons so env changes take effect. */
 export function resetProviderClients(): void {
   zhipuClient = null;
   googleClient = null;
   openaiClient = null;
   openrouterClient = null;
+  anthropicClient = null;
+  ollamaClient = null;
 }
 
 export type ChatModelSpec = "openai" | "gemini" | string | undefined;
@@ -147,6 +197,9 @@ export function resolveChatModel(spec: ChatModelSpec): { model: LanguageModel; m
   }
   if (spec === "openrouter-structured") {
     return { model: openrouter().chat(MODEL_IDS.openrouterStructured), modelId: MODEL_IDS.openrouterStructured };
+  }
+  if (spec === "byok" || spec === "anthropic" || spec === "ollama") {
+    return resolveByokModel();
   }
   return { model: zhipu().chat(MODEL_IDS.zhipuThinking), modelId: MODEL_IDS.zhipuThinking };
 }

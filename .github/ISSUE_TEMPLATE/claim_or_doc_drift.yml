@@ -1,0 +1,44 @@
+name: Claim or documentation drift
+description: The README, a doc, or a UI label says something the code does not support.
+title: "[claim] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository treats a stale claim as a defect, not as cosmetic drift. Two kinds are especially valuable:
+
+        - a number in prose that nothing re-derives (counts, ratios, "N files")
+        - a capability claim with no code path behind it (an integration that is a skeleton, a selector that changes nothing)
+  - type: input
+    id: location
+    attributes:
+      label: Where the claim is
+      description: File and line, or the page and the visible label.
+      placeholder: "README.md:112 — 'generated 8 benchmark cases'"
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The claim, quoted
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What the code actually does
+      description: File and line, or the command output that shows the discrepancy.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Stale number
+        - Capability claimed but not implemented
+        - Copy overclaims (marketing or UI label)
+        - Doc contradicts a test
+        - Other
+    validations:
+      required: true

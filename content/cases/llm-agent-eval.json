@@ -1,0 +1,29 @@
+{
+  "id": "llm-agent-eval",
+  "version": "1.0.0",
+  "track": "ml-ai-systems",
+  "title": "LLM support agent with silent tool failures",
+  "language": "en",
+  "context": {
+    "situation": "A customer-support agent answers with citations, but an audit found it sometimes cites a policy page it never retrieved.",
+    "dataSummary": "Human audit of 240 sessions: 91% answer usefulness, 18% citation mismatch, tool timeout rate 6%. Trace spans exist but are not linked to final citations.",
+    "schema": ["traces(trace_id, tool_name, ts, ok, latency_ms)", "answers(answer_id, trace_id, text, citations jsonb)", "feedback(answer_id, rating)"],
+    "trap": "Usefulness ratings hide citation integrity; averaging them into one score erases the safety-relevant failure mode."
+  },
+  "questions": [
+    { "id": "q1", "prompt": "Design an evaluation harness that separates usefulness from citation faithfulness.", "why": "Tests whether the candidate can define a metric rather than quote a vibe." },
+    { "id": "q2", "prompt": "Sketch the trace-to-citation join on the whiteboard and say what a missing span should do.", "why": "Links tldraw to an agent-system design task." },
+    { "id": "q3", "prompt": "In the code area, outline a check that rejects an unsupported citation.", "why": "Links Monaco to a verifiable guardrail." }
+  ],
+  "tools": { "monaco": true, "tldraw": true },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "Two distinct metrics named, not one blended score",
+    "A fail-closed rule for a missing trace span",
+    "A concrete citation-validation step"
+  ],
+  "bilingual": {
+    "en": "Interviewer challenges any single 'quality score' that hides citation failures.",
+    "zh": "面试官追问：为什么一个综合质量分会掩盖引用失真？"
+  }
+}

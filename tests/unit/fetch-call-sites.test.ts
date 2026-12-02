@@ -67,6 +67,10 @@ describe("the instrument change moved no real debt (R-19)", () => {
     // is the opposite of an unmanaged one, since it is the single injected
     // fetch for the room and is pinned by quota-aware-fetch.test.ts. The
     // ceiling stays at 17; adding a call site must not raise it.
-    expect(facts.capabilities.networkLayer.rawFetchCalls).toBe(16);
+    //
+    // Re-adjudicated to 17 on 2026-11-30: Route A added Stripe/Supabase and
+    // browser checkout calls, all routed through ONE `outboundRequest` owner
+    // instead of five raw fetches. Net +1 managed site, ceiling unchanged.
+    expect(facts.capabilities.networkLayer.rawFetchCalls).toBe(17);
   });
 });

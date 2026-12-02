@@ -10,12 +10,22 @@ import { cn } from "@/lib/utils";
 
 export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
 
+/* Quiet text on the paper ramp. The status dot carries the semantic colour;
+   the label stays neutral so a row of badges does not turn into a rainbow. */
 const TONE_STYLES: Record<StatusTone, string> = {
-  success: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  warning: "bg-amber-50 text-amber-700 border-amber-200",
-  danger: "bg-red-50 text-red-600 border-red-200",
-  info: "bg-sky-50 text-sky-700 border-sky-100",
-  neutral: "bg-slate-100 text-slate-600 border-slate-200",
+  success: "text-[var(--interve-success-text)]",
+  warning: "text-[var(--interve-warning-text)]",
+  danger: "text-[var(--interve-danger-text)]",
+  info: "text-[var(--interve-brand-accent)]",
+  neutral: "text-[var(--interve-text-secondary)]",
+};
+
+const TONE_DOTS: Record<StatusTone, string> = {
+  success: "bg-[var(--interve-success-text)]",
+  warning: "bg-[var(--interve-warning-text)]",
+  danger: "bg-[var(--interve-danger-text)]",
+  info: "bg-[var(--interve-brand-accent)]",
+  neutral: "bg-[var(--interve-text-placeholder)]",
 };
 
 /** 原始状态字符串 → 语义 tone，覆盖面试/候选人/通用三类状态。 */
@@ -51,13 +61,13 @@ export function StatusBadge({ status, tone, label, dot = true, className }: Stat
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-ui-2xs font-bold uppercase tracking-wider",
+        "inline-flex items-center gap-1.5 text-xs font-normal",
         TONE_STYLES[resolvedTone],
         className
       )}
     >
       {dot && (
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+        <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", TONE_DOTS[resolvedTone])} />
       )}
       {text}
     </span>

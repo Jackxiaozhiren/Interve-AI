@@ -1,0 +1,50 @@
+name: Bug report
+description: Something behaves differently from what the docs or the code claim.
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: run `npm run verify` on a clean checkout. If it is red, that output is the most useful thing you can attach.
+
+        Security issues do **not** belong here — see SECURITY.md.
+  - type: input
+    id: route
+    attributes:
+      label: Where
+      description: Route or module. Include the URL and, if you have it, the `x-request-id` from the response.
+      placeholder: "/interview?id=... (x-request-id: ...)"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Quote the doc line or the test name that led you to expect it, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Exact error text, console output, or a screenshot. "Doesn't work" cannot be acted on.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. npm ci && npm run dev
+        2. open /setup, choose ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Node version, and whether you ran with keys, `AI_MOCK=1`, or `E2E_MOCK=1`.
+      placeholder: "macOS 15 / Node 24.4 / AI_MOCK=1"
+    validations:
+      required: false

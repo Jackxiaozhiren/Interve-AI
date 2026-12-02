@@ -35,37 +35,31 @@ export function GrowthTrendChart({ trendData, isCalmMode = false, onSessionClick
 
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <AreaChart 
-        data={trendData} 
+      <AreaChart
+        data={trendData}
         margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
         onClick={handleClick}
         style={{ cursor: onSessionClick ? 'pointer' : 'default' }}
       >
-        <defs>
-          <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#0284c7" stopOpacity={0.5}/>
-            <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
-          </linearGradient>
-        </defs>
-        <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }} axisLine={false} tickLine={false} />
-        <YAxis domain={['dataMin - 5', 100]} tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }} axisLine={false} tickLine={false} />
-        <Tooltip 
-          cursor={{ stroke: '#0284c7', strokeWidth: 1, strokeDasharray: '4 4' }}
-          contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 8px 30px rgba(0,0,0,0.08)', backgroundColor: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(8px)' }} 
-          itemStyle={{ fontFamily: 'var(--font-sans)', fontWeight: 600, color: '#0284c7' }}
-          labelStyle={{ color: '#64748b', fontSize: '12px' }}
-          formatter={(value: unknown) => (value === null || value === undefined ? "no evaluation" : Number(value))}
+        <XAxis dataKey="name" tick={{ fill: '#6B6459', fontSize: 11, fontFamily: 'var(--font-mono)' }} axisLine={false} tickLine={false} />
+        <YAxis domain={['dataMin - 5', 100]} tick={{ fill: '#6B6459', fontSize: 11, fontFamily: 'var(--font-mono)' }} axisLine={false} tickLine={false} />
+        <Tooltip
+          cursor={{ stroke: '#B9BEC8', strokeWidth: 1, strokeDasharray: '4 4' }}
+          contentStyle={{ borderRadius: '10px', border: '1px solid rgba(28,26,23,0.09)', boxShadow: '0 4px 12px rgba(28,26,23,0.07)', backgroundColor: '#FFFFFF' }}
+          itemStyle={{ fontFamily: 'var(--font-mono)', fontWeight: 500, color: '#165DFF' }}
+          labelStyle={{ color: '#575248', fontSize: '12px' }}
+          formatter={(value: unknown) => (value === null || value === undefined ? "未评分" : Number(value))}
         />
         <Area
           type="monotone"
           dataKey="score"
-          stroke="#0284c7"
-          strokeWidth={3}
-          fillOpacity={1}
-          fill="url(#colorScore)"
+          stroke="#165DFF"
+          strokeWidth={2}
+          fillOpacity={0.06}
+          fill="#165DFF"
           isAnimationActive={!isCalmMode}
           connectNulls={false}
-          activeDot={{ r: 6, fill: '#0ea5e9', stroke: '#fff', strokeWidth: 2 }}
+          activeDot={{ r: 4, fill: '#165DFF', stroke: '#FFFFFF', strokeWidth: 2 }}
         />
       </AreaChart>
     </ResponsiveContainer>

@@ -21,6 +21,7 @@ const ALLOWED = new Set([
   "interve", "ai", "react", "next", "typescript", "javascript", "github", "google",
   "pdf", "markdown", "wpm", "csv", "json", "api", "supabase", "vercel", "llm", "sql",
   "css", "html", "http", "url", "id", "mb", "kb", "ms", "px", "glm", "zhipu", "mcp",
+  "openai", "anthropic", "ollama",
   "sse", "svg", "png", "npm", "node", "ok", "vs",
   // Table names /privacy quotes verbatim. Translating them would be a lie about
   // what the database holds, so they are exempt rather than pending.
@@ -60,8 +61,6 @@ const PENDING: string[] = [
   "src/components/interview/SystemDesignBoard.tsx",
   "src/components/dashboard/SystemTelemetry.tsx",
   "src/components/interview/RoomStage.tsx",
-  "src/app/error.tsx",
-  "src/app/not-found.tsx",
   "src/components/dashboard/AchievementShowcase.tsx",
   "src/components/interview/TelemetryWidget.tsx",
   "src/components/dashboard/EmptyDashboardState.tsx",
@@ -78,7 +77,6 @@ const PENDING: string[] = [
   "src/components/setup/TextSelectionMenu.tsx",
   "src/components/ui/dialog.tsx",
   "src/app/dashboard/privacy/page.tsx",
-  "src/app/loading.tsx",
   "src/components/dashboard/OnboardingTour.tsx",
   "src/components/dashboard/ProgressInsights.tsx",
   "src/components/interve-ui/drawer.tsx",
@@ -93,6 +91,15 @@ const PENDING: string[] = [
   "src/components/interview/RoomOverlays.tsx",
   "src/components/interview/SystemHealthIndicator.tsx",
   "src/components/interview/TranscriptPanel.tsx",
+  // V2 growth surfaces deliberately keep the English product labels requested
+  // for sharing outside the Chinese-language product ("Try Interactive Demo",
+  // "Export Scorecard"). Copy debt, not a translation omission.
+  "src/app/demo/page.tsx",
+  "src/app/landing/page.tsx",
+  "src/app/share/[token]/page.tsx",
+  "src/components/evaluation/ScorecardActions.tsx",
+  "src/components/home/HeroSection.tsx",
+  "src/components/patterns/StaffRewriteSection.tsx",
 ];
 
 const CJK = /[\u4e00-\u9fff]/;

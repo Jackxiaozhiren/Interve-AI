@@ -6,7 +6,7 @@
  * falls back to the original browser read. `not_found` is a real answer and
  * renders the error state without a second fetch.
  */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { db, type Interview } from "@/lib/db";
 import type { ServerRead } from "@/lib/supabase/server-reads";
@@ -26,6 +26,8 @@ import { toEvaluationView } from "@/lib/eval-compat";
 import { WPM_REFERENCE_BAND } from "@/lib/interview/delivery-metrics";
 import { retryPracticeHref } from "@/lib/retry-link";
 import { ReadinessBadge, ReadinessDisclaimer, LegacyBanner, DimensionsSection, StrengthsDrills, DrillPlan } from "@/components/patterns/EvaluationView";
+import { StaffRewriteSection } from "@/components/patterns/StaffRewriteSection";
+import { ScorecardActions } from "@/components/evaluation/ScorecardActions";
 import { TopImprovements } from "@/components/evaluation/TopImprovements";
 import { FairnessCard } from "@/components/evaluation/FairnessCard";
 import fairnessAudit from "@/data/fairness-audit.json";
@@ -33,6 +35,10 @@ import { DisputePanel } from "@/components/evaluation/DisputePanel";
 import { ShareReportButton } from "@/components/evaluation/ShareReportButton";
 import { CohortCard } from "@/components/evaluation/CohortCard";
 import { topImprovements } from "@/lib/report-improvements";
+import { readReportCodeValidation } from "@/lib/interview/board-state";
+import type { StoredCodeValidation } from "@/lib/code-check/types";
+import { CodeValidationEvidenceCard } from "@/components/evaluation/CodeValidationEvidenceCard";
+import { BetaFeedbackBar } from "@/components/evaluation/BetaFeedbackBar";
 
 const renderFlawsWithSTAR = (flawsText: string) => {
   if (!flawsText) return null;
@@ -105,6 +111,16 @@ type ReportClientProps = {
   initial: ServerRead<Interview>;
 };
 
+// The local evidence mirror is written once at settlement, before this route
+// is opened. useSyncExternalStore reads it with a stable snapshot identity so
+// hydration starts from `null` on the server and never re-renders in a loop.
+const noopSubscribe = () => () => {};
+const validationCache = new Map<string, StoredCodeValidation | null>();
+function reportValidationSnapshot(id: string): StoredCodeValidation | null {
+  if (!validationCache.has(id)) validationCache.set(id, readReportCodeValidation(id));
+  return validationCache.get(id) ?? null;
+}
+
 export default function InterviewReportPage({ id, initial }: ReportClientProps) {
   const router = useRouter();
   const [interview, setInterview] = useState<Interview | null>(
@@ -118,6 +134,13 @@ export default function InterviewReportPage({ id, initial }: ReportClientProps) 
   // P0-2: which turn the reader just asked to see, so the citation lands on
   // something instead of merely scrolling near it.
   const [citedMessageId, setCitedMessageId] = useState<string | null>(null);
+  // V3: code-validation evidence is a bounded local mirror written at
+  // settlement. A report without a challenge has no mirror and renders no box.
+  const codeValidation = useSyncExternalStore(
+    noopSubscribe,
+    () => reportValidationSnapshot(id),
+    () => null
+  );
 
   useEffect(() => {
     // S5: a valid server session already delivered the row. Only the
@@ -435,6 +458,30 @@ export default function InterviewReportPage({ id, initial }: ReportClientProps) 
             )}
           </motion.div>
 
+          {/* Local code check, shown only for cases that carried one. */}
+          {codeValidation && (
+            <motion.div variants={fadeIn}>
+              <CodeValidationEvidenceCard evidence={codeValidation} />
+            </motion.div>
+          )}
+
+          {/* V2 coaching layer: weakest dimensions rewritten at Staff bar. */}
+          {view.kind === "v2" && view.dimensions.length > 0 && (
+            <motion.div variants={fadeIn} className="bg-white/70 backdrop-blur-xl border border-white rounded-3xl p-8 interve-shadow-card">
+              <StaffRewriteSection view={view} />
+            </motion.div>
+          )}
+
+          {/* Exportable, privacy-bounded scorecard + anonymous share link. */}
+          {view.kind === "v2" && view.dimensions.length > 0 && (
+            <motion.div variants={fadeIn}>
+              <ScorecardActions
+                view={view}
+                trackLabel={interview.interviewType ?? "General"}
+              />
+            </motion.div>
+          )}
+
           {/* Same-track distribution. It only ever renders aggregates: the SQL
               hard-codes the 10-report floor and the 180-day window, and the
               component re-checks the floor before showing anything. */}
@@ -595,6 +642,7 @@ export default function InterviewReportPage({ id, initial }: ReportClientProps) 
             </motion.div>
           )}
 
+          <BetaFeedbackBar surface="report" />
         </motion.div>
       </main>
     </div>

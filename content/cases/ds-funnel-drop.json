@@ -1,0 +1,70 @@
+{
+  "id": "ds-funnel-drop",
+  "version": "1.0.0",
+  "track": "ds-strategy",
+  "title": "Checkout conversion drop with duplicated events",
+  "language": "en",
+  "context": {
+    "situation": "Mobile checkout conversion fell from 12.1% to 9.8% in one week. The analyst attached a SQL snippet that counts events, and the table has a known double-emission bug on retry.",
+    "dataSummary": "sessions: 480k → 496k; checkout_started events 58k → 61k; purchase events 15.1k → 12.2k. Retry bug duplicates checkout_started on 7% of sessions after a client hotfix on Wednesday.",
+    "schema": ["sessions(session_id, user_id, ts, platform)", "events(event_id, session_id, event_name, ts)", "orders(order_id, session_id, amount, status)"],
+    "trap": "Counting events rather than distinct sessions makes the funnel look worse after the hotfix; platform mix also changed."
+  },
+  "questions": [
+    { "id": "q1", "prompt": "Write or describe the SQL you would use to compute conversion by day and platform.", "why": "Checks deduplication and grain choice in a realistic dirty table." },
+    { "id": "q2", "prompt": "What number would you put in the status update before you trust the drop?", "why": "Forces an honest uncertainty statement instead of a premature root cause." },
+    { "id": "q3", "prompt": "Name one metric that would be misleading if you used event counts, and why.", "why": "Targets instrumentation literacy rather than SQL syntax alone." }
+  ],
+  "tools": { "monaco": true, "tldraw": false },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A quote specifying COUNT(DISTINCT session_id) or an equivalent grain",
+    "A statement that the hotfix changed event emission",
+    "A `need more data` style abstention when evidence is thin"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks for the exact SQL grain before accepting any diagnosis.",
+    "zh": "面试官要求先说清 SQL 的统计粒度，再接受任何归因结论。"
+  },
+  "tables": [
+    {
+      "name": "sessions",
+      "description": "去重后的会话粒度样本；hotfix 之后 checkout_started 会对 retry 会话重复发射。",
+      "columns": [
+        { "name": "session_id", "type": "string", "description": "会话主键，跨事件去重依据" },
+        { "name": "platform", "type": "string", "description": "ios / android" },
+        { "name": "checkout_started", "type": "int", "description": "是否进入结算，retry 会话可能为 2" },
+        { "name": "purchased", "type": "int", "description": "是否成交" },
+        { "name": "hotfix", "type": "int", "description": "周三客户端热修之后为 1" }
+      ],
+      "rows": [
+        { "session_id": "s01", "platform": "ios", "checkout_started": 1, "purchased": 1, "hotfix": 0 },
+        { "session_id": "s02", "platform": "ios", "checkout_started": 1, "purchased": 0, "hotfix": 0 },
+        { "session_id": "s03", "platform": "ios", "checkout_started": 2, "purchased": 1, "hotfix": 1 },
+        { "session_id": "s04", "platform": "ios", "checkout_started": 1, "purchased": 1, "hotfix": 1 },
+        { "session_id": "s05", "platform": "ios", "checkout_started": 1, "purchased": 0, "hotfix": 1 },
+        { "session_id": "s06", "platform": "android", "checkout_started": 1, "purchased": 1, "hotfix": 0 },
+        { "session_id": "s07", "platform": "android", "checkout_started": 1, "purchased": 0, "hotfix": 0 },
+        { "session_id": "s08", "platform": "android", "checkout_started": 1, "purchased": 1, "hotfix": 1 },
+        { "session_id": "s09", "platform": "android", "checkout_started": 2, "purchased": 1, "hotfix": 1 },
+        { "session_id": "s10", "platform": "android", "checkout_started": 1, "purchased": 0, "hotfix": 1 }
+      ],
+      "metricNote": "口径：以 session_id 为分母；checkout_started 在 hotfix=1 的 retry 会话会重复计数，直接 SUM 会高估漏斗上游。"
+    }
+  ],
+  "codeChallenge": {
+    "language": "sql",
+    "prompt": "按平台计算去重会话数与成交数，避免 retry 重复发射造成的粒度错误。",
+    "starter": "SELECT platform, COUNT(DISTINCT session_id) AS sessions, SUM(purchased) AS purchases\nFROM sessions\nGROUP BY platform\nORDER BY platform;",
+    "table": "sessions",
+    "expected": {
+      "columns": ["platform", "sessions", "purchases"],
+      "rows": [["android", 5, 3], ["ios", 5, 3]],
+      "engine": "browser-select-subset"
+    },
+    "checks": [
+      { "id": "distinct-grain", "label": "使用会话粒度去重", "pattern": "count\\s*\\(\\s*distinct\\s+session_id", "hint": "分母必须按 session_id 去重，否则 retry 会放大上游。" },
+      { "id": "group-platform", "label": "按平台分组", "pattern": "group\\s+by\\s+platform", "hint": "平台结构变化是本次陷阱的一部分，需要分平台看。" }
+    ]
+  }
+}

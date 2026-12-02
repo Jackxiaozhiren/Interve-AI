@@ -5,7 +5,6 @@ import Link from "next/link";
 import { InterveTopNav, InterveNavLink, InterveButton } from "@/components/interve-ui";
 import { InterveMessageCard } from "@/components/interve-ui/chat";
 import { EXTERNAL_LINKS } from "@/utils/constants";
-import { APP_VERSION } from "@/lib/app-version";
 
 export default function LandingPage() {
   return (
@@ -15,12 +14,12 @@ export default function LandingPage() {
         transparent
         logo={
           <Link href="/landing" className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-[var(--interve-brand-accent)] to-[#6AA1FF] flex items-center justify-center interve-shadow-sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--interve-brand-accent)]">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
               </svg>
             </div>
-            <span className="font-semibold text-ui-base tracking-tight text-[var(--interve-text-title)]">Interve AI</span>
+            <span className="text-base font-medium text-[var(--interve-text-title)]">Interve AI</span>
           </Link>
         }
         actions={
@@ -46,38 +45,55 @@ export default function LandingPage() {
       <main className="pt-32 pb-16 px-6 lg:px-16 max-w-7xl mx-auto flex flex-col gap-32 responsive-container">
         
         {/* Hero Section */}
-        <section id="home" className="flex flex-col items-center text-center mt-12 animate-in fade-in slide-in-from-bottom-8 duration-1000 ease-[var(--ease-primary)]">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--interve-brand-surface)] text-[var(--interve-brand-accent)] text-xs font-medium mb-6 ring-1 ring-[var(--interve-brand-accent)]/10">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--interve-brand-accent)] opacity-40"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--interve-brand-accent)]"></span>
-            </span>
-            {`Interve AI v${APP_VERSION} 现已发布`}
+        <section id="home" className="grid w-full grid-cols-1 items-center gap-12 pt-8 lg:grid-cols-2 lg:gap-16">
+          <div className="flex flex-col items-start text-left">
+            <p className="mb-4 text-xs font-medium text-[var(--interve-text-secondary)]">中文技术面试练习</p>
+            <h1 className="max-w-xl text-ui-3xl font-medium leading-[1.1] text-[var(--interve-text-title)] lg:text-ui-4xl">
+              按目标岗位练一场，
+              <br />
+              拿到能照着改的复盘
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-7 text-[var(--interve-text-secondary)]">
+              给正在准备面试的你。每场练习按目标岗位出题，结束后拿到逐条指着原话的复盘：哪一句站得住、缺了哪一块、下一句怎么说。
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href="/setup">
+                <InterveButton size="lg" variant="primary">开始练一场</InterveButton>
+              </Link>
+              <Link href="#demo">
+                <InterveButton size="lg" variant="secondary">看一段真实对话</InterveButton>
+              </Link>
+              <Link href="/demo">
+                <InterveButton size="lg" variant="primary">Try Interactive Demo (No Sign-in)</InterveButton>
+              </Link>
+            </div>
+            <p className="mt-4 text-xs text-[var(--interve-text-secondary)]">
+              用 Google 或 GitHub 登录后开练，记录才会保存；不需要另设密码
+            </p>
           </div>
-          <h1 className="text-5xl lg:text-7xl font-bold tracking-tight text-[var(--interve-text-title)] max-w-4xl mb-6 leading-[1.1]">
-            练完，给你一份 <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--interve-brand-accent)] to-[#8BB7FF]">
-              能照着改的复盘
-            </span>
-          </h1>
-          <p className="text-lg lg:text-xl text-[var(--interve-text-secondary)] max-w-2xl mb-10 leading-relaxed">
-            给正在准备面试的你。按目标岗位练一场中文面试，结束后拿到带原话证据的复盘：哪一句站得住、缺了哪一块、下一句怎么说。
-          </p>
-          <div className="flex items-center gap-4">
-            <Link href="/setup">
-              <InterveButton size="lg" className="interve-shadow-button">
-                开始练一场
-              </InterveButton>
-            </Link>
-            <Link href="#demo">
-              <InterveButton variant="secondary" size="lg">
-                看一段真实对话
-              </InterveButton>
-            </Link>
+
+          {/* Product preview: one evidence comparison, built in code. */}
+          <div className="rounded-xl border border-[var(--interve-border)] bg-white p-5">
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--interve-divider)] pb-3">
+              <span className="text-sm font-medium text-[var(--interve-text-title)]">复盘 · 第 2 轮</span>
+              <span className="text-xs tabular-nums text-[var(--interve-text-secondary)]">01:24</span>
+            </div>
+            <div className="flex flex-col gap-4">
+              <div>
+                <p className="mb-1 text-xs text-[var(--interve-text-secondary)]">你的原话</p>
+                <p className="rounded-lg bg-[var(--interve-bg-secondary)] p-3 text-sm leading-6 text-[var(--interve-text-body)]">“我参与了购物车重构，性能提升了不少。”</p>
+              </div>
+              <div>
+                <p className="mb-1 text-xs text-[var(--interve-text-secondary)]">面试官追问</p>
+                <p className="text-sm leading-6 text-[var(--interve-text-body)]">这个数字是怎么测出来的？优化前后分别是多少？</p>
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-medium text-[var(--interve-brand-accent)]">下一句这么说</p>
+                <p className="rounded-lg border-l-2 border-[var(--interve-brand-accent)] bg-[var(--interve-bg-secondary)] p-3 text-sm leading-6 text-[var(--interve-text-body)]">“首页加载从 2.4 秒降到 1.1 秒，用 Lighthouse 在同样网络下各测了五次取中位数。”</p>
+              </div>
+            </div>
+            <p className="mt-4 text-xs tabular-nums text-[var(--interve-text-secondary)]">出处 · R2 · 01:24</p>
           </div>
-          <p className="mt-4 text-sm text-[var(--interve-text-secondary)]">
-            用 Google 或 GitHub 登录后开练，记录才会保存；不需要另设密码。
-          </p>
         </section>
 
         {/* Features Section */}
@@ -89,39 +105,39 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
             {/* Feature 1 */}
-            <div className="interve-glass p-8 rounded-xl flex flex-col gap-4 transition-transform hover:-translate-y-1 hover:interve-shadow-md duration-[var(--motion-moderate)]">
-              <div className="w-12 h-12 rounded-lg bg-[var(--interve-brand-surface)] text-[var(--interve-brand-accent)] flex items-center justify-center mb-2">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="rounded-xl border border-[var(--interve-border)] bg-white p-6">
+              <div className="mb-2 flex h-6 w-6 items-center justify-center text-[var(--interve-text-secondary)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-[var(--interve-text-title)]">追问跟着你的回答走</h3>
+              <h3 className="text-base font-medium text-[var(--interve-text-title)]">追问跟着你的回答走</h3>
               <p className="text-ui-base text-[var(--interve-text-secondary)] leading-relaxed">
                 从自我介绍到项目深挖，你提到一个数字，它就问这个数字怎么来的；你说「参与了」，它就问哪一部分是你做的。
               </p>
             </div>
 
             {/* Feature 2 */}
-            <div className="interve-glass p-8 rounded-xl flex flex-col gap-4 transition-transform hover:-translate-y-1 hover:interve-shadow-md duration-[var(--motion-moderate)]">
-              <div className="w-12 h-12 rounded-lg bg-[var(--interve-success-surface)] text-[var(--interve-success-text)] flex items-center justify-center mb-2">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="rounded-xl border border-[var(--interve-border)] bg-white p-6">
+              <div className="mb-2 flex h-6 w-6 items-center justify-center text-[var(--interve-text-secondary)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-[var(--interve-text-title)]">每个结论都有出处</h3>
+              <h3 className="text-base font-medium text-[var(--interve-text-title)]">每个结论都有出处</h3>
               <p className="text-ui-base text-[var(--interve-text-secondary)] leading-relaxed">
                 报告里的每条判断都指回你的原话，标出是第几轮说的，点一下就能跳回那句话。没有证据就不下结论。
               </p>
             </div>
 
             {/* Feature 3 */}
-            <div className="interve-glass p-8 rounded-xl flex flex-col gap-4 transition-transform hover:-translate-y-1 hover:interve-shadow-md duration-[var(--motion-moderate)]">
-              <div className="w-12 h-12 rounded-lg bg-[var(--interve-warning-surface)] text-[var(--interve-warning-text)] flex items-center justify-center mb-2">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="rounded-xl border border-[var(--interve-border)] bg-white p-6">
+              <div className="mb-2 flex h-6 w-6 items-center justify-center text-[var(--interve-text-secondary)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-[var(--interve-text-title)]">练完知道下一步</h3>
+              <h3 className="text-base font-medium text-[var(--interve-text-title)]">练完知道下一步</h3>
               <p className="text-ui-base text-[var(--interve-text-secondary)] leading-relaxed">
                 最弱的维度排在最前面，配一条能当天做完的动作——不是「多练习」，是「重录第 2 题，把结果量化成一个数字」。
               </p>
@@ -162,20 +178,17 @@ export default function LandingPage() {
 
         {/* CTA Section */}
         <section className="w-full">
-          <div className="relative overflow-hidden rounded-2xl bg-white border border-[var(--interve-border-light)] p-12 text-center interve-shadow-lg">
-            <div className="absolute inset-0 bg-gradient-to-br from-[var(--interve-brand-surface)] to-white opacity-50"></div>
-            <div className="relative z-10 flex flex-col items-center gap-6">
-              <h2 className="text-3xl lg:text-4xl font-bold text-[var(--interve-text-title)]">准备好改变面试方式了吗？</h2>
-              <p className="text-[var(--interve-text-secondary)] max-w-xl">
-                把简历和目标岗位交给 Interve AI，几分钟后就有一份带原文证据的报告：哪些回答站得住、缺了哪一块、下一句该怎么说。所有记录随时可以导出或删除。
+          <div className="rounded-xl border border-[var(--interve-border)] bg-white p-10">
+            <div className="flex flex-col items-start gap-5">
+              <h2 className="text-2xl font-medium leading-snug text-[var(--interve-text-title)] lg:text-3xl">
+                用一场练习，换一份能照着改的复盘
+              </h2>
+              <p className="max-w-xl text-sm leading-6 text-[var(--interve-text-secondary)]">
+                按目标岗位练一场中文面试，拿到逐条指着原话的报告：哪些回答站得住、缺了哪一块、下一句该怎么说。所有记录随时可以导出或删除。
               </p>
-              <div className="mt-4">
-                <Link href="/">
-                  <InterveButton size="lg" className="interve-shadow-button">
-                    免费创建账户
-                  </InterveButton>
-                </Link>
-              </div>
+              <Link href="/">
+                <InterveButton size="lg" variant="primary">免费创建账户</InterveButton>
+              </Link>
             </div>
           </div>
         </section>
@@ -187,12 +200,12 @@ export default function LandingPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-5 h-5 rounded bg-[var(--interve-brand-accent)] flex items-center justify-center">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <div className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--interve-brand-accent)]">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
                   </svg>
                 </div>
-                <span className="font-semibold text-ui-lg text-[var(--interve-text-title)]">Interve AI</span>
+                <span className="text-base font-medium text-[var(--interve-text-title)]">Interve AI</span>
               </div>
               <p className="text-sm text-[var(--interve-text-secondary)]">
                 智能、自然、专业的下一代 AI 面试平台。

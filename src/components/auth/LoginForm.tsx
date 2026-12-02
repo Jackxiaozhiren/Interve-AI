@@ -63,31 +63,27 @@ export function LoginForm() {
   }, [error]);
 
   return (
-    <motion.div
-      initial={{ opacity: 1, y: 0 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-      className="w-full max-w-md relative z-10"
-    >
+    <div className="w-full max-w-md relative z-10">
       {/* Brand Logo */}
-      <div className="text-center mb-8">
+      <div className="mb-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-2xl font-serif font-semibold tracking-tight text-slate-900 group"
+          className="inline-flex items-center gap-2 text-lg font-medium text-[var(--interve-text-title)]"
         >
-          <div className="relative w-4 h-4">
-            <div className="absolute inset-0 rounded-full bg-sky-400 animate-ping opacity-60" />
-            <div className="absolute inset-[2px] rounded-full bg-sky-500 interve-shadow-focus" />
+          <div className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--interve-brand-accent)]">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
           </div>
           Interve AI
         </Link>
       </div>
 
       {/* Login Card */}
-      <Card className="bg-white/70 border border-white/90 interve-shadow-hover backdrop-blur-2xl rounded-3xl overflow-hidden">
-        <CardHeader className="pb-6 text-center">
-          <CardTitle className="text-ui-2xl font-serif text-slate-900">欢迎回来</CardTitle>
-          <CardDescription className="text-slate-500 text-ui-lg">
+      <Card className="rounded-xl border border-[var(--interve-border)] bg-white">
+        <CardHeader className="pb-6">
+          <CardTitle className="text-2xl font-medium text-[var(--interve-text-title)]">登录</CardTitle>
+          <CardDescription className="text-sm text-[var(--interve-text-secondary)]">
             登录后继续你的面试练习
           </CardDescription>
         </CardHeader>
@@ -99,10 +95,10 @@ export function LoginForm() {
                 anyway. Keeping it would be a credential the product pretends to
                 check, so it is gone rather than disabled. */}
             <div>
-              <p className="text-ui-base font-semibold text-slate-700 mb-3">
-                用账号登录（Google 或 GitHub） · 面试记录、报告与回放都会保存
+              <p className="mb-3 text-sm text-[var(--interve-text-body)]">
+                用 Google 或 GitHub 登录 · 面试记录、报告与回放都会保存
               </p>
-              <p className="text-ui-sm text-slate-500 mb-3 leading-relaxed">
+              <p className="mb-3 text-xs leading-5 text-[var(--interve-text-secondary)]">
                 账号由 Google 或 GitHub 验证。本站不接收、也不校验你为这里单独设置的密码。
               </p>
               <OAuthProviderButtons onResult={setError} />
@@ -129,12 +125,12 @@ export function LoginForm() {
       </Card>
 
       {/* Switch to Signup */}
-      <p className="text-center text-slate-500 text-ui-base mt-8 font-medium">
+      <p className="mt-8 text-sm text-[var(--interve-text-secondary)]">
         还没有账号？{" "}
-        <Link href="/signup" className="text-sky-700 font-bold hover:underline">
+        <Link href="/signup" className="text-[var(--interve-brand-accent)] hover:underline">
           注册
         </Link>
       </p>
-    </motion.div>
+    </div>
   );
 }

@@ -23,6 +23,7 @@ import type { useRoomPanels } from "./useRoomPanels";
 import type { useModelRuntime } from "./useModelRuntime";
 import type { SettlementNotice } from "@/lib/interview/settlement-plan";
 import type { SendFailureNotice } from "@/hooks/useSendFailureRecovery";
+import type { CodeChallenge, DataTable } from "@/lib/code-check/types";
 
 /**
  * S4 slice 10: the room's view tree. The JSX moved verbatim out of page.tsx —
@@ -94,6 +95,8 @@ export type RoomViewModel = ReturnType<typeof useRoomWorkState> &
     settlement: Settlement;
     sendFailure: SendFailure;
     framework: string;
+    codeChallenge?: CodeChallenge;
+    tables?: DataTable[];
   };
 
 export function RoomView({ vm }: { vm: RoomViewModel }) {
@@ -108,7 +111,7 @@ export function RoomView({ vm }: { vm: RoomViewModel }) {
     showLiveInsights, status, latencyPhase, isDyslexiaMode, messagesEndRef, regenerate,
     setMessages, isScratchpadOpen, problemStatement, isSystemDesignOpen,
     modelLoadError, startFromStandby, router, framework, isStandby,
-    isGreenRoom, onGreenRoomDone,
+    isGreenRoom, onGreenRoomDone, codeChallenge, tables,
   } = vm;
   const isEnding = vm.settlement.isEnding;
   const saveFailure = vm.settlement.saveFailure;
@@ -229,10 +232,12 @@ export function RoomView({ vm }: { vm: RoomViewModel }) {
             />
           </div>
 
-          <TechnicalScratchpad 
-            isOpen={isScratchpadOpen} 
-            onClose={() => setIsScratchpadOpen(false)} 
+          <TechnicalScratchpad
+            isOpen={isScratchpadOpen}
+            onClose={() => setIsScratchpadOpen(false)}
             problemStatement={problemStatement}
+            codeChallenge={codeChallenge}
+            tables={tables}
           />
 
           <SystemDesignBoard 

@@ -147,3 +147,26 @@ describe("004_practice_evidence.sql", () => {
     expect(sql).toMatch(/DEFAULT 'medium'/);
   });
 });
+
+describe("011_billing_lifecycle.sql", () => {
+  const sql = read("supabase/migrations/011_billing_lifecycle.sql");
+
+  it("is present in the additive chain", () => {
+    expect(existsSync(new URL("supabase/migrations/011_billing_lifecycle.sql", ROOT))).toBe(true);
+  });
+
+  it("adds no RLS policy and no anon bridge", () => {
+    expect(sql).not.toMatch(/CREATE POLICY/);
+    expect(sql).not.toMatch(/USING\s*\(\s*true\s*\)/);
+    expect(sql).toMatch(/revoke all on table public\.billing_events from anon, authenticated/);
+  });
+
+  it("makes Stripe event replay first-write-wins", () => {
+    expect(sql).toMatch(/create or replace function public\.record_billing_event/);
+    expect(sql).toMatch(/on conflict \(event_id\) do nothing/);
+  });
+
+  it("fails closed when a paid subscription is no longer active", () => {
+    expect(sql).toMatch(/if v_status <> 'active' then return false; end if;/);
+  });
+});

@@ -88,7 +88,7 @@ describe("no invented commercial claims", () => {
     // The filter above drops comment lines, so assert the pattern really is
     // absent from the shipped copy rather than merely unrendered.
     const cta = read("src/components/home/CtaSection.tsx");
-    expect(cta).toMatch(/带原文证据的报告/);
+    expect(cta).toMatch(/能照着改的复盘/);
     expect(cta).not.toMatch(/试用/);
   });
 });
@@ -269,12 +269,16 @@ describe("the homepage asserts nothing it cannot show", () => {
     }
   });
 
-  it("has no billing surface for the copy to overreach into", () => {
-    // If a checkout route ever lands, this fails and the pricing card gets
-    // re-read — that is the point of checking the API surface and not only the prose.
+  it("puts the billing surface behind the cloud mode flag", () => {
+    // Route A added a real checkout lane. The truthfulness rule is now that
+    // the home card must not advertise a paid tier while the dedicated
+    // pricing surface is explicitly mode-gated, not that billing can never exist.
     const api = SOURCE_FILES.filter((f) => f.startsWith("src/app/api/"));
     const billing = api.filter((f) => /billing|checkout|payment|subscription|upgrade/i.test(f));
-    expect(billing).toEqual([]);
+    expect(billing.length).toBeGreaterThan(0);
+    const checkout = billing.find((f) => f.includes("checkout")) ?? billing[0];
+    expect(read(checkout), "checkout must refuse to run in open-source mode").toMatch(/APP_MODE !== "cloud"/);
+    expect(read("src/app/pricing/page.tsx"), "pricing must branch on mode").toMatch(/APP_MODE === "opensource"/);
   });
 
   it("quotes the two numbers it shows from the code that owns them", () => {

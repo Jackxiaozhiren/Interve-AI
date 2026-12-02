@@ -1,0 +1,70 @@
+{
+  "id": "ds-metric-move",
+  "version": "1.0.0",
+  "track": "ds-strategy",
+  "title": "Retention lift that may be a mix shift",
+  "language": "en",
+  "context": {
+    "situation": "A growth feature shipped to a random 10% of users. The dashboard says seven-day retention rose 1.8pp, and the PM wants to ship to everyone tomorrow.",
+    "dataSummary": "Treatment 21,340 users, retention 38.2%; control 21,102 users, retention 36.4%. New-user share moved from 42% to 58% in treatment. Logging for click_depth switched to delayed batching in the same release.",
+    "schema": ["users(user_id, signup_at, cohort, is_new)", "events(user_id, event_name, ts, source)", "assignments(user_id, arm, assigned_at)"],
+    "trap": "The aggregate lift is confounded by cohort mix and a simultaneous instrumentation change; a naive read calls it causal."
+  },
+  "questions": [
+    { "id": "q1", "prompt": "Is the retention lift real? State exactly what you would recompute before answering.", "why": "Forces a definition of metric, cohort and observation window before causal language." },
+    { "id": "q2", "prompt": "The PM says randomization rules out confounding. What breaks that argument here?", "why": "Targets the correlation-versus-causation trap and instrumentation drift." },
+    { "id": "q3", "prompt": "Give one follow-up experiment and a decision threshold that would stop the rollout.", "why": "Requires a falsifiable decision rule rather than a generic 'monitor closely'." }
+  ],
+  "tools": { "monaco": true, "tldraw": false },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A verbatim quote naming the cohort split or recomputation",
+    "An explicit acknowledgment that logging changed with the treatment",
+    "A concrete threshold or stopping rule"
+  ],
+  "bilingual": {
+    "en": "Interviewer presses on why randomization does not cure a simultaneous tracking change.",
+    "zh": "面试官追问：随机分流为什么不能消除同期埋点变更带来的口径偏差。"
+  },
+  "tables": [
+    {
+      "name": "weekly_metrics",
+      "description": "按周与平台的激活漏斗样本；treatment 的 click_depth 在同一版本改为延迟批次上报。",
+      "columns": [
+        { "name": "week", "type": "string", "description": "周起始日期" },
+        { "name": "platform", "type": "string", "description": "ios / android" },
+        { "name": "sessions", "type": "int", "description": "会话数" },
+        { "name": "activations", "type": "int", "description": "达成激活的会话数" },
+        { "name": "is_new", "type": "int", "description": "是否新用户会话" }
+      ],
+      "rows": [
+        { "week": "2026-10-05", "platform": "ios", "sessions": 420, "activations": 100, "is_new": 1 },
+        { "week": "2026-10-05", "platform": "android", "sessions": 380, "activations": 90, "is_new": 0 },
+        { "week": "2026-10-12", "platform": "ios", "sessions": 440, "activations": 110, "is_new": 1 },
+        { "week": "2026-10-12", "platform": "android", "sessions": 390, "activations": 92, "is_new": 0 },
+        { "week": "2026-10-19", "platform": "ios", "sessions": 455, "activations": 130, "is_new": 1 },
+        { "week": "2026-10-19", "platform": "android", "sessions": 395, "activations": 95, "is_new": 0 },
+        { "week": "2026-10-26", "platform": "ios", "sessions": 460, "activations": 128, "is_new": 1 },
+        { "week": "2026-10-26", "platform": "android", "sessions": 400, "activations": 96, "is_new": 0 },
+        { "week": "2026-11-02", "platform": "ios", "sessions": 470, "activations": 140, "is_new": 1 },
+        { "week": "2026-11-02", "platform": "android", "sessions": 405, "activations": 97, "is_new": 0 }
+      ],
+      "metricNote": "口径：激活率 = activations / sessions；同期埋点改为延迟批次，跨周对比前必须确认窗口闭合。"
+    }
+  ],
+  "codeChallenge": {
+    "language": "sql",
+    "prompt": "先只看 ios 平台，按周汇总激活数，观察发布前后是否存在口径断点。",
+    "starter": "SELECT week, SUM(activations) AS activations\nFROM weekly_metrics\nWHERE platform = 'ios'\nGROUP BY week\nORDER BY week;",
+    "table": "weekly_metrics",
+    "expected": {
+      "columns": ["week", "activations"],
+      "rows": [["2026-10-05", 100], ["2026-10-12", 110], ["2026-10-19", 130], ["2026-10-26", 128], ["2026-11-02", 140]],
+      "engine": "browser-select-subset"
+    },
+    "checks": [
+      { "id": "filter-platform", "label": "限定平台", "pattern": "where\\s+platform\\s*=\\s*'ios'", "hint": "混合平台会把结构变化误读成处理效应。" },
+      { "id": "weekly-aggregate", "label": "按周聚合", "pattern": "group\\s+by\\s+week", "hint": "需要先按周对齐观察窗口。" }
+    ]
+  }
+}

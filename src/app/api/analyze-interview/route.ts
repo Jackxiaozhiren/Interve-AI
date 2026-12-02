@@ -6,6 +6,7 @@ import { classifyUpstreamError } from "@/lib/api/classify-error";
 import { resolveInterviewModel, FALLBACK_MAX_RETRIES, repairZhipuJson } from "@/ai/providers/registry";
 import { withModelFallback } from "@/ai/providers/fallback";
 import { isMockEnabled, mockJson, mockV2Evaluation } from "@/ai/providers/mock";
+import { consumeHostedCredit } from "@/lib/billing/entitlements";
 import { RUBRICS, selectRubricId } from "@/ai/rubrics";
 import { getInterviewType } from "@/ai/interview/types";
 import {
@@ -36,6 +37,15 @@ const BodySchema = z.object({
   // Phase 7: canonical interview type. Framework keeps precedence for
   // explicit non-general formats (backward compatible with old clients).
   interviewType: z.string().max(64).optional(),
+  // Route A: en = English interviewer, bilingual = English follow-ups with a
+  // Chinese + English debrief. Defaults to zh for backward compatibility.
+  reviewLanguage: z.enum(["zh", "en", "bilingual"]).optional(),
+  // Multimodal evidence is capped here, not in the prompt: a client cannot
+  // smuggle an unbounded transcript through an artifact field.
+  codeContext: z.string().max(8000).optional(),
+  systemDesignContext: z.string().max(4000).optional(),
+  dataContext: z.string().max(4000).optional(),
+  codeValidation: z.string().max(4000).optional(),
 });
 
 export async function POST(req: Request) {
@@ -44,6 +54,8 @@ export async function POST(req: Request) {
     schema: BodySchema,
     maxBytes: 1024 * 1024,
     rateLimit: { limit: 10, windowMs: 60_000 },
+    // A full V2 evaluation is the most expensive single call in the product.
+    sessionBudget: { maxTurns: 8, maxTokens: 160_000 },
     // Measured 2026-09-13 (free glm-4-flash): TTFT ~1s but full V2 eval
     // streams ~70 chars/s, so a short interview needs ~63s end-to-end.
     // nodejs runtime (not edge: edge needs first byte within 25s for
@@ -52,8 +64,26 @@ export async function POST(req: Request) {
   });
   if (!gate.ok) return gate.response;
   const { requestId, data, signal, quota } = gate.ctx;
-  const { messages, framework, interviewType } = data as { messages: unknown[]; framework?: string; interviewType?: string };
+  const { messages, framework, interviewType, reviewLanguage, codeContext, systemDesignContext, dataContext, codeValidation } = data as {
+    messages: unknown[];
+    framework?: string;
+    interviewType?: string;
+    reviewLanguage?: "zh" | "en" | "bilingual";
+    codeContext?: string;
+    systemDesignContext?: string;
+    dataContext?: string;
+    codeValidation?: string;
+  };
   if (isMockEnabled()) return applyQuotaHeaders(mockJson(ROUTE, mockV2Evaluation(), requestId), quota);
+  // Cloud mode spends one hosted credit before any model call; open-source
+  // mode is a no-op and never touches the network.
+  const credit = await consumeHostedCredit(gate.ctx.session.id);
+  if (credit.kind === "exhausted") {
+    return errorResponse("PAYMENT_REQUIRED", "Hosted free trial used — upgrade or use the open-source BYOK mode", 402, requestId);
+  }
+  if (credit.kind === "unconfigured") {
+    return errorResponse("CONFIG_MISCONFIGURED", "Entitlement store is not configured for cloud mode", 503, requestId);
+  }
   const startTime = performance.now();
 
   // Phase 4+7: fixed rubric per interview format. Explicit non-general
@@ -69,8 +99,18 @@ export async function POST(req: Request) {
     (rubric.id === "behavioral-v1"
       ? "\n\nSTAR REQUIREMENT: In qaReview flaws, explicitly mark which STAR components were present vs missing (e.g. [S: present] [T: missing] [A: present] [R: missing]) and call out missing components as a major flaw."
       : "") +
-    "\n\nProvide all textual analysis and reasoning in Chinese.";
-  const prompt = buildEvaluationUserPrompt(messages, framework, rubric);
+    // The default debrief language is Chinese, but an explicit English or
+    // bilingual request must not be contradicted one line later by this
+    // blanket instruction — the model obeys the system line first.
+    (reviewLanguage === "en" || reviewLanguage === "bilingual"
+      ? "\n\nWrite the qaReview fields in the languages the REVIEW LANGUAGE block asks for; keep trainingRoadmap in Simplified Chinese."
+      : "\n\nProvide all textual analysis and reasoning in Chinese.");
+  const prompt = buildEvaluationUserPrompt(messages, framework, rubric, reviewLanguage, {
+    codeContext,
+    systemDesignContext,
+    dataContext,
+    codeValidation,
+  });
 
   try {
     // Cost-aware routing: short interviews use flash, long ones thinking.
@@ -134,6 +174,15 @@ function normalizeEvaluation(raw: EvaluationV2, rubricId: string): EvaluationV2 
     ...raw,
     version: EVALUATION_VERSION,
     rubricId,
-    dimensions: raw.dimensions.filter((d) => allowed.size === 0 || allowed.has(d.id)),
+    dimensions: raw.dimensions
+      .filter((d) => allowed.size === 0 || allowed.has(d.id))
+      .map((d) => ({
+        ...d,
+        // Backfill the calibrated field names from the V2 originals so older
+        // model outputs still satisfy the new report surface.
+        evidence_quotes: d.evidence_quotes ?? d.evidence,
+        confidence_level: d.confidence_level ?? d.confidence,
+        abstention_flag: d.abstention_flag ?? (d.evidence.length === 0 ? "insufficient_evidence" as const : null),
+      })),
   };
 }

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://interve.ai/schema/rubric.v2.json",
+  "title": "Interve-AI calibrated rubric (V2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "track", "name", "nameZh", "dimensions"],
+  "properties": {
+    "id": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
+    "version": { "type": "string", "const": "2.1.0" },
+    "track": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
+    "name": { "type": "string" },
+    "nameZh": { "type": "string" },
+    "dimensions": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "nameZh", "weight", "anchors", "abstentionPrompt"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+          "name": { "type": "string" },
+          "nameZh": { "type": "string" },
+          "weight": { "type": "number", "minimum": 0.05, "maximum": 0.5 },
+          "anchors": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["level", "label", "description"],
+              "properties": {
+                "level": { "type": "integer", "minimum": 1, "maximum": 5 },
+                "label": { "type": "string" },
+                "description": { "type": "string", "minLength": 15 }
+              }
+            }
+          },
+          "abstentionPrompt": { "type": "string", "minLength": 15 }
+        }
+      }
+    }
+  }
+}

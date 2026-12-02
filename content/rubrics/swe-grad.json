@@ -1,0 +1,51 @@
+{
+  "id": "swe-grad",
+  "version": "2.1.0",
+  "track": "swe-grad",
+  "name": "US Tech SWE & Grad Mock (calibrated)",
+  "nameZh": "北美 SWE 与美研模拟（校准版）",
+  "dimensions": [
+    {
+      "id": "problem_solving",
+      "name": "Problem solving",
+      "nameZh": "问题拆解",
+      "weight": 0.35,
+      "anchors": [
+        { "level": 1, "label": "Jumps to code", "description": "Starts coding before restating constraints or edge cases." },
+        { "level": 2, "label": "Partial model", "description": "Restates the problem but misses an edge case the interviewer raises." },
+        { "level": 3, "label": "Clear model", "description": "States inputs, invariants, edge cases and a brute-force baseline." },
+        { "level": 4, "label": "Optimized", "description": "Improves the baseline with a justified complexity trade-off." },
+        { "level": 5, "label": "Exceptional", "description": "Explains why the optimum is sufficient and what would break it at scale." }
+      ],
+      "abstentionPrompt": "Ask the candidate to restate constraints and give a brute-force baseline first."
+    },
+    {
+      "id": "code_quality",
+      "name": "Code quality in Monaco",
+      "nameZh": "代码区实现质量",
+      "weight": 0.35,
+      "anchors": [
+        { "level": 1, "label": "Incorrect", "description": "Code does not compile or fails the given example." },
+        { "level": 2, "label": "Brittle", "description": "Passes the example but has off-by-one or mutation hazards." },
+        { "level": 3, "label": "Correct", "description": "Compiles, handles the stated edge cases and has readable names." },
+        { "level": 4, "label": "Tested", "description": "Adds a small test set and explains complexity with measured reasoning." },
+        { "level": 5, "label": "Review-ready", "description": "Handles adversarial inputs and names one deliberate simplification." }
+      ],
+      "abstentionPrompt": "Require a visible Monaco code attempt before scoring this dimension."
+    },
+    {
+      "id": "communication",
+      "name": "Bilingual communication",
+      "nameZh": "中英双语表达",
+      "weight": 0.3,
+      "anchors": [
+        { "level": 1, "label": "Silent", "description": "No reasoning is verbalized; the interviewer cannot follow the solution." },
+        { "level": 2, "label": "Fragmented", "description": "Explains only after being prompted, with missing transitions." },
+        { "level": 3, "label": "Structured", "description": "States plan, trade-off and result in either language with clear signposting." },
+        { "level": 4, "label": "Precise", "description": "Uses exact terminology in both languages when asked to switch." },
+        { "level": 5, "label": "Adaptable", "description": "Re-explains the same idea for a different audience without losing precision." }
+      ],
+      "abstentionPrompt": "Ask for a short verbal walkthrough in the requested language before scoring."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "quant-stats",
+  "version": "2.1.0",
+  "track": "quant-stats",
+  "name": "Quant & Statistical Modeling (calibrated)",
+  "nameZh": "量化与统计建模（校准版）",
+  "dimensions": [
+    {
+      "id": "statistical_rigor",
+      "name": "Statistical rigor",
+      "nameZh": "统计严谨性",
+      "weight": 0.4,
+      "anchors": [
+        { "level": 1, "label": "Point estimate only", "description": "Quotes a mean or Sharpe with no uncertainty or hypothesis." },
+        { "level": 2, "label": "Qualitative", "description": "Mentions significance without stating a test or assumptions." },
+        { "level": 3, "label": "Tested", "description": "States a null hypothesis, test statistic and assumption check." },
+        { "level": 4, "label": "Corrected", "description": "Handles multiple testing and reports an effect size with a confidence interval." },
+        { "level": 5, "label": "Robust", "description": "Adds a sensitivity analysis and a pre-registered stopping rule." }
+      ],
+      "abstentionPrompt": "Ask for the null hypothesis, test and sample-size rationale before scoring."
+    },
+    {
+      "id": "risk_measurement",
+      "name": "Risk measurement",
+      "nameZh": "风险度量",
+      "weight": 0.35,
+      "anchors": [
+        { "level": 1, "label": "Return-only", "description": "Discusses return without any downside measure." },
+        { "level": 2, "label": "Named risk", "description": "Names VaR or drawdown but ignores its horizon or assumptions." },
+        { "level": 3, "label": "Measured", "description": "Reports a risk number with horizon, confidence level and cost treatment." },
+        { "level": 4, "label": "Stressed", "description": "Adds tail scenarios, liquidity and turnover constraints." },
+        { "level": 5, "label": "Managed", "description": "Defines a limits framework and what observation would trigger de-risking." }
+      ],
+      "abstentionPrompt": "Ask which horizon, confidence level and cost model the risk number uses."
+    },
+    {
+      "id": "model_discipline",
+      "name": "Modeling discipline",
+      "nameZh": "建模纪律",
+      "weight": 0.25,
+      "anchors": [
+        { "level": 1, "label": "Fit bragging", "description": "Celebrates in-sample fit with no out-of-sample check." },
+        { "level": 2, "label": "Holdout", "description": "Mentions a holdout but reuses it for tuning." },
+        { "level": 3, "label": "Separated", "description": "Separates train, validation and test with a time-aware split." },
+        { "level": 4, "label": "Honest", "description": "Counts the search budget and corrects for selection bias." },
+        { "level": 5, "label": "Repeatable", "description": "Documents data leakage checks and a reproduction protocol." }
+      ],
+      "abstentionPrompt": "Ask how many parameter combinations were tried and how the test set stayed untouched."
+    }
+  ]
+}

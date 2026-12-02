@@ -12,6 +12,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "content:validate": "node scripts/validate-content.mjs",
+    "secrets:scan": "node scripts/scan-secrets.mjs",
     "test": "vitest run tests/unit tests/integration",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
@@ -36,10 +38,11 @@
     "test:e2e:keyboard": "playwright test --project=chrome-1280x720 --grep-invert \"keyboard-operable\" tests/keyboard.spec.ts",
     "test:a11y": "playwright test --project=chrome-1280x720 tests/accessibility.spec.ts",
     "perf:assert": "node --experimental-strip-types --no-warnings scripts/perf-probe.mjs --assert",
-    "verify": "npm run facts:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "verify": "npm run content:validate && npm run secrets:scan && npm run facts:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "test:e2e:desktop": "playwright test --project=chrome-1440x900 --project=chrome-1920x1080 tests/e2e/desktop-width.spec.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.112",
     "@ai-sdk/google": "^4.0.112",
     "@ai-sdk/openai": "^4.0.109",
     "@ai-sdk/react": "^4.0.167",

@@ -1,0 +1,29 @@
+{
+  "id": "quant-var-stress",
+  "version": "1.0.0",
+  "track": "quant-stats",
+  "title": "VaR that misses the tail",
+  "language": "en",
+  "context": {
+    "situation": "A risk report shows one-day 99% VaR of $1.2M on a $40M book. A junior trader says that means the worst possible loss is $1.2M.",
+    "dataSummary": "250 daily observations; returns show excess kurtosis 5.4; one historical gap day lost $4.1M; liquidity in the smallest holding is 12 days of average volume.",
+    "schema": ["positions(book, instrument, notional, adv)", "pnl(date, book, pnl)", "liquidity(instrument, adv, bid_ask_bps)"],
+    "trap": "VaR is a quantile under stated assumptions, not a maximum loss; thin liquidity and fat tails invalidate the readout."
+  },
+  "questions": [
+    { "id": "q1", "prompt": "Correct the trader's statement precisely, including horizon and confidence level.", "why": "Checks conceptual definition before any model complexity." },
+    { "id": "q2", "prompt": "Which assumption in the 250-day historical VaR is most suspect, and how would you test it?", "why": "Targets assumption checking with a concrete diagnostic." },
+    { "id": "q3", "prompt": "Add one stress scenario that reflects the liquidity number, and state the resulting limit.", "why": "Forces risk limits tied to observable data." }
+  ],
+  "tools": { "monaco": true, "tldraw": true },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "Explicit correction that VaR is not a maximum loss",
+    "A named distributional or liquidity assumption",
+    "A quantified limit tied to the stress scenario"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks the candidate to restate VaR in one sentence a trader cannot misread.",
+    "zh": "面试官要求用一句交易员不会误解的话重新定义 VaR。"
+  }
+}

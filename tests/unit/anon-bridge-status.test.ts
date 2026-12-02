@@ -89,7 +89,12 @@ describe("the expected policy set is derived, not quoted", () => {
     // `report_shares` (owner-only, with check on the interview's owner). They are
     // deliberately NOT 003-shaped — a share needs exactly those two verbs, and an
     // UPDATE policy would let a client edit an open counter it must not control.
-    expect(state.policies.size).toBe(38);
+    // +1 since 2026-11-30: migration 010 adds an owner-only SELECT policy on
+    // `user_entitlements`. It is not a bridge policy and grants anon nothing.
+    // +1 since 2026-12-02: migration 012 adds an INSERT-only policy on
+    // `beta_feedback`. It grants anon a write, never a read, and carries no
+    // `user_id IS NULL` qualifier — so it is not an anon bridge either.
+    expect(state.policies.size).toBe(40);
     expect(bridge.closed.filter((b) => b.present)).toEqual([]);
     expect(bridge.closed.length).toBe(20);
     expect(bridge.open.filter((b) => b.present).length).toBe(8);
