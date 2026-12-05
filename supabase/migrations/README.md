@@ -81,7 +81,9 @@
     anon / authenticated 写入，没有任何 SELECT 策略或 grant，因此普通用户
     无法读取他人反馈。`APP_MODE=opensource` 或 Supabase 未配置时，写入方
     （`src/app/api/feedback/route.ts`）优雅降级为本地日志，不依赖此表。
-    **状态：已起草、尚未在任何环境应用**；在 `APP_MODE=cloud` 部署前执行。
+    **状态：当前 linked 项目（bfgglzjltfvfpobzscet）已于 2026-12-05 应用**
+    （表、单一 insert 策略与 anon/authenticated grant 已在线核验）；其他环境在
+    `APP_MODE=cloud` 部署前仍需执行。
 
 ## 冻结文件（只读，永不执行、永不编辑）
 
