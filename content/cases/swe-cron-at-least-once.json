@@ -1,0 +1,90 @@
+{
+  "id": "swe-cron-at-least-once",
+  "version": "1.0.0",
+  "slug": "swe-cron-at-least-once",
+  "track": "swe-grad",
+  "title": "Cron scheduler that skipped jobs after a leader change",
+  "company_style": "Stripe-style",
+  "difficulty": "Senior",
+  "skills": [
+    "scheduling",
+    "leader election",
+    "idempotency",
+    "observability"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A monthly billing job runs on a three-node scheduler with leader election. After a leader change, 6% of jobs were skipped and 2% ran twice. The team fixed it by adding retries, which increased duplicates.",
+    "dataSummary": "3 scheduler nodes, leader failover p99 4.5s, 28k scheduled jobs per day, job state stored only in memory on the leader, 1,680 skips in a quarter, duplicate invoice rate 2.1% after adding retries.",
+    "schema": [
+      "jobs(job_id,schedule_ts,status,attempts)",
+      "leases(lease_id,job_id,node_id,expires_at)",
+      "invoices(invoice_id,job_id,account_id)"
+    ],
+    "trap": "Retries without durable leases and an idempotency key amplify duplicates; the job state must live outside the leader and a lease must be fenced so an old leader cannot keep running."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "On the whiteboard, draw the lease lifecycle and the fencing token.",
+      "why": "Requires a concrete distributed-locking artifact."
+    },
+    {
+      "id": "q2",
+      "prompt": "In Monaco, define the job execution key and explain uniqueness.",
+      "why": "Links code to a durable invariant."
+    },
+    {
+      "id": "q3",
+      "prompt": "Why did adding retries make the problem worse?",
+      "why": "Forces diagnosis rather than another patch."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A lease with expiry and fencing token",
+    "An idempotency key on the job effect",
+    "An explanation of retry amplification"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why more retries produced more duplicate invoices.",
+    "zh": "面试官追问：为什么加了重试反而产生更多重复账单。"
+  },
+  "seo": {
+    "title": "Job Scheduler Interview Question: Leader Failover, Leases and Duplicate Invoices",
+    "description": "A Stripe-style system design interview on cron leader election, durable leases, fencing tokens, idempotent job effects and why retries amplify duplicates.",
+    "dimensions": [
+      "Scheduling",
+      "Leader election",
+      "Fencing",
+      "Idempotency"
+    ],
+    "pitfalls": [
+      {
+        "name": "Storing job state in leader memory",
+        "detail": "A failover loses the state, so jobs are skipped or considered unrun."
+      },
+      {
+        "name": "Retrying without an idempotency key",
+        "detail": "Each retry can create another invoice for the same job."
+      },
+      {
+        "name": "Ignoring the old leader",
+        "detail": "Without a fencing token the previous leader can still write after a new one takes over."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Persist job state and claim jobs with a lease that has an expiry and a monotonically increasing fencing token; every downstream write includes the token and the job_id unique key. On failover, expire the lease and let any node reclaim. Retries reuse the same execution key, so a duplicate attempt is a no-op.",
+    "signals": [
+      "Uses durable leases with expiry",
+      "Adds a fencing token to writes",
+      "Reuses one execution key across retries"
+    ],
+    "rewrite": "'Retries made it worse because each attempt could create another invoice. The state was only in the leader's memory, so failover forgot what had run. I would store job state durably, claim jobs with an expiring lease plus a fencing token, and key every invoice on job_id. A retry then reuses the same key and becomes a no-op, while an old leader's writes are rejected by the token.'"
+  }
+}

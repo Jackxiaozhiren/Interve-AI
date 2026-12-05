@@ -1,0 +1,221 @@
+{
+  "id": "swe-webhook-idempotency",
+  "version": "1.0.0",
+  "slug": "swe-webhook-idempotency",
+  "track": "swe-grad",
+  "title": "Payment webhook retries that double-credit an account",
+  "company_style": "Stripe-style",
+  "difficulty": "Staff",
+  "skills": [
+    "idempotency",
+    "webhooks",
+    "database transactions",
+    "consistency"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A payment provider delivers webhooks at least once. A customer was credited twice when the provider retried after a 10-second timeout even though the first handler had committed. The handler sends an email before writing the ledger row.",
+    "dataSummary": "Webhook retry rate 3.4%; 0.6% of events retried after a successful commit; 14 duplicate credits in a month; ledger write p99 42ms, email send p99 1.8s; no event_id uniqueness constraint exists.",
+    "schema": [
+      "webhook_events(event_id,type,payload jsonb,received_at,status)",
+      "ledger_entries(entry_id,event_id,account_id,amount)",
+      "emails(email_id,event_id,status)"
+    ],
+    "trap": "Ordering the slow external side effect before the durable write creates a window where a retry cannot detect the commit; idempotency must be enforced by a unique constraint, not by checking status in application code."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "On the whiteboard, redraw the handler so a retry is harmless.",
+      "why": "Requires a structural fix, not a retry-count tweak."
+    },
+    {
+      "id": "q2",
+      "prompt": "In Monaco, write the transactional insert that enforces exactly-once crediting.",
+      "why": "Links code to a durable invariant."
+    },
+    {
+      "id": "q3",
+      "prompt": "Explain at-least-once versus exactly-once delivery in one sentence a PM cannot misread.",
+      "why": "Tests precise technical communication."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A unique constraint on event_id or equivalent",
+    "A transaction that writes before external side effects",
+    "A clear statement about at-least-once delivery"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why three retries produced two credits, not four.",
+    "zh": "面试官追问：为什么重试三次只产生两笔入账，而不是四笔。"
+  },
+  "tables": [
+    {
+      "name": "webhook_attempts",
+      "description": "同一事件的多次投递记录。",
+      "columns": [
+        {
+          "name": "event_id",
+          "type": "string",
+          "description": "事件 ID"
+        },
+        {
+          "name": "attempt",
+          "type": "int",
+          "description": "投递次数"
+        },
+        {
+          "name": "ledger_written",
+          "type": "int",
+          "description": "是否已入账"
+        },
+        {
+          "name": "email_sent",
+          "type": "int",
+          "description": "是否已发邮件"
+        },
+        {
+          "name": "ts",
+          "type": "string",
+          "description": "时间"
+        }
+      ],
+      "rows": [
+        {
+          "event_id": "evt1",
+          "attempt": 1,
+          "ledger_written": 1,
+          "email_sent": 0,
+          "ts": "10:00:00"
+        },
+        {
+          "event_id": "evt1",
+          "attempt": 2,
+          "ledger_written": 1,
+          "email_sent": 1,
+          "ts": "10:00:10"
+        },
+        {
+          "event_id": "evt2",
+          "attempt": 1,
+          "ledger_written": 0,
+          "email_sent": 0,
+          "ts": "10:01:00"
+        },
+        {
+          "event_id": "evt2",
+          "attempt": 2,
+          "ledger_written": 1,
+          "email_sent": 1,
+          "ts": "10:01:11"
+        },
+        {
+          "event_id": "evt3",
+          "attempt": 1,
+          "ledger_written": 1,
+          "email_sent": 1,
+          "ts": "10:02:00"
+        },
+        {
+          "event_id": "evt3",
+          "attempt": 2,
+          "ledger_written": 0,
+          "email_sent": 0,
+          "ts": "10:02:09"
+        },
+        {
+          "event_id": "evt4",
+          "attempt": 1,
+          "ledger_written": 1,
+          "email_sent": 0,
+          "ts": "10:03:00"
+        },
+        {
+          "event_id": "evt4",
+          "attempt": 2,
+          "ledger_written": 1,
+          "email_sent": 1,
+          "ts": "10:03:12"
+        },
+        {
+          "event_id": "evt5",
+          "attempt": 1,
+          "ledger_written": 0,
+          "email_sent": 0,
+          "ts": "10:04:00"
+        },
+        {
+          "event_id": "evt5",
+          "attempt": 2,
+          "ledger_written": 1,
+          "email_sent": 1,
+          "ts": "10:04:08"
+        }
+      ],
+      "metricNote": "口径：ledger_entries.event_id 唯一约束是幂等的唯一可信来源。"
+    }
+  ],
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "写出幂等入账处理：依赖 event_id 唯一约束并吞掉重复键错误。",
+    "starter": "def handle(event):\n    # insert ledger row with unique event_id, then send email\n    pass\n",
+    "checks": [
+      {
+        "id": "unique",
+        "label": "依赖 event_id 唯一键",
+        "pattern": "event_id|unique",
+        "hint": "应用层查状态不是幂等保证。"
+      },
+      {
+        "id": "order",
+        "label": "先写账再发邮件",
+        "pattern": "ledger[\\s\\S]*email|insert[\\s\\S]*send",
+        "hint": "慢的外部副作用必须放在事务之后。"
+      },
+      {
+        "id": "duplicate",
+        "label": "处理重复键异常",
+        "pattern": "except|duplicate|conflict|conflict_do_nothing",
+        "hint": "重复投递是正常的，不能当成错误。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Webhook Idempotency Interview Question: Duplicate Payment Credits",
+    "description": "A Stripe-style backend interview on at-least-once webhooks, unique event constraints, transaction ordering and why an email before the ledger write breaks idempotency.",
+    "dimensions": [
+      "Idempotency",
+      "Transactions",
+      "External side effects",
+      "Delivery semantics"
+    ],
+    "pitfalls": [
+      {
+        "name": "Counting retries",
+        "detail": "A retry can arrive after commit; only a durable key can detect it."
+      },
+      {
+        "name": "Sending email first",
+        "detail": "The 1.8s email window is exactly where a duplicate credit slips through."
+      },
+      {
+        "name": "Calling this exactly-once delivery",
+        "detail": "The provider is at-least-once; the handler makes the effect effectively once."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Insert the webhook event and ledger row in one transaction with a unique constraint on event_id; on a duplicate-key conflict return 200 without side effects. Send the email only after commit, via an outbox row so a crash cannot lose it. Document delivery as at-least-once with effectively-once processing.",
+    "signals": [
+      "Enforces uniqueness in the database",
+      "Moves email after commit and uses an outbox",
+      "States at-least-once accurately"
+    ],
+    "rewrite": "'The provider is at-least-once; our handler has to make the effect once. I would put a unique constraint on event_id and insert the event and ledger row in one transaction. A duplicate delivery hits the constraint and returns 200. Email moves after commit through an outbox, so the 1.8-second send can never open a duplicate window.'"
+  }
+}

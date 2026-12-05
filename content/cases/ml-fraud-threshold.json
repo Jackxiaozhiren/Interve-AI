@@ -1,0 +1,196 @@
+{
+  "id": "ml-fraud-threshold",
+  "version": "1.0.0",
+  "slug": "ml-fraud-threshold",
+  "track": "ml-ai-systems",
+  "title": "Fraud model threshold tuned for F1 at 0.4% prevalence",
+  "company_style": "Stripe-style",
+  "difficulty": "Senior",
+  "skills": [
+    "imbalance",
+    "thresholding",
+    "cost-sensitive learning",
+    "risk"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A fraud model has AUC 0.94 but the team selected the threshold at maximum F1. Review volume jumped 3.2x and fraud losses only fell 4%. The business target is to cut fraud losses by 25% without raising false declines above 0.8% of legitimate traffic.",
+    "dataSummary": "Prevalence 0.4%; at max-F1 threshold recall 0.62, precision 0.18, review rate 1.4%; at the proposed threshold recall 0.81, precision 0.09, review rate 3.6%. Manual review costs $2.10 each; average fraud loss $180.",
+    "schema": [
+      "transactions(tx_id,amount,ts,score,label)",
+      "reviews(tx_id,outcome,cost)",
+      "thresholds(version,value,set_at)"
+    ],
+    "trap": "F1 is prevalence-sensitive and treats a false decline as equal to a missed fraud; the business objective is a cost constraint, not a metric maximum."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Explain why max F1 is the wrong operating point at 0.4% prevalence.",
+      "why": "Tests understanding of metric sensitivity to base rate."
+    },
+    {
+      "id": "q2",
+      "prompt": "Compute the expected cost of the two thresholds and pick one.",
+      "why": "Requires quantitative cost-sensitive reasoning."
+    },
+    {
+      "id": "q3",
+      "prompt": "Name the guardrail that must be monitored after launch.",
+      "why": "Forces a deployment contract."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "An explicit prevalence argument",
+    "A cost comparison using review cost and fraud loss",
+    "A named false-decline guardrail"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks for the threshold that satisfies a business constraint, not the prettiest F1.",
+    "zh": "面试官要求按业务约束选阈值，而不是追求最高 F1。"
+  },
+  "tables": [
+    {
+      "name": "fraud_scores",
+      "description": "交易分数与两种阈值下的决策成本。",
+      "columns": [
+        {
+          "name": "tx_id",
+          "type": "string",
+          "description": "交易"
+        },
+        {
+          "name": "amount",
+          "type": "float",
+          "description": "金额"
+        },
+        {
+          "name": "score",
+          "type": "float",
+          "description": "欺诈分"
+        },
+        {
+          "name": "is_fraud",
+          "type": "int",
+          "description": "真实标签"
+        },
+        {
+          "name": "reviewed",
+          "type": "int",
+          "description": "是否人工复核"
+        }
+      ],
+      "rows": [
+        {
+          "tx_id": "t01",
+          "amount": 120,
+          "score": 0.91,
+          "is_fraud": 1,
+          "reviewed": 1
+        },
+        {
+          "tx_id": "t02",
+          "amount": 40,
+          "score": 0.12,
+          "is_fraud": 0,
+          "reviewed": 0
+        },
+        {
+          "tx_id": "t03",
+          "amount": 310,
+          "score": 0.74,
+          "is_fraud": 1,
+          "reviewed": 1
+        },
+        {
+          "tx_id": "t04",
+          "amount": 25,
+          "score": 0.31,
+          "is_fraud": 0,
+          "reviewed": 0
+        },
+        {
+          "tx_id": "t05",
+          "amount": 90,
+          "score": 0.66,
+          "is_fraud": 0,
+          "reviewed": 1
+        },
+        {
+          "tx_id": "t06",
+          "amount": 220,
+          "score": 0.88,
+          "is_fraud": 1,
+          "reviewed": 1
+        },
+        {
+          "tx_id": "t07",
+          "amount": 15,
+          "score": 0.08,
+          "is_fraud": 0,
+          "reviewed": 0
+        },
+        {
+          "tx_id": "t08",
+          "amount": 175,
+          "score": 0.57,
+          "is_fraud": 1,
+          "reviewed": 1
+        },
+        {
+          "tx_id": "t09",
+          "amount": 60,
+          "score": 0.42,
+          "is_fraud": 0,
+          "reviewed": 0
+        },
+        {
+          "tx_id": "t10",
+          "amount": 480,
+          "score": 0.95,
+          "is_fraud": 1,
+          "reviewed": 1
+        }
+      ],
+      "metricNote": "口径：阈值不是模型指标，而是成本约束下的运营参数。"
+    }
+  ],
+  "seo": {
+    "title": "Fraud Detection Threshold Interview Question: Why Max F1 Fails at Low Prevalence",
+    "description": "A Stripe-style ML interview on class imbalance, cost-sensitive thresholding and false-decline guardrails when a fraud model has high AUC but poor business outcomes.",
+    "dimensions": [
+      "Imbalance",
+      "Cost-sensitive decisions",
+      "Threshold selection",
+      "Guardrail monitoring"
+    ],
+    "pitfalls": [
+      {
+        "name": "Optimizing F1",
+        "detail": "At 0.4% prevalence, F1 rewards precision at a point that misses most fraud and still sends huge volume to review."
+      },
+      {
+        "name": "Treating AUC as deployment readiness",
+        "detail": "Ranking quality says nothing about the chosen operating point on the cost curve."
+      },
+      {
+        "name": "Ignoring false declines",
+        "detail": "A false decline costs customer trust, which is not in the fraud loss number."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Choose the threshold by minimizing expected cost subject to false declines <=0.8% of legitimate traffic, not by maximizing F1. At the max-F1 point review cost and residual loss are roughly balanced; at the lower threshold review volume triples for a 4% loss reduction, so keep the current point and improve the model with better features or a two-stage reviewer.",
+    "signals": [
+      "Explains F1's prevalence sensitivity",
+      "Computes review cost against fraud loss",
+      "Names false declines as a hard guardrail"
+    ],
+    "rewrite": "'F1 is not the business objective at 0.4% prevalence. The max-F1 point gives recall 0.62 and precision 0.18, while the lower threshold triples reviews to 3.6% for only a 4% loss reduction. I would pick the threshold on the cost curve with a hard false-decline ceiling of 0.8% of legitimate traffic, and monitor that ceiling daily after launch.'"
+  }
+}

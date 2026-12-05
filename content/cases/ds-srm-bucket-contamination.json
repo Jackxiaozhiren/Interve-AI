@@ -1,0 +1,246 @@
+{
+  "id": "ds-srm-bucket-contamination",
+  "version": "1.0.0",
+  "slug": "ds-srm-bucket-contamination",
+  "track": "ds-strategy",
+  "title": "A/B test with sample ratio mismatch after bucket reassignment",
+  "company_style": "Meta-style",
+  "difficulty": "Staff",
+  "skills": [
+    "experimentation",
+    "SRM",
+    "network effects",
+    "SQL"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A social feed ranking experiment shipped with an intended 50/50 split. The first 48-hour readout showed 50.7% of users in treatment, and the PM called the 1.2% engagement lift significant. Reassignment logs show that a hash-salt change on day two moved a subset of heavy sharers between arms.",
+    "dataSummary": "Assignment counts 1,204,812 control / 1,233,470 treatment; expected 1,219,141 per arm; chi-square p < 1e-9. Heavy sharers (top 2% by shares) moved arms at 11% versus 0.3% for the rest. Engagement lift among stayers was 0.1%.",
+    "schema": [
+      "assignments(user_id, arm, assigned_at, salt_version)",
+      "events(user_id, event_name, ts)",
+      "edge_list(src_user, dst_user, ts)"
+    ],
+    "trap": "The salt change creates both SRM and network spillover: moved heavy sharers carry treatment effect into the control graph, so the naive t-test mixes contamination with treatment."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "State the exact null hypothesis for the SRM check and compute the statistic you would report before looking at engagement.",
+      "why": "Separates assignment integrity from outcome analysis and forces a falsifiable first gate."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain why a 50.7/49.3 split can invalidate the 1.2% lift even if the estimator is unbiased under perfect randomization.",
+      "why": "Targets the collision between post-assignment contamination and the randomization assumption."
+    },
+    {
+      "id": "q3",
+      "prompt": "Propose a re-analysis that uses only salt-stable users and a cluster-level estimate, and name what you lose.",
+      "why": "Requires a concrete design repair and an honest cost statement."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A quoted SRM p-value or chi-square statistic computed before outcome analysis",
+    "An explicit statement that moved heavy sharers contaminate both arms",
+    "A cluster-aware re-analysis with a stated power loss"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks for the SRM verdict before permitting any discussion of the engagement lift.",
+    "zh": "面试官要求先给出 SRM 判定，才允许讨论那 1.2% 的互动提升。"
+  },
+  "tables": [
+    {
+      "name": "assignments",
+      "description": "分流日志；salt_version=2 的用户在第二天被重新哈希。",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "string",
+          "description": "用户"
+        },
+        {
+          "name": "arm",
+          "type": "string",
+          "description": "control / treatment"
+        },
+        {
+          "name": "salt_version",
+          "type": "int",
+          "description": "哈希盐版本"
+        },
+        {
+          "name": "is_heavy_sharer",
+          "type": "int",
+          "description": "是否头部分享者"
+        },
+        {
+          "name": "engagement",
+          "type": "float",
+          "description": "观测互动指标"
+        }
+      ],
+      "rows": [
+        {
+          "user_id": "u01",
+          "arm": "control",
+          "salt_version": 1,
+          "is_heavy_sharer": 0,
+          "engagement": 3.2
+        },
+        {
+          "user_id": "u02",
+          "arm": "treatment",
+          "salt_version": 1,
+          "is_heavy_sharer": 0,
+          "engagement": 3.4
+        },
+        {
+          "user_id": "u03",
+          "arm": "control",
+          "salt_version": 2,
+          "is_heavy_sharer": 1,
+          "engagement": 8.1
+        },
+        {
+          "user_id": "u04",
+          "arm": "treatment",
+          "salt_version": 2,
+          "is_heavy_sharer": 1,
+          "engagement": 8.6
+        },
+        {
+          "user_id": "u05",
+          "arm": "control",
+          "salt_version": 2,
+          "is_heavy_sharer": 0,
+          "engagement": 2.9
+        },
+        {
+          "user_id": "u06",
+          "arm": "treatment",
+          "salt_version": 2,
+          "is_heavy_sharer": 0,
+          "engagement": 3
+        },
+        {
+          "user_id": "u07",
+          "arm": "control",
+          "salt_version": 1,
+          "is_heavy_sharer": 1,
+          "engagement": 7.9
+        },
+        {
+          "user_id": "u08",
+          "arm": "treatment",
+          "salt_version": 1,
+          "is_heavy_sharer": 1,
+          "engagement": 8
+        },
+        {
+          "user_id": "u09",
+          "arm": "control",
+          "salt_version": 2,
+          "is_heavy_sharer": 0,
+          "engagement": 3.1
+        },
+        {
+          "user_id": "u10",
+          "arm": "treatment",
+          "salt_version": 2,
+          "is_heavy_sharer": 0,
+          "engagement": 3.3
+        }
+      ],
+      "metricNote": "口径：SRM 在 salt_version=1 的稳定用户上必须先通过；跨版本用户只能做探索性分析。"
+    }
+  ],
+  "codeChallenge": {
+    "language": "sql",
+    "prompt": "按 salt_version 统计两臂人数，定位 SRM 来自哪个版本。",
+    "starter": "SELECT salt_version, arm, COUNT(DISTINCT user_id) AS users\nFROM assignments\nGROUP BY salt_version, arm\nORDER BY salt_version, arm;",
+    "table": "assignments",
+    "expected": {
+      "columns": [
+        "salt_version",
+        "arm",
+        "users"
+      ],
+      "rows": [
+        [
+          1,
+          "control",
+          2
+        ],
+        [
+          1,
+          "treatment",
+          2
+        ],
+        [
+          2,
+          "control",
+          3
+        ],
+        [
+          2,
+          "treatment",
+          3
+        ]
+      ],
+      "engine": "browser-select-subset"
+    },
+    "checks": [
+      {
+        "id": "group-salt",
+        "label": "按盐版本分组",
+        "pattern": "group\\s+by[\\s\\S]*salt_version",
+        "hint": "不分层会把重分配掩盖在总量里。"
+      },
+      {
+        "id": "distinct-user",
+        "label": "按用户去重",
+        "pattern": "count\\s*\\(\\s*distinct",
+        "hint": "重复曝光不能当作新样本。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "A/B Test Sample Ratio Mismatch Interview Question: Diagnose Bucket Contamination",
+    "description": "Work a Meta-style product analytics interview case on sample ratio mismatch, hash-salt reassignment, network spillover, and the SQL grain needed before trusting an engagement lift.",
+    "dimensions": [
+      "Experiment integrity",
+      "Causal inference",
+      "SQL grain",
+      "Cross-arm contamination"
+    ],
+    "pitfalls": [
+      {
+        "name": "Calling the lift significant first",
+        "detail": "The SRM check is a gate on the design, not a robustness footnote; p < 1e-9 means the randomization story is already broken."
+      },
+      {
+        "name": "Treating users as independent",
+        "detail": "Heavy sharers create edges across arms, so the effective sample size is smaller and the variance is larger than a user-level t-test assumes."
+      },
+      {
+        "name": "Patching with post-hoc weights",
+        "detail": "Weights estimated from the same outcome cannot restore randomization; only a clean, salt-stable re-read or a fresh experiment can."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Stop the readout at the SRM gate. Report the chi-square against the 1,219,141-per-arm expectation, then restrict to salt-stable users and estimate at the share-cluster level; treat the 0.1% stayer lift as underpowered rather than a win.",
+    "signals": [
+      "Names SRM p-value before any effect size",
+      "Explains spillover through the share graph, not just 'bad luck'",
+      "Accepts a power loss and asks for a fresh salt-stable experiment"
+    ],
+    "rewrite": "'Assignment failed its own integrity check: observed 1,204,812 versus 1,233,470 against an expected 1,219,141 per arm, p below 1e-9. I would not report the 1.2% lift. Salt version two moved 11% of top sharers, so control contains treated neighbours; the 0.1% lift among stayers is the only clean estimate and it is not significant at this sample size.'"
+  }
+}

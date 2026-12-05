@@ -1,0 +1,90 @@
+{
+  "id": "ds-dau-definition-drift",
+  "version": "1.0.0",
+  "slug": "ds-dau-definition-drift",
+  "track": "ds-strategy",
+  "title": "DAU jump explained by a bot filter change",
+  "company_style": "Amazon-style",
+  "difficulty": "Mid",
+  "skills": [
+    "metric definitions",
+    "data quality",
+    "segmentation",
+    "communication"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "Daily active users jumped 9% overnight and the growth team declared a viral win. The analytics engineer changed the bot classifier the same day; the new classifier no longer excludes a class of automated browser sessions used by a partner integration.",
+    "dataSummary": "DAU 2.31M → 2.52M; sessions from partner integration +186k; median session duration 4m12s → 2m38s; pages per session 5.1 → 3.2. Human-account DAU excluding partner traffic is flat at 2.31M.",
+    "schema": [
+      "sessions(session_id, user_id, ts, client_class, partner_flag)",
+      "classifier_versions(version, deployed_at, excluded_classes)",
+      "users(user_id, account_type)"
+    ],
+    "trap": "The metric definition changed, not user behaviour; duration and pages per session show the added traffic is shallow automation."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "What three checks would you run before calling this a growth win?",
+      "why": "Tests disciplined triage of a metric anomaly."
+    },
+    {
+      "id": "q2",
+      "prompt": "Recompute DAU on a stable definition and state the real change.",
+      "why": "Requires a concrete restatement, not a caveat."
+    },
+    {
+      "id": "q3",
+      "prompt": "How do you prevent the same failure next month?",
+      "why": "Asks for a process control, not a one-off fix."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A check involving client_class or partner_flag",
+    "A stable-definition DAU number",
+    "A metric-change control such as an owner or changelog"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a 9% DAU jump might be instrumentation rather than growth.",
+    "zh": "面试官追问：9% 的 DAU 跳升为什么可能是埋点口径变化。"
+  },
+  "seo": {
+    "title": "DAU Sudden Increase Interview Question: Bot Filter and Metric Definition Drift",
+    "description": "An Amazon-style analytics case: DAU jumps 9% after a classifier change. Learn the triage steps, stable-definition recomputation and controls that separate growth from instrumentation drift.",
+    "dimensions": [
+      "Anomaly triage",
+      "Metric definitions",
+      "Segmentation",
+      "Process control"
+    ],
+    "pitfalls": [
+      {
+        "name": "Celebrating the 9% jump",
+        "detail": "The same day's classifier change removed an exclusion; the delta is definitional, not behavioural."
+      },
+      {
+        "name": "Ignoring session-depth signals",
+        "detail": "Duration and pages per session fell sharply, which is inconsistent with real new users."
+      },
+      {
+        "name": "Fixing the number without a changelog",
+        "detail": "Without a metric owner and versioned definition, the next classifier change repeats the incident."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Triage by client_class, partner_flag and session depth; confirm the classifier deployment timestamp coincides with the jump. Restate DAU on the old definition at 2.31M, i.e. flat, and attach a versioned metric changelog with an owner and a paired old/new readout for two weeks.",
+    "signals": [
+      "Checks the deployment time first",
+      "Uses duration and depth as corroboration",
+      "Proposes a metric changelog with dual reporting"
+    ],
+    "rewrite": "'The first check is whether anything in the measurement path changed that day. The bot classifier did, and the +186k sessions are partner integration traffic with 2m38s median duration against 4m12s before. On a stable definition DAU is 2.31M, unchanged. I would publish the restatement and require a versioned metric changelog with two weeks of old/new parallel reporting for future definition changes.'"
+  }
+}

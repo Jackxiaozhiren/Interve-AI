@@ -1,0 +1,91 @@
+{
+  "id": "ml-feature-store-design",
+  "version": "1.0.0",
+  "slug": "ml-feature-store-design",
+  "track": "ml-ai-systems",
+  "title": "Feature store and distributed training design for real-time ranking",
+  "company_style": "Google-style",
+  "difficulty": "Staff",
+  "skills": [
+    "system design",
+    "feature store",
+    "streaming",
+    "consistency"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A team must serve 40k ranking requests per second with features computed from a stream that arrives with a 90-second lag. Training uses a nightly batch snapshot. The online model keeps predicting on stale values for fast-moving items, and the offline team cannot reproduce online scores.",
+    "dataSummary": "40k QPS peak, 220ms p99 budget, stream lag p50 12s / p99 90s, 1.8B feature rows, 600 features with 30% updated more than once per minute. Nightly training snapshot differs from online point-in-time values on 17% of rows.",
+    "schema": [
+      "feature_stream(entity_id,feature_name,value,event_ts,ingested_ts)",
+      "online_store(entity_id,feature_name,value,as_of_ts)",
+      "offline_store(entity_id,feature_name,value,snapshot_date)",
+      "scoring_logs(request_id,model_version,score,ts)"
+    ],
+    "trap": "A single nightly snapshot cannot reproduce point-in-time online features, and a naive online store overwrite makes fast features stale or out of order; the design must separate time-travel semantics from freshness SLAs."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Draw the online and offline paths and mark where point-in-time correctness is enforced.",
+      "why": "Requires a whiteboard artifact with a stated invariant."
+    },
+    {
+      "id": "q2",
+      "prompt": "In code, describe the write rule for out-of-order stream events.",
+      "why": "Links Monaco to a concrete consistency decision."
+    },
+    {
+      "id": "q3",
+      "prompt": "How would you debug a score mismatch between online and offline for one request?",
+      "why": "Tests operational reasoning, not just architecture drawing."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "Separate online/offline paths with a named consistency invariant",
+    "An event-time-aware write rule",
+    "A replay/debugging procedure using request_id"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks for point-in-time joins and a freshness SLA in the same design.",
+    "zh": "面试官要求同一套设计同时满足 point-in-time 正确性与新鲜度 SLA。"
+  },
+  "seo": {
+    "title": "Feature Store System Design Interview Question: Point-in-Time Joins at 40k QPS",
+    "description": "A Google-style ML systems design case covering online/offline feature stores, stream lag, out-of-order writes, point-in-time training data and score replay debugging.",
+    "dimensions": [
+      "System design",
+      "Streaming consistency",
+      "Time-travel data",
+      "Debugging"
+    ],
+    "pitfalls": [
+      {
+        "name": "Training on a nightly snapshot",
+        "detail": "The snapshot bakes in future values and is not reproducible against online scores."
+      },
+      {
+        "name": "Last-write-wins on event time",
+        "detail": "A late event with an older event_ts can overwrite a fresher value and silently reverse features."
+      },
+      {
+        "name": "One freshness SLA for all features",
+        "detail": "A 90-second tail is acceptable for slow features and fatal for fast-moving item counters."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Use an append-only offline log with point-in-time joins keyed by (entity_id, event_ts) and an online store that accepts writes only when event_ts is newer than the stored as_of_ts. Assign per-feature freshness SLAs: 5s for fast counters, 120s for slow aggregates. Log the exact feature vector with each request_id so any score mismatch can be replayed offline.",
+    "signals": [
+      "Separates offline time-travel from online freshness",
+      "Uses event_ts ordering on writes",
+      "Logs feature vectors for replay debugging"
+    ],
+    "rewrite": "'I would keep an append-only offline table for point-in-time joins and a materialized online store for the 40k QPS read path. Writes compare event_ts with the stored as_of_ts, so a late message cannot overwrite a fresher value. Fast item counters get a five-second freshness SLA and slow aggregates two minutes. Every scoring request logs its feature vector with request_id; that is how I would reproduce an online score offline instead of guessing.'"
+  }
+}

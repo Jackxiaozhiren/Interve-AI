@@ -1,0 +1,90 @@
+{
+  "id": "quant-optional-stopping",
+  "version": "1.0.0",
+  "slug": "quant-optional-stopping",
+  "track": "quant-stats",
+  "title": "Bayesian A/B test stopped early on a 97% posterior",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Staff",
+  "skills": [
+    "Bayesian inference",
+    "optional stopping",
+    "false discovery",
+    "experiment design"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "An analyst watched a Bayesian A/B dashboard and stopped an experiment on day 4 when the posterior probability that variant B beats control reached 97%. A pre-registered fixed-horizon test would have run 14 days. The effect estimate shrank by half by day 14.",
+    "dataSummary": "Daily peeks: day 2 P(B>A)=71%, day 3=88%, day 4=97%, day 7=91%, day 14=68%. Decision threshold 95%; true effect later estimated at +0.3% with a 95% credible interval [-0.1%, +0.7%].",
+    "schema": [
+      "daily_results(day,posterior_prob,effect,credible_low,credible_high)",
+      "priors(parameter,distribution)",
+      "decision_log(day,action)"
+    ],
+    "trap": "A posterior probability computed at a data-dependent stopping time is not the same object as a fixed-horizon posterior; optional stopping inflates the chance of crossing 95% at least once even when the effect is zero."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Explain why 97% at day 4 is not a 97% guarantee under optional stopping.",
+      "why": "Tests understanding of stopping rules and frequentist operating characteristics."
+    },
+    {
+      "id": "q2",
+      "prompt": "Name two design fixes and their trade-offs.",
+      "why": "Requires concrete alternatives with costs."
+    },
+    {
+      "id": "q3",
+      "prompt": "Which decision would you defend with the day-14 numbers?",
+      "why": "Forces an honest final call."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "Optional stopping named as the inflation mechanism",
+    "A sequential or fixed-horizon fix",
+    "A decision consistent with the day-14 interval"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a Bayesian posterior cannot be peeked safely.",
+    "zh": "面试官追问：为什么贝叶斯后验也不能每天盯着看就停。"
+  },
+  "seo": {
+    "title": "Bayesian A/B Test Interview Question: Optional Stopping and Posterior Peeking",
+    "description": "A quant experimentation interview on optional stopping, posterior probabilities, frequentist false-positive inflation and sequential designs for reliable launch decisions.",
+    "dimensions": [
+      "Bayesian inference",
+      "Optional stopping",
+      "Sequential design",
+      "Decision discipline"
+    ],
+    "pitfalls": [
+      {
+        "name": "Calling 97% a 3% error rate",
+        "detail": "That calibration holds at a pre-specified horizon, not at a time chosen by looking."
+      },
+      {
+        "name": "Treating a shrinking effect as bad luck",
+        "detail": "Day-4 stopping selected a high point in a noisy sequence, which is exactly the winner's curse."
+      },
+      {
+        "name": "Switching to a fixed horizon with no cost",
+        "detail": "A 14-day horizon delays decisions; sequential methods buy speed with a valid alpha spend."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Under a zero effect, repeated peeks cross 95% often; the day-4 posterior is conditioned on a data-dependent stop. Use either a pre-registered 14-day horizon or a sequential design with an alpha-spending rule such as O'Brien-Fleming, and report the effect with its interval rather than the posterior crossing alone. With day-14 +0.3% and [-0.1%, +0.7%], do not launch broadly.",
+    "signals": [
+      "Explains optional stopping explicitly",
+      "Names a sequential correction with a cost",
+      "Decides against launch from the interval"
+    ],
+    "rewrite": "'The 97% was computed at a time chosen because the number looked good. Under the null, repeated peeks cross 95% far more than 5% of the time, and the effect halving by day 14 is the winner's curse. I would pre-register a 14-day horizon or use an alpha-spending sequential design. With +0.3% and an interval touching zero, I would not ship.'"
+  }
+}

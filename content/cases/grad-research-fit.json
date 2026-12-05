@@ -7,15 +7,33 @@
   "context": {
     "situation": "A masters applicant is asked why their project fits a faculty lab. The transcript includes an invented number and a vague claim about 'using AI'.",
     "dataSummary": "Project used 12k labeled rows, a baseline model at 0.71 F1 and a fine-tuned model at 0.78 F1. No ablation was run. The applicant says the lab is 'prestigious'.",
-    "schema": ["experiments(run_id, model, f1, split_seed)", "advisor_lab(lab_id, topic_keywords)"],
+    "schema": [
+      "experiments(run_id, model, f1, split_seed)",
+      "advisor_lab(lab_id, topic_keywords)"
+    ],
     "trap": "Prestige and a single metric do not establish research fit; the applicant needs a falsifiable link to the lab's actual questions."
   },
   "questions": [
-    { "id": "q1", "prompt": "In Monaco, write the F1 computation from a confusion matrix, then explain it in English without using the word 'prestigious'.", "why": "Checks precise technical communication and a visible code artifact in the interview language." },
-    { "id": "q2", "prompt": "On tldraw, map your experiment to one lab question and mark what remains unknown.", "why": "Requires an honest research-fit claim instead of flattery, anchored in a whiteboard artifact." },
-    { "id": "q3", "prompt": "Give the Chinese debrief version of your answer, naming one logical gap.", "why": "Exercises the bilingual review mode with explicit self-critique." }
+    {
+      "id": "q1",
+      "prompt": "In Monaco, write the F1 computation from a confusion matrix, then explain it in English without using the word 'prestigious'.",
+      "why": "Checks precise technical communication and a visible code artifact in the interview language."
+    },
+    {
+      "id": "q2",
+      "prompt": "On tldraw, map your experiment to one lab question and mark what remains unknown.",
+      "why": "Requires an honest research-fit claim instead of flattery, anchored in a whiteboard artifact."
+    },
+    {
+      "id": "q3",
+      "prompt": "Give the Chinese debrief version of your answer, naming one logical gap.",
+      "why": "Exercises the bilingual review mode with explicit self-critique."
+    }
   ],
-  "tools": { "monaco": true, "tldraw": true },
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
   "rubricId": "swe-grad",
   "evidenceExpectations": [
     "A verbatim technical claim in English",
@@ -25,5 +43,47 @@
   "bilingual": {
     "en": "Interviewer conducts the mock in English and requests a Chinese retrospective.",
     "zh": "面试官用英文模拟，再要求用中文复盘并指出逻辑漏洞。"
-  }
+  },
+  "company_style": "Grad-Admission",
+  "difficulty": "Mid",
+  "skills": [
+    "research fit",
+    "technical communication",
+    "bilingual review",
+    "F1 metric"
+  ],
+  "seo": {
+    "title": "Graduate Admissions Research Fit Interview Question: Defending a Project Without Ablations",
+    "description": "A graduate admissions mock on explaining a fine-tuning result in English, linking it to a lab question on a whiteboard and giving a Chinese debrief that names the gap.",
+    "dimensions": [
+      "Technical precision",
+      "Research fit",
+      "Uncertainty",
+      "Bilingual review"
+    ],
+    "pitfalls": [
+      {
+        "name": "Calling a lab prestigious",
+        "detail": "Prestige is not a research fit argument and signals no reading of the lab's work."
+      },
+      {
+        "name": "Quoting 0.78 F1 alone",
+        "detail": "Without an ablation and a variance estimate, the 0.07 gain is not attributable."
+      },
+      {
+        "name": "Hiding the unknown",
+        "detail": "A specific untested assumption is more credible than a confident claim."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Compute F1 from a confusion matrix in Monaco, state the baseline and fine-tuned numbers with the missing ablation, map the project to one lab question on the whiteboard, and mark the untested assumption. The Chinese debrief names the logical gap explicitly.",
+    "signals": [
+      "Gives a verbatim English technical claim",
+      "Names an unknown rather than flattering the lab",
+      "Chinese debrief identifies the gap"
+    ],
+    "rewrite": "'My fine-tuned model reached 0.78 F1 against a 0.71 baseline on 12,000 rows, but I did not run an ablation, so I cannot attribute the gain. Your lab's work on low-resource evaluation is the closest question to my method, and the untested assumption is that my split matches your data regime. 中文复盘：我把单次指标当成了结论，缺少消融实验和方差估计，这是最主要的漏洞。'"
+  },
+  "slug": "grad-research-fit"
 }

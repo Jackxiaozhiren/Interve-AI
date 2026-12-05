@@ -1,0 +1,90 @@
+{
+  "id": "ml-feature-drift-embedding",
+  "version": "1.0.0",
+  "slug": "ml-feature-drift-embedding",
+  "track": "ml-ai-systems",
+  "title": "Embedding drift silently degrades recommendation recall",
+  "company_style": "Meta-style",
+  "difficulty": "Staff",
+  "skills": [
+    "drift detection",
+    "embeddings",
+    "ANN",
+    "monitoring"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A recommendation system's offline recall@100 is stable, but online item coverage fell 12% after an embedding model update. The nearest-neighbour index was rebuilt with a new cosine quantizer; the monitoring dashboards only track latency and error rate.",
+    "dataSummary": "Embedding norm median 0.81 → 1.37 after the update; ANN recall@100 versus brute force fell from 0.97 to 0.84; index build skipped 3% of vectors above the quantizer range; user query embeddings shifted 0.19 in mean cosine to catalogue centroid.",
+    "schema": [
+      "embeddings(item_id,version,vector,norm,ts)",
+      "index_builds(build_id,version,parameters,ts)",
+      "impressions(user_id,item_id,ts,source)"
+    ],
+    "trap": "The model changed the embedding scale, so the quantizer clipped vectors and ANN recall collapsed; offline evaluation used brute force and could not see the serving-time approximation error."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Name the two distinct drift signals and explain which one breaks serving.",
+      "why": "Separates model drift from infrastructure drift."
+    },
+    {
+      "id": "q2",
+      "prompt": "Sketch a monitoring design that would have caught this before rollout.",
+      "why": "Requires a concrete system artifact."
+    },
+    {
+      "id": "q3",
+      "prompt": "In code, show a check comparing ANN and brute-force recall on a sample.",
+      "why": "Links Monaco to a measurable guardrail."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "A norm/scale change and an ANN recall change both named",
+    "A pre-rollout shadow comparison design",
+    "A concrete sampled recall check"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why offline recall stayed flat while online coverage collapsed.",
+    "zh": "面试官追问：为什么离线召回没变而线上覆盖率暴跌。"
+  },
+  "seo": {
+    "title": "Embedding Drift Interview Question: ANN Recall Collapse After Model Update",
+    "description": "A Meta-style ML systems case on embedding norm drift, quantizer clipping and ANN-versus-brute-force recall monitoring that offline evaluation failed to detect.",
+    "dimensions": [
+      "Drift detection",
+      "Vector search",
+      "Monitoring",
+      "Serving correctness"
+    ],
+    "pitfalls": [
+      {
+        "name": "Monitoring only latency and errors",
+        "detail": "A correct-looking service can return the wrong neighbours with no error at all."
+      },
+      {
+        "name": "Trusting brute-force offline recall",
+        "detail": "Offline evaluation does not use the quantizer that clips vectors in production."
+      },
+      {
+        "name": "Rolling back the model alone",
+        "detail": "The quantizer parameters are part of the change; reverting only the model leaves the mismatch."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Treat norm drift and ANN recall as separate signals. Add a pre-rollout shadow comparison of ANN against brute force on a fixed 10k query sample with a 0.95 recall floor, and alert on embedding norm quantiles. Roll back the model and quantizer together, then recalibrate the quantizer on the new norm distribution.",
+    "signals": [
+      "Names norm drift and ANN recall separately",
+      "Proposes a shadow comparison with a numeric floor",
+      "Rolls back model and index together"
+    ],
+    "rewrite": "'Offline recall used brute force, so it never exercised the quantizer. The new model doubled the median embedding norm and the quantizer clipped 3% of vectors, dropping ANN recall from 0.97 to 0.84. I would compare ANN against brute force on a fixed 10k sample before rollout with a 0.95 floor, alert on norm quantiles, and roll back the embedding model and index parameters as one change.'"
+  }
+}

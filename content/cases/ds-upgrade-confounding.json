@@ -1,0 +1,91 @@
+{
+  "id": "ds-upgrade-confounding",
+  "version": "1.0.0",
+  "slug": "ds-upgrade-confounding",
+  "track": "ds-strategy",
+  "title": "Subscription upsell impact confounded by usage intensity",
+  "company_style": "Stripe-style",
+  "difficulty": "Senior",
+  "skills": [
+    "causal inference",
+    "observational data",
+    "propensity",
+    "decision making"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "Users who accept an in-app annual upgrade prompt renew at 74% versus 51% for users who never see the prompt. A PM proposes showing the prompt to every eligible user and forecasts a 23pp renewal lift.",
+    "dataSummary": "Prompt accepted by 18% of 220k eligible users; acceptors had 3.4x more transactions in the prior 30 days. Among users matched on prior transactions, tenure and plan, acceptance renews at 61% versus 57%. Prompt exposure itself is correlated with high activity because it is triggered at a transaction threshold.",
+    "schema": [
+      "users(user_id, plan, tenure_days)",
+      "transactions(user_id, ts, amount)",
+      "prompts(user_id, shown, accepted, ts)",
+      "renewals(user_id, renewed, ts)"
+    ],
+    "trap": "The trigger threshold makes usage intensity a common cause of both prompt acceptance and renewal; the naive 23pp gap is mostly selection."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Draw the causal story in words: what causes what, and where is the backdoor path?",
+      "why": "Tests explicit causal reasoning rather than correlation vocabulary."
+    },
+    {
+      "id": "q2",
+      "prompt": "Interpret the matched 61% vs 57% result and state what it does not rule out.",
+      "why": "Forces honest limits of observational adjustment."
+    },
+    {
+      "id": "q3",
+      "prompt": "Design the cheapest experiment that would settle the rollout decision.",
+      "why": "Requires a feasible identification strategy."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A named confounder linked to the trigger",
+    "A correct reading of the matched comparison",
+    "A randomized or quasi-experimental design with an outcome metric"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why the 23pp renewal gap is not the effect of the prompt.",
+    "zh": "面试官追问：为什么 23 个百分点的续费差距不等于提示的效果。"
+  },
+  "seo": {
+    "title": "Causal Inference Interview Question: Upsell Prompt Confounded by Usage",
+    "description": "A Stripe-style analytics case on selection bias in upgrade prompts, propensity matching, residual confounding and the experiment that settles a renewal forecast.",
+    "dimensions": [
+      "Causal diagrams",
+      "Confounding",
+      "Matching limits",
+      "Experiment design"
+    ],
+    "pitfalls": [
+      {
+        "name": "Treating acceptance as treatment",
+        "detail": "Acceptance is a user choice, not an assignment; comparing acceptors to non-acceptors is selection on a collider-like variable."
+      },
+      {
+        "name": "Believing matching removes all bias",
+        "detail": "The matched 4pp gap still leaves unmeasured intent and cannot rule out residual confounding."
+      },
+      {
+        "name": "Forecasting 23pp at full rollout",
+        "detail": "Forcing the prompt on low-usage users changes both who accepts and what renewal means."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "State that the transaction-triggered prompt makes prior usage a common cause of exposure and renewal. The matched 4pp gap is the upper bound of a plausible effect and may still be biased. Randomize prompt exposure at the eligible-user level, stratify by prior-transaction buckets, and use renewal as the primary metric with a pre-registered sample size.",
+    "signals": [
+      "Names usage intensity as the common cause",
+      "Reads the matched result as 4pp, not 23pp",
+      "Proposes randomized exposure rather than forcing acceptance"
+    ],
+    "rewrite": "'The 23pp gap is not an effect. The prompt only appears after a transaction threshold, so high-usage users are both more likely to see and accept it and more likely to renew anyway. Matching on prior transactions and tenure shrinks the gap to 4pp, and even that could be residual confounding. I would randomize whether the prompt is shown, keep acceptance as a mediator, and measure renewal by assigned group.'"
+  }
+}

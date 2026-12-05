@@ -1,0 +1,182 @@
+{
+  "id": "ml-search-label-bias",
+  "version": "1.0.0",
+  "slug": "ml-search-label-bias",
+  "track": "ml-ai-systems",
+  "title": "Search relevance labels from click positing bias",
+  "company_style": "Google-style",
+  "difficulty": "Senior",
+  "skills": [
+    "search",
+    "label bias",
+    "evaluation",
+    "judgments"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A search ranking model improved NDCG on a click-derived relevance dataset and worsened manual judgments of result quality. Top positions received 74% of clicks regardless of relevance, so the training labels mostly encode position rather than usefulness.",
+    "dataSummary": "Click-based labels: 1.8M queries, 62% of top-3 results labelled relevant. Blind judged set: 4k queries, only 38% of top-3 results relevant. Position bias estimate from randomized swaps: top slot receives 3.1x the clicks of slot 4 at equal relevance.",
+    "schema": [
+      "queries(query_id,text,ts)",
+      "impressions(query_id,doc_id,position,clicked,ts)",
+      "judgments(query_id,doc_id,grade,judge_id)",
+      "swaps(query_id,doc_a,doc_b,ts)"
+    ],
+    "trap": "Clicks are a positional outcome; using them as relevance labels teaches the model to reproduce the old layout instead of satisfying the query, and blind judgments disagree by 24pp."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Explain the bias with a concrete probability statement.",
+      "why": "Tests formal understanding of position bias."
+    },
+    {
+      "id": "q2",
+      "prompt": "Design a debiased evaluation set with a bounded annotation budget.",
+      "why": "Requires a practical data plan, not 'collect more labels'."
+    },
+    {
+      "id": "q3",
+      "prompt": "How would you use swap experiments in training?",
+      "why": "Asks for a specific debiasing technique."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "A position-bias probability or ratio",
+    "A bounded judgment sampling plan",
+    "Use of swap data as unbiased signal"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why click-derived relevance is not relevance.",
+    "zh": "面试官追问：为什么点击推导的相关性不等于相关性。"
+  },
+  "tables": [
+    {
+      "name": "position_panel",
+      "description": "同相关度文档在不同位置的点击率。",
+      "columns": [
+        {
+          "name": "position",
+          "type": "int",
+          "description": "展示位置"
+        },
+        {
+          "name": "doc_grade",
+          "type": "string",
+          "description": "人工相关度"
+        },
+        {
+          "name": "impressions",
+          "type": "int",
+          "description": "曝光数"
+        },
+        {
+          "name": "clicks",
+          "type": "int",
+          "description": "点击数"
+        }
+      ],
+      "rows": [
+        {
+          "position": 1,
+          "doc_grade": "high",
+          "impressions": 2000,
+          "clicks": 820
+        },
+        {
+          "position": 2,
+          "doc_grade": "high",
+          "impressions": 2000,
+          "clicks": 510
+        },
+        {
+          "position": 3,
+          "doc_grade": "high",
+          "impressions": 2000,
+          "clicks": 360
+        },
+        {
+          "position": 4,
+          "doc_grade": "high",
+          "impressions": 2000,
+          "clicks": 265
+        },
+        {
+          "position": 1,
+          "doc_grade": "low",
+          "impressions": 2000,
+          "clicks": 690
+        },
+        {
+          "position": 2,
+          "doc_grade": "low",
+          "impressions": 2000,
+          "clicks": 390
+        },
+        {
+          "position": 3,
+          "doc_grade": "low",
+          "impressions": 2000,
+          "clicks": 260
+        },
+        {
+          "position": 4,
+          "doc_grade": "low",
+          "impressions": 2000,
+          "clicks": 220
+        },
+        {
+          "position": 1,
+          "doc_grade": "mixed",
+          "impressions": 2000,
+          "clicks": 750
+        },
+        {
+          "position": 4,
+          "doc_grade": "mixed",
+          "impressions": 2000,
+          "clicks": 240
+        }
+      ],
+      "metricNote": "口径：同相关度下位置 1 与位置 4 的点击率差即位置偏差，不能直接当标签。"
+    }
+  ],
+  "seo": {
+    "title": "Search Relevance Label Bias Interview Question: Position Bias in Click Data",
+    "description": "A Google-style search interview on position bias, click-derived labels, blind judgments and swap experiments used to debias relevance evaluation.",
+    "dimensions": [
+      "Position bias",
+      "Label quality",
+      "Evaluation design",
+      "Debiasing"
+    ],
+    "pitfalls": [
+      {
+        "name": "Using clicks as ground truth",
+        "detail": "Top slots receive 3.1x clicks at equal relevance, so labels encode layout."
+      },
+      {
+        "name": "Judging only top results",
+        "detail": "A blind set restricted to top-3 cannot discover relevant documents ranked lower."
+      },
+      {
+        "name": "Ignoring swap data",
+        "detail": "Randomized swaps provide the only unconfounded relevance signal in the log."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Estimate an examination propensity per position from swap experiments, then inverse-propensity-weight click labels or use a pairwise preference loss from swapped pairs. Build a 4k-query blind judgment set sampled across positions and difficulty bands, and hold NDCG on that set as the launch gate rather than click-derived NDCG.",
+    "signals": [
+      "Gives a position-bias ratio from swaps",
+      "Samples judgments across positions",
+      "Uses swap pairs in the loss or as weights"
+    ],
+    "rewrite": "'Click labels are not relevance labels. At equal judged relevance, slot one gets 3.1 times the clicks of slot four, so a click model mostly learns the old layout. I would use the randomized swaps to estimate examination propensity, weight the click labels or train on swapped pairwise preferences, and gate the launch on NDCG over a blind 4k-query set sampled across positions.'"
+  }
+}

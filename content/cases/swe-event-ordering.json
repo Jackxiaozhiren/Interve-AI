@@ -1,0 +1,90 @@
+{
+  "id": "swe-event-ordering",
+  "version": "1.0.0",
+  "slug": "swe-event-ordering",
+  "track": "swe-grad",
+  "title": "Event ordering with logical clocks across three regions",
+  "company_style": "Google-style",
+  "difficulty": "Staff",
+  "skills": [
+    "distributed systems",
+    "logical clocks",
+    "ordering",
+    "conflict resolution"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A collaborative document service replicates edits across three regions. Two users edit the same paragraph within 200ms in different regions. The current design sorts by wall-clock timestamp and region clocks differ by up to 700ms, so some users see the older edit win.",
+    "dataSummary": "Cross-region RTT 90-180ms, clock skew 700ms p99, 8% of edits conflict within one second, last-write-wins by timestamp produces 2.4% divergent document states per day under a diff check.",
+    "schema": [
+      "edits(edit_id,doc_id,region,lamport,wall_ts,op jsonb)",
+      "replicas(region,last_applied_lamport)",
+      "crdts(doc_id,replica_id,counter,value)"
+    ],
+    "trap": "Wall-clock timestamps are not causal; Lamport clocks order events but cannot detect concurrency, so a last-write-wins rule still discards one of two concurrent edits."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "On the whiteboard, draw the three-region replication and mark where causality is established.",
+      "why": "Requires a system diagram with an invariant."
+    },
+    {
+      "id": "q2",
+      "prompt": "In Monaco, show how a Lamport clock would order the two edits and what it cannot tell you.",
+      "why": "Links code to a precise limitation."
+    },
+    {
+      "id": "q3",
+      "prompt": "Choose a conflict-resolution strategy and state what the user sees.",
+      "why": "Forces a user-visible consistency decision."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A statement that wall time is not causal",
+    "A Lamport ordering example with concurrency noted",
+    "A CRDT or explicit conflict strategy with user semantics"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks which edit should win and why timestamp ordering is wrong.",
+    "zh": "面试官追问：哪次编辑应该生效，为什么按时间戳排序是错的。"
+  },
+  "seo": {
+    "title": "Distributed Systems Interview Question: Logical Clocks and Concurrent Edits",
+    "description": "A Google-style system design interview on Lamport clocks, concurrent edits, wall-clock skew and CRDT conflict resolution in a multi-region collaborative editor.",
+    "dimensions": [
+      "Distributed ordering",
+      "Logical clocks",
+      "Concurrency",
+      "Conflict resolution"
+    ],
+    "pitfalls": [
+      {
+        "name": "Trusting wall-clock timestamps",
+        "detail": "A 700ms skew exceeds the 200ms gap, so the 'later' edit can be older."
+      },
+      {
+        "name": "Assuming Lamport order detects concurrency",
+        "detail": "Lamport clocks give a total order even for concurrent events; they do not identify true concurrency."
+      },
+      {
+        "name": "Silently dropping an edit",
+        "detail": "Last-write-wins makes one user's work disappear with no signal."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Use Lamport clocks for causal ordering and a version vector to detect concurrency. For text, use a sequence CRDT so both edits survive and converge without a central arbiter; for a single scalar field, surface a conflict to the user with both values. Document that wall time is never used for ordering decisions.",
+    "signals": [
+      "Rejects wall-clock ordering",
+      "Explains the Lamport limitation",
+      "Picks CRDT or user-visible conflict with convergence"
+    ],
+    "rewrite": "'Wall-clock time cannot order these edits because a 700ms skew is larger than the 200ms gap. Lamport clocks give a consistent total order but still treat concurrent edits as if one came later. I would use a version vector to detect concurrency and a sequence CRDT for text so both edits survive and all replicas converge; for scalar fields I would show both values to the user.'"
+  }
+}

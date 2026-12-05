@@ -7,15 +7,34 @@
   "context": {
     "situation": "Design a short-link service for a US consumer app. Interviews expect both a working coding answer and a whiteboard design walk-through.",
     "dataSummary": "Roughly ten million new links per day at peak, read-to-write ratio about 100:1, a campaign link receives a sudden hotspot, custom aliases must be globally unique.",
-    "schema": ["links(code, target_url, owner_id, created_at, expires_at)", "clicks(code, ts, region)", "owners(owner_id, plan)"],
+    "schema": [
+      "links(code, target_url, owner_id, created_at, expires_at)",
+      "clicks(code, ts, region)",
+      "owners(owner_id, plan)"
+    ],
     "trap": "Candidates often draw caches without a uniqueness constraint, or forget that expiry and hotspot handling are the same design problem."
   },
   "questions": [
-    { "id": "q1", "prompt": "In Monaco, implement the code-generation function and explain collision handling.", "why": "Anchors the coding portion in visible, reviewable code." },
-    { "id": "q2", "prompt": "On tldraw, draw read path, write path and the cache invalidation rule.", "why": "Requires a system-design artifact with a stated failure mode." },
-    { "id": "q3", "prompt": "What happens when a campaign link becomes a hotspot and its TTL expires at the same time?", "why": "Forces reasoning about two interacting constraints instead of a happy path." }
+    {
+      "id": "q1",
+      "prompt": "In Monaco, implement the code-generation function and explain collision handling.",
+      "why": "Anchors the coding portion in visible, reviewable code."
+    },
+    {
+      "id": "q2",
+      "prompt": "On tldraw, draw read path, write path and the cache invalidation rule.",
+      "why": "Requires a system-design artifact with a stated failure mode."
+    },
+    {
+      "id": "q3",
+      "prompt": "What happens when a campaign link becomes a hotspot and its TTL expires at the same time?",
+      "why": "Forces reasoning about two interacting constraints instead of a happy path."
+    }
   ],
-  "tools": { "monaco": true, "tldraw": true },
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
   "rubricId": "swe-grad",
   "evidenceExpectations": [
     "Code mentioning collision handling",
@@ -25,5 +44,47 @@
   "bilingual": {
     "en": "Interviewer switches to English for system design, then asks for a Chinese debrief.",
     "zh": "面试官用英文追问系统设计，再用中文要求复盘。"
-  }
+  },
+  "company_style": "Meta-style",
+  "difficulty": "Senior",
+  "skills": [
+    "system design",
+    "uniqueness",
+    "caching",
+    "hot keys"
+  ],
+  "seo": {
+    "title": "Short-Link Service System Design Interview Question: Custom Codes and Hotspot Keys",
+    "description": "A consumer-scale system design case on global alias uniqueness, read-through caching, expiry and a campaign link that becomes a hotspot at the same moment its TTL expires.",
+    "dimensions": [
+      "System design",
+      "Uniqueness",
+      "Cache invalidation",
+      "Hot partitions"
+    ],
+    "pitfalls": [
+      {
+        "name": "Caching without a uniqueness constraint",
+        "detail": "Two users can claim the same custom alias before the write is committed."
+      },
+      {
+        "name": "Separating expiry from hotspot handling",
+        "detail": "A campaign link expiring at peak load is a single failure mode, not two."
+      },
+      {
+        "name": "No read/write path split",
+        "detail": "100:1 read-heavy traffic requires a distinct cache strategy from the write path."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Enforce alias uniqueness with a database constraint and a conditional write, serve reads through a cache with a short TTL and stale-while-revalidate, and protect a hotspot by serving a single cached entry with local replication. On expiry at peak, keep serving a stale value for a bounded window while the write path resolves the alias.",
+    "signals": [
+      "Enforces uniqueness in the data layer",
+      "Draws separate read and write paths",
+      "Handles hotspot plus expiry as one failure mode"
+    ],
+    "rewrite": "'I would make alias uniqueness a database constraint and use a conditional insert, not a cache check. Reads go through a short-TTL cache with stale-while-revalidate. The hard case is a campaign link that is both a hotspot and expired: I would serve one replicated cached entry for a bounded stale window while the write path resolves it, rather than stampeding the database at peak.'"
+  },
+  "slug": "swe-short-link"
 }

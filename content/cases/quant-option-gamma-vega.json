@@ -1,0 +1,90 @@
+{
+  "id": "quant-option-gamma-vega",
+  "version": "1.0.0",
+  "slug": "quant-option-gamma-vega",
+  "track": "quant-stats",
+  "title": "Delta-hedged option book losing money in a vol spike",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Senior",
+  "skills": [
+    "options",
+    "Greeks",
+    "hedging",
+    "P&L attribution"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A desk sold short-dated options and delta-hedges daily. It made money for three months, then lost 2.8% of capital in two days when implied volatility jumped 12 points and realized volatility followed.",
+    "dataSummary": "Net vega -$180k per vol point; 12-point IV jump implies -$2.16M vega P&L; gamma P&L +$0.6M from the realized move; daily rehedging left residual delta of 0.08 on the second day; capital $80M.",
+    "schema": [
+      "positions(option_id,underlying,delta,gamma,vega,expiry)",
+      "greeks_daily(date,option_id,delta,gamma,vega)",
+      "pnl_attribution(date,delta_pnl,gamma_pnl,vega_pnl,other)"
+    ],
+    "trap": "The steady profit was short-vol carry, not alpha; vega dominates in a vol spike and daily delta hedging cannot neutralize gamma over a two-day gap."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Attribute the $2.8M loss using the reported greeks and identify the dominant term.",
+      "why": "Forces quantitative P&L decomposition."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain why delta hedging did not protect the book.",
+      "why": "Tests understanding of gamma versus delta."
+    },
+    {
+      "id": "q3",
+      "prompt": "Name one limit you would add before re-selling short-dated vol.",
+      "why": "Asks for a concrete risk control."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "Vega P&L around -$2.16M named as dominant",
+    "Gamma versus delta distinction",
+    "A numeric vega or gamma limit"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks what the three months of profit actually were.",
+    "zh": "面试官追问：三个月持续盈利究竟承担了什么风险，为什么一次波动就全部回吐。"
+  },
+  "seo": {
+    "title": "Options Greeks Interview Question: Vega Loss in a Delta-Hedged Book",
+    "description": "A quant options interview on P&L attribution, short-vol carry, vega exposure, gamma from daily rehedging and risk limits after a 12-point volatility spike.",
+    "dimensions": [
+      "Options Greeks",
+      "P&L attribution",
+      "Gamma risk",
+      "Risk limits"
+    ],
+    "pitfalls": [
+      {
+        "name": "Calling the loss a delta failure",
+        "detail": "Delta was hedged daily; the dominant term is vega at -$2.16M."
+      },
+      {
+        "name": "Treating carry as alpha",
+        "detail": "Three months of profit were compensation for a short-vol tail that finally realized."
+      },
+      {
+        "name": "Removing the position entirely",
+        "detail": "A vega limit and a wider rehedge band preserve the strategy within the mandate."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Attribute: vega -$2.16M, gamma +$0.6M, residual delta and other roughly -$1.2M combined. The dominant loss is the 12-point IV jump on -$180k vega. Add a vega limit of $100k per point and a gamma budget, shorten tenor or buy convexity into the tail, and widen the rehedge band to avoid chasing daily gamma noise.",
+    "signals": [
+      "Computes vega P&L from the 12-point move",
+      "Separates carry from alpha",
+      "Sets a numeric vega limit"
+    ],
+    "rewrite": "'The book was short vol. At -$180k vega per point, a 12-point jump is about -$2.16M, only partly offset by +$0.6M gamma. Daily delta hedging cannot remove gamma over a two-day gap. The earlier profit was carry for taking that tail risk. I would cap vega at $100k per point, add a gamma budget, and buy convexity rather than simply stop trading.'"
+  }
+}

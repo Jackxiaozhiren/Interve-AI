@@ -76,7 +76,11 @@ describe("deploy consistency (G1)", () => {
   // returned object, not on the source text — the file's comments legitimately
   // mention /signup and /landing while the rule allows nothing, so a text match
   // would pass for the wrong reason in both directions.
-  it("robots closes the whole crawl surface during the private pilot", () => {
+  it("robots keeps the private pilot closed except for the public case bank", () => {
+    // 2026-12-05: the private pilot no longer means "nothing is indexable".
+    // /cases and /cases/[slug] are keyless static pages built for search; the
+    // broad `Disallow: /` still covers every gated surface, and the more
+    // specific Allow is the only exception.
     const rules = robots().rules;
     const flat = Array.isArray(rules) ? rules : [rules];
     expect(flat, "one rule set").toHaveLength(1);
@@ -84,16 +88,17 @@ describe("deploy consistency (G1)", () => {
     expect(rule).toBeDefined();
     if (!rule) throw new Error("robots() returned no rule");
     expect(String(rule.userAgent)).toBe("*");
-    expect(rule.disallow, "disallow everything").toEqual(["/"]);
-    expect(rule.allow, "no allow-list while the pilot is private").toBeUndefined();
+    expect(rule.disallow).toEqual(["/", "/api/", "/dashboard/"]);
+    expect(rule.allow).toEqual(["/cases", "/cases/", "/sitemap.xml"]);
 
     // robots.txt stops fetches; it cannot remove an entry that is already
-    // indexed. The header is the other half of the policy, so pin it where it
-    // is actually emitted.
-    expect(root("src/proxy.ts"), "X-Robots-Tag").toContain("X-Robots-Tag");
+    // indexed. The header is the other half of the policy, and its exemption
+    // must name the same paths or the two declarations contradict each other.
+    const proxy = root("src/proxy.ts");
+    expect(proxy, "X-Robots-Tag").toContain("X-Robots-Tag");
+    expect(proxy, "public crawl exemption").toContain("isPublicCrawlPath");
 
-    // No sitemap: a sitemap advertises URLs, which is the opposite of this
-    // policy. It stays ungenerated until the pilot ends.
-    expect(robots(), "no sitemap field").not.toHaveProperty("sitemap");
+    // The sitemap now advertises exactly the public surface.
+    expect(robots().sitemap).toMatch(/\/sitemap\.xml$/);
   });
 });

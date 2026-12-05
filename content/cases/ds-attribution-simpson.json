@@ -1,0 +1,231 @@
+{
+  "id": "ds-attribution-simpson",
+  "version": "1.0.0",
+  "slug": "ds-attribution-simpson",
+  "track": "ds-strategy",
+  "title": "Ad attribution uplift that reverses under Simpson's paradox",
+  "company_style": "Google-style",
+  "difficulty": "Senior",
+  "skills": [
+    "attribution",
+    "Simpson paradox",
+    "incrementality",
+    "SQL"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A search-ad campaign reports a 2.6pp higher conversion rate among exposed users than unexposed users. A holdout experiment on the same traffic shows a 0.3pp negative incremental lift. The dashboard is about to be used to justify a 30% budget increase.",
+    "dataSummary": "Pooled: exposed 7.4% conversion, unexposed 4.8%; brand: exposed 8.6%, unexposed 9.1%; non-brand: exposed 3.0%, unexposed 3.4%. Exposed traffic is 78% brand, unexposed is 24% brand. Holdout matched on query intent shows -0.3pp.",
+    "schema": [
+      "impressions(user_id, query_type, ts, exposed)",
+      "conversions(user_id, ts, value)",
+      "holdouts(user_id, cell, query_type)"
+    ],
+    "trap": "Query type is a confounder: brand queries convert far better and are also far more likely to be exposed, so pooling reverses the within-stratum effect. The observational uplift is not incremental."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Recompute the comparison within query type and state whether the sign still holds.",
+      "why": "Directly tests Simpson's paradox recognition with a concrete recomputation."
+    },
+    {
+      "id": "q2",
+      "prompt": "Why does the holdout disagree with the stratified observational result, and what does that say about targeting?",
+      "why": "Separates selection bias from true incrementality."
+    },
+    {
+      "id": "q3",
+      "prompt": "Give the SQL shape for a query-type-stratified estimate and the guardrail you would put on budget.",
+      "why": "Requires an executable analysis plan, not a conceptual answer."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A within-stratum conversion comparison with both numbers",
+    "An explanation that exposure targets brand intent",
+    "A stratified SQL or holdout-based decision rule"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why the dashboard number and the holdout disagree in sign.",
+    "zh": "面试官要求解释为什么看板数字与 holdout 的结论方向相反。"
+  },
+  "tables": [
+    {
+      "name": "campaign_panel",
+      "description": "按查询类型与曝光状态汇总的转化面板。",
+      "columns": [
+        {
+          "name": "query_type",
+          "type": "string",
+          "description": "brand / non-brand"
+        },
+        {
+          "name": "exposed",
+          "type": "int",
+          "description": "是否曝光"
+        },
+        {
+          "name": "users",
+          "type": "int",
+          "description": "用户数"
+        },
+        {
+          "name": "conversions",
+          "type": "int",
+          "description": "转化数"
+        }
+      ],
+      "rows": [
+        {
+          "query_type": "brand",
+          "exposed": 1,
+          "users": 4800,
+          "conversions": 413
+        },
+        {
+          "query_type": "brand",
+          "exposed": 0,
+          "users": 1500,
+          "conversions": 137
+        },
+        {
+          "query_type": "non-brand",
+          "exposed": 1,
+          "users": 1350,
+          "conversions": 41
+        },
+        {
+          "query_type": "non-brand",
+          "exposed": 0,
+          "users": 4800,
+          "conversions": 163
+        },
+        {
+          "query_type": "brand",
+          "exposed": 1,
+          "users": 4600,
+          "conversions": 396
+        },
+        {
+          "query_type": "brand",
+          "exposed": 0,
+          "users": 1600,
+          "conversions": 150
+        },
+        {
+          "query_type": "non-brand",
+          "exposed": 1,
+          "users": 1400,
+          "conversions": 42
+        },
+        {
+          "query_type": "non-brand",
+          "exposed": 0,
+          "users": 4700,
+          "conversions": 161
+        },
+        {
+          "query_type": "brand",
+          "exposed": 1,
+          "users": 4900,
+          "conversions": 421
+        },
+        {
+          "query_type": "non-brand",
+          "exposed": 0,
+          "users": 4650,
+          "conversions": 158
+        }
+      ],
+      "metricNote": "口径：必须先在 query_type 内比较再加权，直接合并会得到相反符号。"
+    }
+  ],
+  "codeChallenge": {
+    "language": "sql",
+    "prompt": "按 query_type 与 exposed 计算分层转化率，避免辛普森悖论。",
+    "starter": "SELECT query_type, exposed, SUM(conversions) * 1.0 / SUM(users) AS cvr\nFROM campaign_panel\nGROUP BY query_type, exposed\nORDER BY query_type, exposed;",
+    "table": "campaign_panel",
+    "expected": {
+      "columns": [
+        "query_type",
+        "exposed",
+        "cvr"
+      ],
+      "rows": [
+        [
+          "brand",
+          0,
+          "0.0913"
+        ],
+        [
+          "brand",
+          1,
+          "0.0860"
+        ],
+        [
+          "non-brand",
+          0,
+          "0.0340"
+        ],
+        [
+          "non-brand",
+          1,
+          "0.0304"
+        ]
+      ],
+      "engine": "browser-select-subset"
+    },
+    "checks": [
+      {
+        "id": "stratify",
+        "label": "按查询类型分层",
+        "pattern": "group\\s+by[\\s\\S]*query_type",
+        "hint": "不分层就会得到相反方向。"
+      },
+      {
+        "id": "rate",
+        "label": "计算转化率而非绝对数",
+        "pattern": "conversions[\\s\\S]*users|sum\\s*\\(",
+        "hint": "分母口径错会放大偏差。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Simpson's Paradox in Ad Attribution: Product Analytics Interview Case",
+    "description": "Solve a Google-style interview case where exposed users convert better overall but worse in every query stratum; learn how holdouts and stratification overturn an attribution claim.",
+    "dimensions": [
+      "Confounder detection",
+      "Incrementality",
+      "SQL stratification",
+      "Decision framing"
+    ],
+    "pitfalls": [
+      {
+        "name": "Quoting the pooled 2.6pp uplift",
+        "detail": "78% of exposed traffic is brand intent, so the pooled number mostly measures who was targeted, not what ads did."
+      },
+      {
+        "name": "Assuming stratification fixes causality",
+        "detail": "Within-stratum differences can still reflect bid ranking and user intent; only the holdout identifies incrementality."
+      },
+      {
+        "name": "Budgeting on observational lift",
+        "detail": "A 30% budget increase based on -0.3pp true lift would spend more for negative incremental return."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Recompute by query type: brand 8.6% vs 9.1%, non-brand 3.0% vs 3.4% — exposed users convert worse inside both strata. Treat the comparison as targeting selection, not ad effect, and use the holdout's -0.3pp as the incrementality estimate. Cap budget until a properly powered intent-matched holdout reverses the sign.",
+    "signals": [
+      "Produces both within-stratum rates",
+      "Names the targeting mechanism behind the confound",
+      "Uses the holdout as the decision metric"
+    ],
+    "rewrite": "'The pooled 2.6pp uplift is a targeting artifact. Brand queries make up 78% of exposed traffic but only 24% of unexposed, and they convert far better. Inside brand, exposed users convert at 8.6% against 9.1%; inside non-brand, 3.0% against 3.4%. The sign reverses in both strata. The holdout is the only design that removes bid-driven selection, and it says -0.3pp. I would not approve the budget increase on the dashboard number.'"
+  }
+}

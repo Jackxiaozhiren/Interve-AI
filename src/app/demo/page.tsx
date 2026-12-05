@@ -8,12 +8,13 @@
  * scripted follow-up, and receives the SAME Rubric V2 evidence view the signed-
  * in product shows. Nothing is fetched, persisted or sent to a model.
  */
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { INTERVIEW_TRACKS, type InterviewTrack } from "@/ai/interview/types";
-import { primaryCaseForTrack } from "@/lib/case-bank";
+import { caseBySlug, primaryCaseForTrack } from "@/lib/case-bank";
 import { DataContextDrawer } from "@/components/interview/DataContextDrawer";
 import { validateCode, type CodeValidation } from "@/lib/code-check/validator";
 import { buildDemoEvaluation } from "@/lib/demo-eval";
@@ -32,8 +33,15 @@ const DemoWhiteboard = dynamic(() => import("@/components/demo/DemoWhiteboard"),
   loading: () => <div className="h-[420px] animate-pulse rounded-xl bg-slate-100" />,
 });
 
-export default function DemoPage() {
-  const [trackId, setTrackId] = useState<InterviewTrack["id"]>("ds-strategy");
+function DemoContent() {
+  // /cases/[slug] hands off with ?caseId=. Reading the URL through the
+  // framework hook keeps the initial render consistent on both sides of the
+  // hydration boundary; no effect-driven state reset is needed.
+  const searchParams = useSearchParams();
+  const requestedCase = searchParams?.get("caseId");
+  const initialCase = requestedCase ? caseBySlug(requestedCase) : undefined;
+  const [trackId, setTrackId] = useState<InterviewTrack["id"]>(initialCase?.track ?? "ds-strategy");
+  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(initialCase?.slug ?? null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [dataOpen, setDataOpen] = useState(false);
@@ -43,15 +51,19 @@ export default function DemoPage() {
   const [validation, setValidation] = useState<CodeValidation | null>(null);
   const [view, setView] = useState<EvaluationView | null>(null);
 
-  const caseItem = useMemo(() => primaryCaseForTrack(trackId), [trackId]);
+  const caseItem = useMemo(
+    () => (selectedCaseId ? caseBySlug(selectedCaseId) ?? primaryCaseForTrack(trackId) : primaryCaseForTrack(trackId)),
+    [trackId, selectedCaseId]
+  );
   const track = INTERVIEW_TRACKS.find((t) => t.id === trackId) ?? INTERVIEW_TRACKS[0];
   const challenge = caseItem.codeChallenge;
-  const code = codeById[trackId] ?? challenge?.starter ?? "";
+  const code = codeById[caseItem.slug] ?? challenge?.starter ?? "";
   const questions = caseItem.questions.map((q) => q.prompt);
   const question = questions[questionIndex] ?? questions[0];
 
   const chooseTrack = (id: InterviewTrack["id"]) => {
     setTrackId(id);
+    setSelectedCaseId(null);
     setQuestionIndex(0);
     setAnswer("");
     setValidation(null);
@@ -83,6 +95,9 @@ export default function DemoPage() {
       <header className="flex flex-col gap-3">
         <p className="text-ui-sm text-[var(--interve-text-secondary)]">免登录 · 免绑卡 · 零模型调用 · 15 秒看懂完整价值</p>
         <h1 className="text-ui-3xl font-medium text-[var(--interve-text-title)]">Interactive Demo：数据表 + 代码 + 白板 + 证据级复盘</h1>
+        {selectedCaseId && (
+          <p data-testid="demo-case-label" className="text-ui-sm text-sky-700">Case: {caseItem.title}</p>
+        )}
         <p className="max-w-3xl text-ui-base leading-relaxed text-[var(--interve-text-secondary)]">
           选择一道北美大厂真实风格 Case。所有输入只留在当前页面，复盘由本地确定规则生成并走正式的 Rubric V2 契约；
           这段代码不会调用 LLM、语音 API 或任何服务端接口。
@@ -166,7 +181,7 @@ export default function DemoPage() {
               language={challenge?.language === "sql" ? "sql" : "python"}
               theme="vs"
               value={code}
-              onChange={(value) => setCodeById((prev) => ({ ...prev, [trackId]: value ?? "" }))}
+              onChange={(value) => setCodeById((prev) => ({ ...prev, [caseItem.slug]: value ?? "" }))}
               options={{ minimap: { enabled: false }, fontSize: 13, scrollBeyondLastLine: false }}
             />
           </div>
@@ -243,5 +258,13 @@ export default function DemoPage() {
         <Link href="/landing" className="underline underline-offset-4">了解产品</Link>
       </footer>
     </main>
+  );
+}
+
+export default function DemoPage() {
+  return (
+    <Suspense fallback={<main className="mx-auto min-h-screen max-w-6xl px-6 py-14 text-ui-sm text-slate-600">Loading demo…</main>}>
+      <DemoContent />
+    </Suspense>
   );
 }

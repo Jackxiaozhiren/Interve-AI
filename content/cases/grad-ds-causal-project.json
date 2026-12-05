@@ -1,0 +1,90 @@
+{
+  "id": "grad-ds-causal-project",
+  "version": "1.0.0",
+  "slug": "grad-ds-causal-project",
+  "track": "swe-grad",
+  "title": "DS master's applicant asked to defend a causal claim",
+  "company_style": "Grad-Admission",
+  "difficulty": "Senior",
+  "skills": [
+    "causal inference",
+    "observational data",
+    "research design",
+    "bilingual review"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "An applicant says a tutoring programme raised exam scores by 12% because treated students scored higher. Participation was voluntary and students with higher prior scores were more likely to join.",
+    "dataSummary": "1,800 students, 420 participants; prior score 71 versus 64 for non-participants; post score 79 versus 70; value-added model reduces the gap from 9 to 2.4 points; no randomization and no instrument.",
+    "schema": [
+      "students(student_id,prior_score,post_score,participated)",
+      "programme_logs(student_id,sessions,ts)",
+      "schools(school_id,resources)"
+    ],
+    "trap": "Positive selection on prior ability makes the raw gap mostly selection; a value-added model reduces but cannot eliminate bias without a credible identification strategy."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "In Monaco, recompute the gap conditional on prior-score bands.",
+      "why": "Checks visible quantitative work."
+    },
+    {
+      "id": "q2",
+      "prompt": "On tldraw, draw the causal graph and mark the backdoor path.",
+      "why": "Requires a whiteboard artifact with a named confound."
+    },
+    {
+      "id": "q3",
+      "prompt": "Give the Chinese debrief naming the identification gap.",
+      "why": "Exercises bilingual research critique."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A stratified gap smaller than 9 points",
+    "A named backdoor path through prior ability",
+    "A Chinese debrief admitting no identification strategy"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks what design would make the 12% claim credible.",
+    "zh": "面试官追问：什么设计才能让 12% 的结论可信。"
+  },
+  "seo": {
+    "title": "Data Science Masters Interview Question: Defending a Causal Claim from Voluntary Participation",
+    "description": "A graduate admissions case on selection bias, prior-score stratification, causal graphs and a bilingual debrief about identification limits.",
+    "dimensions": [
+      "Causal inference",
+      "Selection bias",
+      "Research design",
+      "Bilingual review"
+    ],
+    "pitfalls": [
+      {
+        "name": "Quoting the raw 9-point gap",
+        "detail": "Participants started seven points ahead, so most of the gap predates the programme."
+      },
+      {
+        "name": "Trusting the value-added model alone",
+        "detail": "Without randomization or an instrument, residual confounding remains."
+      },
+      {
+        "name": "Claiming a causal result in the statement of purpose",
+        "detail": "A precise associational claim is more credible than an overstated causal one."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Stratify by prior score and report the conditional gap near 2.4 points with uncertainty. Draw prior score as a common cause of participation and post score. Propose a randomized encouragement or a regression-discontinuity design if a cutoff existed; until then describe the result as association and state that explicitly in the research statement.",
+    "signals": [
+      "Reports a conditional gap",
+      "Names the backdoor path",
+      "Proposes randomization or RDD and downgrades the claim"
+    ],
+    "rewrite": "'The raw gap is mostly selection: participants averaged 71 before the programme versus 64. Conditional on prior score the gap falls to about 2.4 points, and even that can be residual confounding. I would draw prior ability as a common cause and propose randomized encouragement. Until then I would call the result associative in my statement.'"
+  }
+}

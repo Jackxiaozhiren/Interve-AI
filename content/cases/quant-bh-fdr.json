@@ -1,0 +1,206 @@
+{
+  "id": "quant-bh-fdr",
+  "version": "1.0.0",
+  "slug": "quant-bh-fdr",
+  "track": "quant-stats",
+  "title": "Five apparently profitable factors from 200 hypothesis tests",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Staff",
+  "skills": [
+    "multiple testing",
+    "FDR",
+    "factor research",
+    "validation"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A researcher screened 200 factor definitions and found five with p-values below 0.05. The investment memo presents them as independently validated signals and requests capital.",
+    "dataSummary": "200 tests, five p<0.05, smallest p=0.003, median p=0.61. Under the global null, expected false positives at alpha 0.05 are 10. BH-FDR at q=0.10 keeps three factors; Bonferroni at 0.05/200=0.00025 keeps none. Five factors have average pairwise correlation 0.62.",
+    "schema": [
+      "factor_tests(factor_id,p_value,t_stat,window)",
+      "factor_returns(factor_id,date,r,turnover)",
+      "research_log(factor_id,created_at,variant_of)"
+    ],
+    "trap": "Multiple-testing inflation is compounded by correlated factor variants: 200 tests are not 200 independent draws, and FDR controls the expected share of false discoveries, not the probability that a single factor is real."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Apply BH-FDR at q=0.10 and state which factors survive and what the guarantee means.",
+      "why": "Requires an actual procedure, not a concept."
+    },
+    {
+      "id": "q2",
+      "prompt": "Why does correlation among factor variants make the effective number of tests smaller than 200, and why is that not automatically good news?",
+      "why": "Tests nuanced understanding of dependence."
+    },
+    {
+      "id": "q3",
+      "prompt": "Design the out-of-sample validation that should precede capital.",
+      "why": "Asks for a falsifiable research protocol."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "A BH threshold computation",
+    "A correct statement of FDR semantics",
+    "A pre-registered out-of-sample test with a cost model"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks what five p<0.05 factors mean after 200 tests.",
+    "zh": "面试官追问：做了 200 次检验后，5 个显著因子意味着什么。"
+  },
+  "tables": [
+    {
+      "name": "factor_screen",
+      "description": "按 p 值排序的因子筛选结果。",
+      "columns": [
+        {
+          "name": "factor_id",
+          "type": "string",
+          "description": "因子"
+        },
+        {
+          "name": "p_value",
+          "type": "float",
+          "description": "原始 p 值"
+        },
+        {
+          "name": "variant_of",
+          "type": "string",
+          "description": "同源因子"
+        },
+        {
+          "name": "turnover",
+          "type": "float",
+          "description": "月换手"
+        }
+      ],
+      "rows": [
+        {
+          "factor_id": "f01",
+          "p_value": 0.003,
+          "variant_of": "base",
+          "turnover": 1.2
+        },
+        {
+          "factor_id": "f02",
+          "p_value": 0.011,
+          "variant_of": "base",
+          "turnover": 0.9
+        },
+        {
+          "factor_id": "f03",
+          "p_value": 0.024,
+          "variant_of": "mom",
+          "turnover": 1.8
+        },
+        {
+          "factor_id": "f04",
+          "p_value": 0.041,
+          "variant_of": "mom",
+          "turnover": 2.1
+        },
+        {
+          "factor_id": "f05",
+          "p_value": 0.048,
+          "variant_of": "value",
+          "turnover": 0.7
+        },
+        {
+          "factor_id": "f06",
+          "p_value": 0.071,
+          "variant_of": "value",
+          "turnover": 0.6
+        },
+        {
+          "factor_id": "f07",
+          "p_value": 0.12,
+          "variant_of": "base",
+          "turnover": 1.1
+        },
+        {
+          "factor_id": "f08",
+          "p_value": 0.21,
+          "variant_of": "mom",
+          "turnover": 1.4
+        },
+        {
+          "factor_id": "f09",
+          "p_value": 0.43,
+          "variant_of": "value",
+          "turnover": 0.8
+        },
+        {
+          "factor_id": "f10",
+          "p_value": 0.61,
+          "variant_of": "base",
+          "turnover": 1
+        }
+      ],
+      "metricNote": "口径：BH 在 q=0.10 下按 p 值排序取 k*q/m 阈值；同源变体不能被当成独立证据。"
+    }
+  ],
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "写出 BH-FDR 阈值选择，并返回通过检验的因子列表。",
+    "starter": "def bh_fdr(pvalues, q=0.10):\n    # sort, compute k*q/m, take largest passing k\n    return []\n",
+    "checks": [
+      {
+        "id": "sort",
+        "label": "对 p 值排序",
+        "pattern": "sort",
+        "hint": "BH 是排序后的逐步比较。"
+      },
+      {
+        "id": "threshold",
+        "label": "使用 k*q/m 阈值",
+        "pattern": "q|/\\s*m|len",
+        "hint": "阈值随排名变化，不是固定 alpha。"
+      },
+      {
+        "id": "backtrack",
+        "label": "取最大通过排名",
+        "pattern": "max|while|for|enumerate",
+        "hint": "只取第一个失败会过于保守。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Multiple Testing Quant Interview Question: BH-FDR After 200 Factor Tests",
+    "description": "A quant research interview on p-hacking, Bonferroni versus Benjamini-Hochberg FDR, correlated factor variants and out-of-sample validation before capital allocation.",
+    "dimensions": [
+      "Multiple testing",
+      "FDR control",
+      "Factor correlation",
+      "Research governance"
+    ],
+    "pitfalls": [
+      {
+        "name": "Calling five p<0.05 factors validated",
+        "detail": "Ten false positives are expected under the global null at 200 tests."
+      },
+      {
+        "name": "Treating BH as a per-factor probability",
+        "detail": "FDR controls the expected fraction of false discoveries among rejections, not each factor's posterior."
+      },
+      {
+        "name": "Treating correlation as an automatic reduction",
+        "detail": "Correlated variants mean fewer independent tests but also weaker distinct evidence; the memo's five factors may be one idea."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Sort p-values and apply BH at q=0.10: thresholds 0.0005, 0.001, 0.0015...; with p=0.003 as the minimum, BH keeps three under the stated setup. Report the expected false-discovery share, not a per-factor guarantee. Group variants by research lineage, keep one representative per family, and demand a pre-registered out-of-sample window with turnover and borrow costs before allocating.",
+    "signals": [
+      "Computes the BH threshold rule correctly",
+      "States FDR semantics precisely",
+      "Groups correlated variants and adds cost-aware validation"
+    ],
+    "rewrite": "'At 200 tests, five p-values below 0.05 are about what chance produces. BH at q=0.10 keeps three of them, and even that means the expected false-discovery share among those three is at most 10%, not that any one is certainly real. The five also share two research families, so they are closer to two ideas. I would keep one representative per family and demand a pre-registered out-of-sample window with turnover costs before capital.'"
+  }
+}

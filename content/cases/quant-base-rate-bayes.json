@@ -1,0 +1,90 @@
+{
+  "id": "quant-base-rate-bayes",
+  "version": "1.0.0",
+  "slug": "quant-base-rate-bayes",
+  "track": "quant-stats",
+  "title": "Conditional probability trap in a credit signal",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Mid",
+  "skills": [
+    "probability",
+    "Bayes",
+    "base rate",
+    "decision theory"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A candidate claims a fraud flag is decisive because 80% of flagged accounts eventually default. The portfolio has a 1.2% base default rate and the flag fires on 6% of accounts.",
+    "dataSummary": "P(flag|default)=0.80, P(flag|no default)=0.055, base rate 1.2%. Positive predictive value = 0.0096/(0.0096+0.0543)=15.0%. A naive read treats 80% as default probability.",
+    "schema": [
+      "accounts(account_id,defaulted,flag)",
+      "signals(account_id,signal,ts)",
+      "validation(account_id,period)"
+    ],
+    "trap": "Confusing P(flag|default) with P(default|flag) inflates the posterior by more than five times because the base rate is low."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Compute the probability of default given a flag and show the algebra.",
+      "why": "Tests Bayes' rule with an explicit denominator."
+    },
+    {
+      "id": "q2",
+      "prompt": "What would make the flag useful as a standalone decision?",
+      "why": "Requires thinking about precision and cost, not just a statistic."
+    },
+    {
+      "id": "q3",
+      "prompt": "Name a scenario where the posterior shifts even with no change in flag accuracy.",
+      "why": "Tests understanding of base-rate dynamics."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "A correct posterior near 15% with numerator and denominator",
+    "A decision requirement tied to cost or precision",
+    "A base-rate shift scenario"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why an 80% hit rate still means most flagged accounts do not default.",
+    "zh": "面试官追问：为什么 80% 命中率下，多数被标记账户仍不会违约。"
+  },
+  "seo": {
+    "title": "Bayes' Rule Quant Interview Question: Base Rate and Credit Signal Precision",
+    "description": "A quant interview on conditional probability: invert P(flag|default) to P(default|flag), compute the 15% posterior and explain why base rate dominates a low-prevalence signal.",
+    "dimensions": [
+      "Conditional probability",
+      "Bayes' rule",
+      "Base rates",
+      "Decision thresholds"
+    ],
+    "pitfalls": [
+      {
+        "name": "Quoting 80% as default risk",
+        "detail": "That is sensitivity, not the posterior; the denominator includes 5.5% of healthy accounts."
+      },
+      {
+        "name": "Ignoring prevalence",
+        "detail": "At 1.2% base rate even a fairly sensitive flag has low precision."
+      },
+      {
+        "name": "Assuming accuracy is stable",
+        "detail": "A credit-cycle base-rate shift changes the posterior without touching the signal."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Write P(D|F)=P(F|D)P(D)/[P(F|D)P(D)+P(F|not D)P(not D)] = 0.80*0.012/(0.80*0.012+0.055*0.988) ≈ 15%. The flag alone is insufficient; combine it with a second independent signal or require expected loss above review cost under the 15% posterior.",
+    "signals": [
+      "Computes 15% with the full denominator",
+      "Names the flag as sensitivity not risk",
+      "Ties usefulness to expected loss and cost"
+    ],
+    "rewrite": "'The 80% is P(flag|default), not P(default|flag). With a 1.2% base rate and a 5.5% false-positive rate, the posterior is 0.0096 divided by 0.0639, about 15%. So 85% of flagged accounts still do not default. I would use the flag as one input to an expected-loss calculation, not as a standalone veto.'"
+  }
+}

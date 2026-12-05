@@ -692,7 +692,9 @@ test.describe("dashboard surfaces at phone width", () => {
     test.setTimeout(180000);
     await seedSessions(page);
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Average Score", { exact: true })).toBeVisible({ timeout: 30000 });
+    // The readiness card ships the Chinese label; the English assertion was
+    // left behind when the UI was localized.
+    await expect(page.getByText("平均得分", { exact: true })).toBeVisible({ timeout: 30000 });
 
     const m = await readPhoneGeometry(page);
     expect(m.visual, "the lane really is 390 CSS px wide").toBe(390);

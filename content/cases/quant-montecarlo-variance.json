@@ -1,0 +1,90 @@
+{
+  "id": "quant-montecarlo-variance",
+  "version": "1.0.0",
+  "slug": "quant-montecarlo-variance",
+  "track": "quant-stats",
+  "title": "Monte Carlo price with a stalled variance reduction",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Senior",
+  "skills": [
+    "Monte Carlo",
+    "variance reduction",
+    "options",
+    "simulation"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A path-dependent option price from one million Monte Carlo paths has a standard error of $0.14 on a $12.40 price. The desk needs $0.03. A junior quant proposes simulating ten times more paths; compute budget allows only three times.",
+    "dataSummary": "Single-path payoff std = $140; plain MC standard error = 140/sqrt(1e6) = $0.14. Antithetic variates reduce std by 34%; a linear control variate using the Black-Scholes price has correlation 0.92 with the payoff.",
+    "schema": [
+      "paths(path_id,spot_t,payoff,payoff_antithetic,control)",
+      "simulation_runs(run_id,paths,seed)",
+      "market_inputs(spot,vol,rate,ts)"
+    ],
+    "trap": "Naively increasing paths ignores cheaper variance reduction; control variates exploit a known analytic price and can cut variance by roughly 1-rho^2, far more than a 3x path increase."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Compute the standard error with antithetic paths and with the control variate.",
+      "why": "Quantifies variance reduction rather than naming techniques."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain the 1-rho^2 factor and when the control variate can backfire.",
+      "why": "Tests theoretical understanding and estimation risk."
+    },
+    {
+      "id": "q3",
+      "prompt": "Recommend a combination that meets the $0.03 target within budget.",
+      "why": "Forces a concrete engineering decision."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "A numeric standard error for both methods",
+    "Explanation of 1-rho^2 with estimation-risk caveat",
+    "A recommended path count within 3x budget"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks how to reach a $0.03 standard error without ten times the compute.",
+    "zh": "面试官要求在不增加十倍算力的情况下把标准误降到 3 美分。"
+  },
+  "seo": {
+    "title": "Monte Carlo Variance Reduction Interview Question: Antithetic and Control Variates",
+    "description": "A quant interview computing Monte Carlo standard errors with antithetic variates and a correlated control variate, and deciding how to hit a $0.03 pricing tolerance.",
+    "dimensions": [
+      "Monte Carlo",
+      "Variance reduction",
+      "Control variates",
+      "Compute budget"
+    ],
+    "pitfalls": [
+      {
+        "name": "Simulating ten million paths",
+        "detail": "Tripling paths only cuts error by sqrt(3); variance reduction is cheaper."
+      },
+      {
+        "name": "Assuming correlation is known exactly",
+        "detail": "An estimated rho from too few pilot paths can increase variance when it is wrong."
+      },
+      {
+        "name": "Using a non-linear control as if linear",
+        "detail": "The control variate adjustment must match the payoff's linear dependence."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Antithetic alone: 0.14*0.66 ≈ $0.092. Control variate with rho 0.92: 0.14*sqrt(1-0.846) ≈ $0.055. Combined conservatively around $0.042 at 1M paths; with 3M paths and both methods, about $0.024, under the $0.03 target. Estimate rho from a separate 50k-path pilot to avoid optimising and evaluating on the same sample.",
+    "signals": [
+      "Computes 1-rho^2 approximately",
+      "Uses a separate pilot to estimate beta",
+      "Recommends 3M paths with both methods"
+    ],
+    "rewrite": "'Plain MC gives 0.14. Antithetic paths cut that to about 0.092. A control variate with correlation 0.92 gives 0.14 times sqrt(0.154), roughly 0.055. Combining both on three million paths gets me to about 0.024, which meets the 0.03 target inside budget. I would estimate the control coefficient on a separate pilot sample so I am not fitting and pricing on the same paths.'"
+  }
+}

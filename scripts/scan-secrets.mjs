@@ -46,10 +46,16 @@ for (const file of files) {
 }
 
 for (const [pattern, label] of PATTERNS) {
-  const source = pattern.source.replace(/\{12,\}/g, "");
+  // The old history probe stripped the length quantifier and searched for the
+  // prefix with `-S`. That made the detector's own regex line, documentation
+  // placeholders such as `sk_live_…`, and a fixture named
+  // `whsec_test_lifecycle_secret` all look like committed secrets. `-G` scans
+  // diff lines with the full pattern instead, so a prefix without the required
+  // entropy is not evidence of a leak.
+  const source = pattern.source;
   let commits = "";
   try {
-    commits = run(`git log --all --oneline -S'${source}' -- .`);
+    commits = run(`git log --all --oneline -G'${source}' -- .`);
   } catch {
     continue;
   }

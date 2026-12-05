@@ -1,0 +1,115 @@
+{
+  "id": "grad-ml-ablation",
+  "version": "1.0.0",
+  "slug": "grad-ml-ablation",
+  "track": "swe-grad",
+  "title": "ML master's applicant pressed on missing ablations",
+  "company_style": "Grad-Admission",
+  "difficulty": "Senior",
+  "skills": [
+    "research",
+    "ablation",
+    "reproducibility",
+    "bilingual review"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "An applicant claims a multimodal model improves F1 from 0.71 to 0.78. They cannot say which module contributed the gain because the final system changed the backbone, the loss and the data augmentation at once.",
+    "dataSummary": "12k labelled rows, no held-out test set beyond a single validation split, three simultaneous changes, no random-seed repeats, F1 range across three seeds for the baseline later measured at 0.69-0.73.",
+    "schema": [
+      "experiments(run_id,backbone,loss,augmentation,f1,seed)",
+      "splits(split_id,seed,row_count)",
+      "reproducibility(environment,seed_log)"
+    ],
+    "trap": "The 0.07 F1 claim is within the combined noise of seed variance and cannot be attributed; the applicant needs an ablation plan and an honest statement of what the current evidence supports."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "In Monaco, write the ablation matrix you would run with the available budget and name its cost.",
+      "why": "Checks a concrete experimental plan."
+    },
+    {
+      "id": "q2",
+      "prompt": "On tldraw, map the claim to one lab question and mark the missing control.",
+      "why": "Requires a whiteboard artifact with a gap."
+    },
+    {
+      "id": "q3",
+      "prompt": "Give the Chinese debrief with one admission of uncertainty.",
+      "why": "Exercises bilingual self-critique."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A factorial ablation plan with a budget",
+    "A named missing control",
+    "A Chinese debrief admitting uncertainty"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks which module produced the gain and what control is missing.",
+    "zh": "面试官追问：提升到底来自哪个模块，缺了什么对照。"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "写出三因子消融的循环，并输出每种组合的 F1。",
+    "starter": "def ablation(backbones, losses, augmentations, train_fn):\n    results = {}\n    return results\n",
+    "checks": [
+      {
+        "id": "factorial",
+        "label": "覆盖三因子组合",
+        "pattern": "for[\\s\\S]*for[\\s\\S]*for",
+        "hint": "三个改动必须分开测。"
+      },
+      {
+        "id": "seed",
+        "label": "固定并记录随机种子",
+        "pattern": "seed",
+        "hint": "不记录种子无法复现。"
+      },
+      {
+        "id": "cost",
+        "label": "输出实验成本",
+        "pattern": "cost|runs|len",
+        "hint": "预算意识是研究方案的一部分。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "ML Masters Interview Question: Missing Ablations in a Research Project",
+    "description": "A graduate admissions case on ablation design, seed variance, reproducibility and honest research-fit answers in English with a Chinese debrief.",
+    "dimensions": [
+      "Ablation design",
+      "Reproducibility",
+      "Statistical uncertainty",
+      "Research fit"
+    ],
+    "pitfalls": [
+      {
+        "name": "Claiming the full 0.07 gain",
+        "detail": "Baseline F1 ranged 0.69-0.73 across seeds, so a large part of the claim is noise."
+      },
+      {
+        "name": "Changing three things at once",
+        "detail": "Without a factorial ablation the source of the gain is unidentifiable."
+      },
+      {
+        "name": "Inventing a faculty connection",
+        "detail": "A specific method gap is more credible than praise for the lab."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Report 0.71 to 0.78 as promising but not attributable. Run a three-factor factorial ablation over backbone, loss and augmentation with three seeds, prioritizing the 6 single-change runs before the full 2x2x2 grid. State clearly that the current evidence supports association, not a module-level causal claim.",
+    "signals": [
+      "Plans single-change ablations first",
+      "Repeats seeds and reports ranges",
+      "Admits the current claim is not attributable"
+    ],
+    "rewrite": "'I cannot attribute the gain: the backbone, loss and augmentation changed together, and the baseline ranges from 0.69 to 0.73 across seeds. I would run the six single-change ablations first with three seeds, then only the combinations that show a consistent effect. For fit, your lab's work on reproducible multimodal evaluation matches this problem, but my current evidence does not support a module-level claim.'"
+  }
+}

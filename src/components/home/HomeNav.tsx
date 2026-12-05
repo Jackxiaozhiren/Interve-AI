@@ -35,6 +35,7 @@ export function HomeNav() {
       }
     >
       <InterveNavLink href="#home" active onClick={() => scrollTo("home")}>首页</InterveNavLink>
+      <InterveNavLink href="/cases">Case Bank 52 题</InterveNavLink>
       <InterveNavLink href="#features" onClick={() => scrollTo("features")}>功能</InterveNavLink>
       <InterveNavLink href="#pricing" onClick={() => scrollTo("pricing")}>定价</InterveNavLink>
       <InterveNavLink href="#about" onClick={() => scrollTo("about")}>关于</InterveNavLink>

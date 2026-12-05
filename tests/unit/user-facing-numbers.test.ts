@@ -88,6 +88,10 @@ const VERIFIED: Record<string, Entry> = {
     digits: ["100"],
     why: "/100 scale suffix on a shared dimension score; the numerator is the evaluation's own score100, interpolated, and no other figure is written into the copy",
   },
+  "src/app/share/[token]/page.tsx": {
+    digits: ["100"],
+    why: "the same /100 scale suffix on the public scorecard; score100 is interpolated from the evaluation row, so the page prints no invented numerator",
+  },
   "src/app/setup/page.tsx": {
     digits: ["500"],
     why: "the 500-char truncation this page applies before storing jobDescription/context",
@@ -107,8 +111,12 @@ const VERIFIED: Record<string, Entry> = {
     why: "/100 scale suffix and the rubric's 1-5 anchors (DimensionSchema: int().min(1).max(5))",
   },
   "src/components/home/HeroSection.tsx": {
-    digits: ["01", "1.1", "2", "2.4", "24"],
-    why: "the same worked evidence example as /landing: round 01, timestamp 01:24, the ordinal 第 2 题 and a 2.4s→1.1s illustration — sample copy, not measured product metrics",
+    digits: ["01", "1.1", "2", "2.4", "24", "52"],
+    why: "the same worked evidence example as /landing plus the case-bank count; 52 is verified by tests/unit/content-bank.test.ts and CASES.length, not an invented growth metric",
+  },
+  "src/components/home/HomeNav.tsx": {
+    digits: ["52"],
+    why: "the same CASES.length-backed case-bank count on the navigation entry",
   },
   "src/components/home/FeaturesSection.tsx": {
     digits: ["2"],

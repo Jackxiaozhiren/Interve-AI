@@ -32,6 +32,9 @@ export function HeroSection() {
           <Link href="/demo" data-testid="hero-demo-cta">
             <InterveButton size="lg" variant="primary">Try Interactive Demo (No Sign-in)</InterveButton>
           </Link>
+          <Link href="/cases" data-testid="hero-case-bank-cta">
+            <InterveButton size="lg" variant="text">Case Bank 52 道免费真题</InterveButton>
+          </Link>
         </div>
         <p className="mt-4 text-xs text-[var(--interve-text-secondary)]">
           用 Google 或 GitHub 登录后开练，记录才会保存；不需要另设密码

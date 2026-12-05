@@ -1,0 +1,91 @@
+{
+  "id": "ds-northstar-guardrail",
+  "version": "1.0.0",
+  "slug": "ds-northstar-guardrail",
+  "track": "ds-strategy",
+  "title": "North-star metric up while guardrails quietly degrade",
+  "company_style": "Meta-style",
+  "difficulty": "Senior",
+  "skills": [
+    "metric design",
+    "tradeoffs",
+    "guardrails",
+    "communication"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A new notification feature raised weekly active users by 2.6% in four weeks. Unsubscribe rate doubled, support tickets about notifications rose 18%, and seven-day retention among the newest cohort fell 0.9pp. The VP wants the feature shipped to all users this quarter.",
+    "dataSummary": "WAU 41.2M → 42.3M; notification opt-outs 0.8% → 1.7%; notification-related tickets 240 → 283 per week; D7 retention new users 34.1% → 33.2%. Effect concentrated in users with 3+ daily notifications.",
+    "schema": [
+      "users(user_id, cohort, tenor_days)",
+      "events(user_id, event_name, ts)",
+      "notifications(user_id, sent, opened, opted_out, ts)",
+      "tickets(ticket_id, category, ts)"
+    ],
+    "trap": "WAU counts a shallow session triggered by a notification; it can rise while retention and user trust fall. The guardrail damage is concentrated in a subgroup that the aggregate hides."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Define the north-star metric you would defend and explain why WAU fails here.",
+      "why": "Tests metric selection rather than metric reporting."
+    },
+    {
+      "id": "q2",
+      "prompt": "Set a concrete guardrail threshold that would block the rollout and justify the number.",
+      "why": "Forces a falsifiable decision rule instead of 'monitor closely'."
+    },
+    {
+      "id": "q3",
+      "prompt": "How would you present this to the VP without either killing the feature or hiding the harm?",
+      "why": "Exercises Staff-level stakeholder communication."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A north-star definition tied to retained value",
+    "At least one numeric guardrail threshold",
+    "A recommendation that reconciles growth with trust"
+  ],
+  "bilingual": {
+    "en": "Interviewer plays a VP who asks why a 2.6% WAU win is not enough.",
+    "zh": "面试官扮演 VP，追问为什么 WAU 提升 2.6% 还不足以全量发布。"
+  },
+  "seo": {
+    "title": "North Star vs Guardrail Metrics Interview Question (WAU Growth Case)",
+    "description": "A Meta-style product strategy interview: weekly active users rise 2.6% but opt-outs and retention worsen. Learn how to define a north star, set guardrail thresholds and make the rollout call.",
+    "dimensions": [
+      "Metric design",
+      "Subgroup analysis",
+      "Risk thresholds",
+      "Stakeholder communication"
+    ],
+    "pitfalls": [
+      {
+        "name": "Defending WAU as the north star",
+        "detail": "A notification-driven session is not retained value; WAU can be bought at the cost of opt-outs."
+      },
+      {
+        "name": "Averaging away the heavy-notification cohort",
+        "detail": "The 3+ notifications group carries the harm; the aggregate WAU gain is driven by the same group's shallow sessions."
+      },
+      {
+        "name": "Offering 'monitor closely' instead of a threshold",
+        "detail": "A guardrail without a numeric stop rule is not a decision rule."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Use retained weekly active users (users active on four of seven days with at least one meaningful action) as the north star. Block rollout if opt-out exceeds 1.2% or D7 new-user retention drops more than 0.5pp; today both are breached. Ship only to users with at most two notifications and rerun.",
+    "signals": [
+      "Redefines the north star around retained value",
+      "Sets numeric opt-out and retention thresholds",
+      "Gives the VP a conditional ship path rather than a flat no"
+    ],
+    "rewrite": "'WAU is the wrong north star here because a push notification can manufacture a session. I would defend retained WAU — four active days with a meaningful action — and treat opt-out and D7 retention as hard guardrails. Opt-out is 1.7% against a 1.2% ceiling and D7 is down 0.9pp, so I would not ship broadly. I would ship to the low-frequency cohort where the harm is absent, and give you a two-week read on whether that cohort's retained WAU still wins.'"
+  }
+}

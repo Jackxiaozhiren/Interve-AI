@@ -1,0 +1,90 @@
+{
+  "id": "grad-cs-systems-defense",
+  "version": "1.0.0",
+  "slug": "grad-cs-systems-defense",
+  "track": "swe-grad",
+  "title": "CS PhD applicant challenged on a systems benchmark",
+  "company_style": "Grad-Admission",
+  "difficulty": "Staff",
+  "skills": [
+    "systems research",
+    "benchmarking",
+    "causal claims",
+    "bilingual review"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A PhD applicant claims their scheduler reduces p99 latency by 35%. The benchmark runs on a single machine with a warm cache, compares against a default configuration rather than a tuned baseline, and uses the median of three runs.",
+    "dataSummary": "Three runs only, warm cache, default baseline, p99 210ms versus 320ms claimed; tuned baseline later measured at 240ms, cold-cache runs showed 288ms versus 295ms, and variance across ten runs was +/-14ms.",
+    "schema": [
+      "benchmarks(run_id,system,cache_state,p99_ms,seed)",
+      "configurations(system,tuned,parameters)",
+      "workloads(workload_id,arrival_rate,distribution)"
+    ],
+    "trap": "The 35% gain is mostly an untuned baseline and a warm-cache artifact; under cold cache the difference is 2%, which changes both the research claim and the faculty fit story."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "In Monaco, recompute the improvement against the tuned baseline and its uncertainty.",
+      "why": "Checks quantitative honesty with visible code."
+    },
+    {
+      "id": "q2",
+      "prompt": "On tldraw, draw the experimental setup and mark the confounds.",
+      "why": "Requires a whiteboard artifact naming specific threats."
+    },
+    {
+      "id": "q3",
+      "prompt": "Give the Chinese debrief and state which faculty question this work can actually advance.",
+      "why": "Exercises bilingual research-fit reasoning."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "An improvement near 12.5% against the tuned baseline",
+    "Warm cache and untuned baseline named as confounds",
+    "A Chinese debrief with a specific research question"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks what remains of the claim under a fair baseline.",
+    "zh": "面试官追问：换成公平基线后，结论还剩什么。"
+  },
+  "seo": {
+    "title": "CS PhD Interview Question: Defending a Systems Benchmark Under a Fair Baseline",
+    "description": "A graduate admissions systems case on tuned baselines, warm-cache artifacts, benchmark variance and honest research-fit claims with a Chinese debrief.",
+    "dimensions": [
+      "Benchmarking",
+      "Confounds",
+      "Uncertainty",
+      "Research fit"
+    ],
+    "pitfalls": [
+      {
+        "name": "Keeping the 35% headline",
+        "detail": "The fair baseline is 240ms, so the gain is about 12.5% before uncertainty."
+      },
+      {
+        "name": "Ignoring cold-cache results",
+        "detail": "288ms versus 295ms means the effect nearly vanishes without a warm cache."
+      },
+      {
+        "name": "Overclaiming faculty fit",
+        "detail": "A narrow benchmark supports a narrow question, not a general scheduling breakthrough."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Report 210ms versus a tuned 240ms, about 12.5% with +/-14ms run variance, and show the cold-cache case at 288ms versus 295ms. Reframe the claim as a warm-path scheduling improvement, run ten seeds with confidence intervals, and connect it to a faculty question about tail latency under cache pressure.",
+    "signals": [
+      "Recomputes against tuned baseline",
+      "Names cache state as a confound",
+      "Reframes the claim to a narrow research question"
+    ],
+    "rewrite": "'Against the default configuration the gain looked like 35%, but the tuned baseline is 240ms, so the real warm-cache improvement is about 12.5% with +/-14ms run variance. Cold cache is 288 versus 295ms, almost no effect. I would frame this as a warm-path scheduling result and ask whether your work on tail latency under cache pressure is the right fit.'"
+  }
+}

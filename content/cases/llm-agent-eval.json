@@ -7,15 +7,34 @@
   "context": {
     "situation": "A customer-support agent answers with citations, but an audit found it sometimes cites a policy page it never retrieved.",
     "dataSummary": "Human audit of 240 sessions: 91% answer usefulness, 18% citation mismatch, tool timeout rate 6%. Trace spans exist but are not linked to final citations.",
-    "schema": ["traces(trace_id, tool_name, ts, ok, latency_ms)", "answers(answer_id, trace_id, text, citations jsonb)", "feedback(answer_id, rating)"],
+    "schema": [
+      "traces(trace_id, tool_name, ts, ok, latency_ms)",
+      "answers(answer_id, trace_id, text, citations jsonb)",
+      "feedback(answer_id, rating)"
+    ],
     "trap": "Usefulness ratings hide citation integrity; averaging them into one score erases the safety-relevant failure mode."
   },
   "questions": [
-    { "id": "q1", "prompt": "Design an evaluation harness that separates usefulness from citation faithfulness.", "why": "Tests whether the candidate can define a metric rather than quote a vibe." },
-    { "id": "q2", "prompt": "Sketch the trace-to-citation join on the whiteboard and say what a missing span should do.", "why": "Links tldraw to an agent-system design task." },
-    { "id": "q3", "prompt": "In the code area, outline a check that rejects an unsupported citation.", "why": "Links Monaco to a verifiable guardrail." }
+    {
+      "id": "q1",
+      "prompt": "Design an evaluation harness that separates usefulness from citation faithfulness.",
+      "why": "Tests whether the candidate can define a metric rather than quote a vibe."
+    },
+    {
+      "id": "q2",
+      "prompt": "Sketch the trace-to-citation join on the whiteboard and say what a missing span should do.",
+      "why": "Links tldraw to an agent-system design task."
+    },
+    {
+      "id": "q3",
+      "prompt": "In the code area, outline a check that rejects an unsupported citation.",
+      "why": "Links Monaco to a verifiable guardrail."
+    }
   ],
-  "tools": { "monaco": true, "tldraw": true },
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
   "rubricId": "ml-ai-systems",
   "evidenceExpectations": [
     "Two distinct metrics named, not one blended score",
@@ -25,5 +44,47 @@
   "bilingual": {
     "en": "Interviewer challenges any single 'quality score' that hides citation failures.",
     "zh": "面试官追问：为什么一个综合质量分会掩盖引用失真？"
-  }
+  },
+  "company_style": "OpenAI-style",
+  "difficulty": "Staff",
+  "skills": [
+    "LLM evaluation",
+    "RAG",
+    "citations",
+    "agent observability"
+  ],
+  "seo": {
+    "title": "LLM Agent Evaluation Interview Question: Citation Mismatch and Silent Tool Failures",
+    "description": "An agent evaluation case on separating usefulness from citation faithfulness, linking trace spans to citations and failing closed when a tool span is missing.",
+    "dimensions": [
+      "Evaluation design",
+      "Citation integrity",
+      "Tracing",
+      "Fail-safe behaviour"
+    ],
+    "pitfalls": [
+      {
+        "name": "Blending usefulness and faithfulness",
+        "detail": "A single quality score hides the 18% of answers that cite pages never retrieved."
+      },
+      {
+        "name": "Treating missing spans as neutral",
+        "detail": "A missing tool trace means the citation cannot be verified and must fail closed."
+      },
+      {
+        "name": "Scoring only final text",
+        "detail": "The safety-relevant failure is in the trace-to-citation join, not in prose quality."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Track answer usefulness and citation faithfulness as separate metrics with separate denominators. Join every citation to a successful tool span by trace_id; if the span is missing, mark the answer unverified and suppress the citation. Add a citation-mismatch rate to the launch gate with a hard ceiling.",
+    "signals": [
+      "Defines two metrics rather than one",
+      "Implements a fail-closed trace rule",
+      "Adds a launch gate on citation mismatch"
+    ],
+    "rewrite": "'I would never average usefulness and citation integrity into one score. Usefulness is 91% while 18% of answers cite a page that was never retrieved. I would join each citation to a successful tool span by trace_id and fail closed when the span is missing. Citation mismatch becomes its own metric with a zero tolerance gate.'"
+  },
+  "slug": "llm-agent-eval"
 }

@@ -1,0 +1,115 @@
+{
+  "id": "swe-thundering-herd",
+  "version": "1.0.0",
+  "slug": "swe-thundering-herd",
+  "track": "swe-grad",
+  "title": "Cache stampede on an expiring product page",
+  "company_style": "Amazon-style",
+  "difficulty": "Senior",
+  "skills": [
+    "caching",
+    "concurrency",
+    "thundering herd",
+    "database protection"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A product detail cache has a 60-second TTL and 40k requests per second. When a hot item expires, all requests miss and hit the database simultaneously. The database CPU spikes to 100% for six seconds and the page p99 reaches 4.2s.",
+    "dataSummary": "Cache hit ratio 99.1% normally, 0.4% during expiry; database can sustain 3k QPS; 40k concurrent misses; recompute cost 180ms; stale-while-revalidate window 10s would reduce database load by 94% in a load test.",
+    "schema": [
+      "cache_entries(key,value,expires_at)",
+      "requests(item_id,ts,cache_status)",
+      "db_queries(query_id,item_id,ts,duration_ms)"
+    ],
+    "trap": "The failure is not cache size but coordinated expiry; single-flight locking and stale-while-revalidate address different parts of the problem and have different consistency costs."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "On the whiteboard, draw the miss path with a single-flight lock.",
+      "why": "Requires a concrete concurrency control artifact."
+    },
+    {
+      "id": "q2",
+      "prompt": "In Monaco, implement a stale-while-revalidate read and explain its freshness cost.",
+      "why": "Links code to a stated trade-off."
+    },
+    {
+      "id": "q3",
+      "prompt": "What metric would tell you the fix worked under a real spike?",
+      "why": "Forces an observable acceptance criterion."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A single-flight or lock mechanism",
+    "A stale-while-revalidate implementation with a freshness window",
+    "A measurable success metric"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks what happens at the exact moment a hot key expires.",
+    "zh": "面试官追问：热点 key 过期的那一秒会发生什么。"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "写出带 stale-while-revalidate 的读取函数，并说明陈旧窗口。",
+    "starter": "def read_item(cache, key, load):\n    # return cached value, refresh asynchronously if stale\n    pass\n",
+    "checks": [
+      {
+        "id": "stale",
+        "label": "允许返回陈旧值",
+        "pattern": "stale|expired|expires",
+        "hint": "陈旧窗口是设计的代价。"
+      },
+      {
+        "id": "singleflight",
+        "label": "只触发一次回源",
+        "pattern": "lock|single|once|flag",
+        "hint": "避免 40k 并发回源。"
+      },
+      {
+        "id": "ttl",
+        "label": "显式设置刷新窗口",
+        "pattern": "ttl|window|seconds",
+        "hint": "没有窗口就没有可测的口径。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Cache Stampede Interview Question: Thundering Herd on Expiry",
+    "description": "An Amazon-style system design interview on cache stampede, single-flight locks, stale-while-revalidate and the metrics that prove a hot-key fix works.",
+    "dimensions": [
+      "Caching",
+      "Concurrency",
+      "Failure modes",
+      "Observability"
+    ],
+    "pitfalls": [
+      {
+        "name": "Adding more cache memory",
+        "detail": "The miss is coordinated in time, not caused by capacity."
+      },
+      {
+        "name": "Locking every read",
+        "detail": "A global lock serialises 40k QPS; lock per key with a bounded wait."
+      },
+      {
+        "name": "Ignoring the freshness cost",
+        "detail": "Stale-while-revalidate trades a 10-second window for 94% less database load."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Use per-key single-flight so only one request recomputes, with other requests waiting at most 200ms and falling back to a stale value. Add a 10-second stale-while-revalidate window for hot keys and jitter TTLs by +/-10% to de-synchronise expiry. Success is measured as database QPS staying below 3k and p99 below 500ms during a simulated expiry spike.",
+    "signals": [
+      "Proposes per-key single-flight, not a global lock",
+      "States the 10-second freshness cost",
+      "Sets database QPS and p99 acceptance criteria"
+    ],
+    "rewrite": "'The cache did not fail from size; 40k keys expired at once. I would use a per-key single-flight lock so one request recomputes, and serve a stale value for up to 10 seconds while that refresh runs. TTL jitter spreads future expiries. I would call it fixed only when a simulated expiry spike keeps database QPS under 3k and p99 under 500ms.'"
+  }
+}

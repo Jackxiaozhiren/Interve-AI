@@ -75,7 +75,9 @@ async function openDashboard(page: import("@playwright/test").Page, rows: Record
   await loginAs(page);
   await seedViaAppNetwork(page, uid, rows);
   await page.goto("/dashboard");
-  await expect(page.getByText("Average Score", { exact: true })).toBeVisible({ timeout: 20_000 });
+  // The shipped card is localized; the old English label was a stale test
+  // assertion, not a product capability.
+  await expect(page.getByText("平均得分", { exact: true })).toBeVisible({ timeout: 20_000 });
 }
 
 /**
@@ -85,15 +87,15 @@ async function openDashboard(page: import("@playwright/test").Page, rows: Record
  */
 function averageScoreNumber(page: import("@playwright/test").Page) {
   return page
-    .getByText("Average Score", { exact: true })
-    .locator("xpath=ancestor::div[2]/following-sibling::div[1]");
+    .getByText("平均得分", { exact: true })
+    .locator("xpath=../following-sibling::div[1]");
 }
 
 test.describe("the readiness headline names its denominator", () => {
   test("averages the scored session only, and says 1/2 evaluated", async ({ page }) => {
     await openDashboard(page, [scoredSession, unscoredSession]);
 
-    await expect(page.getByText("1/2 evaluated")).toBeVisible();
+    await expect(page.getByText("1/2 已评分")).toBeVisible();
     // The big number is AnimatedCounter's container; it counts up, so match the
     // settled value with a regex rather than exact text.
     const value = averageScoreNumber(page);
@@ -104,7 +106,7 @@ test.describe("the readiness headline names its denominator", () => {
   test("shows no number at all when nothing has been evaluated", async ({ page }) => {
     await openDashboard(page, [unscoredSession]);
 
-    await expect(page.getByText("0/1 evaluated")).toBeVisible();
+    await expect(page.getByText("0/1 已评分")).toBeVisible();
     const value = averageScoreNumber(page);
     await expect(value).toHaveText("—");
   });

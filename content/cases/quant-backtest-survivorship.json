@@ -1,0 +1,91 @@
+{
+  "id": "quant-backtest-survivorship",
+  "version": "1.0.0",
+  "slug": "quant-backtest-survivorship",
+  "track": "quant-stats",
+  "title": "Backtest with survivorship and look-ahead bias",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Senior",
+  "skills": [
+    "backtesting",
+    "survivorship bias",
+    "point-in-time data",
+    "validation"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A stock selection strategy backtest over ten years shows a 2.4 Sharpe and 19% annualized return. The universe is today's index constituents and the signal uses fiscal-year fundamentals as of the announcement date, but the data vendor supplies restated figures.",
+    "dataSummary": "Current index members only; 22% of historical constituents were delisted or removed and are missing. Restated earnings differ from as-reported values on 31% of quarters. Point-in-time rebuild over the same period gives Sharpe 0.9 and 8.4% annualized.",
+    "schema": [
+      "universe_current(ticker,start_date,end_date)",
+      "universe_pit(ticker,effective_from,effective_to)",
+      "fundamentals_pit(ticker,fiscal_quarter,reported_at,value,restated_at)",
+      "backtest_runs(version,sharpe,annual_return)"
+    ],
+    "trap": "Two distinct biases compound: survivorship removes the losers and restated fundamentals give the strategy information that was not available at each historical decision point."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Separate the two biases and estimate which contributes more using the numbers given.",
+      "why": "Forces decomposition rather than a generic warning."
+    },
+    {
+      "id": "q2",
+      "prompt": "Describe the point-in-time data contract needed to prevent recurrence.",
+      "why": "Requires a concrete schema-level rule."
+    },
+    {
+      "id": "q3",
+      "prompt": "What would you tell the investment committee after the rebuild?",
+      "why": "Exercises honest communication of a much worse result."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "Survivorship and look-ahead named separately",
+    "A point-in-time key such as reported_at",
+    "A clear committee recommendation after restatement"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks how a 2.4 Sharpe becomes 0.9 after a data fix.",
+    "zh": "面试官追问：数据修复后 2.4 的夏普为什么变成 0.9。"
+  },
+  "seo": {
+    "title": "Backtest Survivorship Bias Interview Question: Point-in-Time Data Rebuild",
+    "description": "A quant backtesting interview on survivorship bias, restated fundamentals, point-in-time universes and how a 2.4 Sharpe collapses to 0.9 after honest data reconstruction.",
+    "dimensions": [
+      "Backtest integrity",
+      "Survivorship bias",
+      "Point-in-time data",
+      "Communication"
+    ],
+    "pitfalls": [
+      {
+        "name": "Using today's index members",
+        "detail": "Delisted and removed names are exactly the outcomes a strategy should have experienced."
+      },
+      {
+        "name": "Joining fundamentals on fiscal quarter alone",
+        "detail": "Restated values are not what was known at the decision date; join on reported_at."
+      },
+      {
+        "name": "Keeping the old slide deck",
+        "detail": "A rebuilt backtest must replace, not sit beside, the inflated one."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Rebuild with a point-in-time universe effective_from/effective_to and fundamentals keyed by reported_at with a restatement flag. Attribute the Sharpe drop by running two intermediate cases: fix universe only, then fix fundamentals. Present the 0.9 Sharpe as the decision number and require paper trading before capital.",
+    "signals": [
+      "Separates survivorship from look-ahead",
+      "Uses effective-date and reported_at keys",
+      "Replaces the old result rather than appending it"
+    ],
+    "rewrite": "'Two biases are stacked. Using today's constituents removes 22% of historical names, most of them losers, and joining restated earnings gives the model numbers that did not exist at the time. After rebuilding with a point-in-time universe and reported_at fundamentals, Sharpe is 0.9. I would show the committee the intermediate attribution and recommend paper trading, not capital.'"
+  }
+}

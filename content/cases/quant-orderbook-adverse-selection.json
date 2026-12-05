@@ -1,0 +1,91 @@
+{
+  "id": "quant-orderbook-adverse-selection",
+  "version": "1.0.0",
+  "slug": "quant-orderbook-adverse-selection",
+  "track": "quant-stats",
+  "title": "Market-making fill rates that hide adverse selection",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Staff",
+  "skills": [
+    "microstructure",
+    "adverse selection",
+    "queue position",
+    "execution"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A market-making strategy fills 92% of passive orders and earns 1.4bps average spread capture. The researcher proposes doubling quote size. Post-trade markouts show that fills before large trades are systematically on the wrong side.",
+    "dataSummary": "Conditional 100ms markout after fills: -0.9bps on 18% of fills, +0.2bps on the rest; queue position drops from 3 to 11 when size doubles; cancellation rate 64%; realized edge after adverse selection 0.1bps.",
+    "schema": [
+      "quotes(quote_id,side,price,size,ts)",
+      "fills(quote_id,ts,price,size)",
+      "markouts(quote_id,horizon_ms,mid_move)",
+      "order_flow(ts,aggressor_side,size)"
+    ],
+    "trap": "A high fill rate and positive spread capture can be entirely explained by being filled only when informed flow crosses the quote; larger size worsens queue position and increases adverse selection."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Compute the realized edge after conditioning on the adverse-fill subset.",
+      "why": "Forces a conditional calculation."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain why doubling size lowers queue priority and raises selection.",
+      "why": "Tests microstructure reasoning."
+    },
+    {
+      "id": "q3",
+      "prompt": "Design a metric that would block the size increase.",
+      "why": "Requires a concrete execution guardrail."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "A conditional edge near 0.1bps",
+    "A queue-position argument",
+    "A markout-based guardrail with a threshold"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why the 92% fill rate is not a performance metric.",
+    "zh": "面试官追问：为什么 92% 成交率不是业绩指标。"
+  },
+  "seo": {
+    "title": "Market Making Interview Question: Adverse Selection Hidden by Fill Rate",
+    "description": "A quant microstructure interview on passive fill rates, queue position, post-trade markouts and the adverse-selection cost that erases spread capture.",
+    "dimensions": [
+      "Market microstructure",
+      "Adverse selection",
+      "Queue priority",
+      "Execution metrics"
+    ],
+    "pitfalls": [
+      {
+        "name": "Optimizing fill rate",
+        "detail": "You are filled most when informed flow wants your quote, which is precisely the bad state."
+      },
+      {
+        "name": "Ignoring markouts",
+        "detail": "Spread capture is book profit; markout measures whether the price moved against you after the fill."
+      },
+      {
+        "name": "Assuming larger size means more liquidity provision",
+        "detail": "It moves you back in the queue and selects for more informed counterparties."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Compute edge as spread capture minus conditional markout: 1.4bps - (0.18*0.9bps - 0.82*0.2bps) ≈ 0.1bps. Reject the size increase. Gate any quote-size change on a 100ms markout ceiling of -0.3bps on the adverse subset and measure queue position distribution rather than fill rate alone.",
+    "signals": [
+      "Computes near-zero conditional edge",
+      "Explains queue priority explicitly",
+      "Proposes a markout-based size gate"
+    ],
+    "rewrite": "'Fill rate is a selection outcome, not a performance measure. On 18% of fills the 100ms markout is -0.9bps; subtract that from 1.4bps spread capture and the edge is about 0.1bps. Doubling size moves me from queue position 3 to 11, so I get filled even more selectively. I would block the change and gate size on a markout ceiling of -0.3bps in the adverse subset.'"
+  }
+}

@@ -48,6 +48,14 @@ function isPilotHomePage(pathname: string): boolean {
   return PILOT_HOME_PAGES.includes(pathname);
 }
 
+/** Paths that may be indexed; must stay in sync with app/robots.ts. */
+export function isPublicCrawlPath(pathname: string): boolean {
+  return pathname === '/robots.txt' ||
+    pathname === '/sitemap.xml' ||
+    pathname === '/cases' ||
+    pathname.startsWith('/cases/');
+}
+
 function loginRedirect(request: NextRequest): NextResponse {
   const loginUrl = new URL('/login', request.url);
   loginUrl.searchParams.set('from', request.nextUrl.pathname);
@@ -215,7 +223,9 @@ function afterAuth(request: NextRequest, pathname: string, searchParams: URLSear
   // 去索引的第二个动作（2026-11-15，W1）：robots.ts 只阻止抓取，不删除既有
   // 索引条目；真正让条目退出的是这个头。robots.txt 自身不打该标签 —— 对一个
   // 声明本站策略的文件标 noindex 既不生效，也会让抓取方读出歧义。
-  if (pathname !== '/robots.txt') {
+  // 2026-12-05：公开题库加入白名单。robots.ts 的 Allow 与这里的头必须一致，
+  // 否则会出现「文件放行、响应头 noindex」的自相矛盾，页面永远不会被收录。
+  if (!isPublicCrawlPath(pathname)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
 

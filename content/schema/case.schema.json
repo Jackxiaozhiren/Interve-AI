@@ -4,13 +4,51 @@
   "title": "Interve-AI benchmark case",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "version", "track", "title", "language", "context", "questions", "tools", "rubricId", "evidenceExpectations"],
+  "required": ["id", "slug", "version", "track", "title", "company_style", "difficulty", "skills", "language", "context", "questions", "tools", "rubricId", "evidenceExpectations", "seo", "staffAnswer"],
   "properties": {
     "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
     "version": { "type": "string", "const": "1.0.0" },
     "track": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
     "title": { "type": "string", "minLength": 6, "maxLength": 160 },
+    "company_style": { "enum": ["Meta-style", "Google-style", "Amazon-style", "Stripe-style", "OpenAI-style", "Quant-Fund-style", "Grad-Admission"] },
+    "difficulty": { "enum": ["Mid", "Senior", "Staff"] },
+    "skills": { "type": "array", "items": { "type": "string", "minLength": 2 }, "minItems": 2, "maxItems": 6 },
     "language": { "enum": ["en", "zh"] },
+    "seo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description", "dimensions", "pitfalls"],
+      "properties": {
+        "title": { "type": "string", "minLength": 20, "maxLength": 180 },
+        "description": { "type": "string", "minLength": 100, "maxLength": 220 },
+        "dimensions": { "type": "array", "items": { "type": "string", "minLength": 4 }, "minItems": 3, "maxItems": 5 },
+        "pitfalls": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "detail"],
+            "properties": {
+              "name": { "type": "string", "minLength": 6 },
+              "detail": { "type": "string", "minLength": 40 }
+            }
+          }
+        }
+      }
+    },
+    "staffAnswer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approach", "signals", "rewrite"],
+      "properties": {
+        "approach": { "type": "string", "minLength": 80 },
+        "signals": { "type": "array", "items": { "type": "string", "minLength": 20 }, "minItems": 3, "maxItems": 4 },
+        "rewrite": { "type": "string", "minLength": 100 }
+      }
+    },
     "context": {
       "type": "object",
       "additionalProperties": false,

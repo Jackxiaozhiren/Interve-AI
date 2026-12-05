@@ -100,6 +100,11 @@ const PENDING: string[] = [
   "src/components/evaluation/ScorecardActions.tsx",
   "src/components/home/HeroSection.tsx",
   "src/components/patterns/StaffRewriteSection.tsx",
+  // Public SEO surface (2026-12-05): /cases exists for English long-tail
+  // discovery, so its visible labels are intentionally English. The case data
+  // itself is authored in content/cases and stays bilingual.
+  "src/app/cases/page.tsx",
+  "src/app/cases/[slug]/page.tsx",
 ];
 
 const CJK = /[\u4e00-\u9fff]/;

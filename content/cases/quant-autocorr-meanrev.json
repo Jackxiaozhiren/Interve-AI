@@ -1,0 +1,181 @@
+{
+  "id": "quant-autocorr-meanrev",
+  "version": "1.0.0",
+  "slug": "quant-autocorr-meanrev",
+  "track": "quant-stats",
+  "title": "Mean-reversion strategy built on autocorrelated noise",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Senior",
+  "skills": [
+    "time series",
+    "autocorrelation",
+    "mean reversion",
+    "significance"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A pair-trading strategy shows a 1.8 Sharpe on hourly data and enters 14 trades per day. The researcher treats each trade as independent and reports t=4.1 for the mean return.",
+    "dataSummary": "Return autocorrelation at lag 1 is 0.42; effective sample size over six months is roughly 310 instead of 1,800 trades; mean trade return 0.08% with naive standard error 0.019% and autocorrelation-adjusted standard error 0.061%; costs 1.5bps per side.",
+    "schema": [
+      "trades(trade_id,entry_ts,exit_ts,r)",
+      "signals(symbol,ts,z_score)",
+      "positions(symbol,ts,net_exposure)"
+    ],
+    "trap": "Overlapping positions and autocorrelated returns inflate the t-statistic; the strategy also holds positions across hours, so trades are not independent observations."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Recompute the t-statistic using the effective sample size and state the verdict.",
+      "why": "Forces a quantitative correction."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain why overlapping trades violate the independence assumption.",
+      "why": "Tests time-series literacy."
+    },
+    {
+      "id": "q3",
+      "prompt": "Name one diagnostic that would falsify the mean-reversion thesis.",
+      "why": "Requires a falsification test, not a defence."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "A corrected t-stat near 1.3",
+    "A statement about overlapping trades",
+    "A falsification diagnostic such as half-life stability"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks whether t=4.1 survives autocorrelation.",
+    "zh": "面试官追问：t=4.1 在自相关修正后还成立吗。"
+  },
+  "tables": [
+    {
+      "name": "trade_returns",
+      "description": "按小时记录的重叠交易收益。",
+      "columns": [
+        {
+          "name": "hour",
+          "type": "int",
+          "description": "小时序号"
+        },
+        {
+          "name": "r",
+          "type": "float",
+          "description": "收益率"
+        },
+        {
+          "name": "open_positions",
+          "type": "int",
+          "description": "同时持仓数"
+        },
+        {
+          "name": "z_score",
+          "type": "float",
+          "description": "入场信号"
+        }
+      ],
+      "rows": [
+        {
+          "hour": 1,
+          "r": 0.0008,
+          "open_positions": 2,
+          "z_score": 2.1
+        },
+        {
+          "hour": 2,
+          "r": 0.0006,
+          "open_positions": 3,
+          "z_score": 1.9
+        },
+        {
+          "hour": 3,
+          "r": -0.0002,
+          "open_positions": 3,
+          "z_score": -1.8
+        },
+        {
+          "hour": 4,
+          "r": 0.001,
+          "open_positions": 2,
+          "z_score": 2.3
+        },
+        {
+          "hour": 5,
+          "r": 0.0007,
+          "open_positions": 4,
+          "z_score": 2
+        },
+        {
+          "hour": 6,
+          "r": -0.0004,
+          "open_positions": 4,
+          "z_score": -1.6
+        },
+        {
+          "hour": 7,
+          "r": 0.0009,
+          "open_positions": 3,
+          "z_score": 2.2
+        },
+        {
+          "hour": 8,
+          "r": 0.0005,
+          "open_positions": 2,
+          "z_score": 1.7
+        },
+        {
+          "hour": 9,
+          "r": -0.0001,
+          "open_positions": 3,
+          "z_score": -1.5
+        },
+        {
+          "hour": 10,
+          "r": 0.0008,
+          "open_positions": 2,
+          "z_score": 2
+        }
+      ],
+      "metricNote": "口径：重叠持仓使相邻收益相关，t 检验必须按有效样本量修正。"
+    }
+  ],
+  "seo": {
+    "title": "Mean Reversion Strategy Interview Question: Autocorrelation Inflates the T-Stat",
+    "description": "A quant time-series interview on lag-1 autocorrelation, effective sample size, overlapping trades and the corrected significance of a high-Sharpe mean-reversion strategy.",
+    "dimensions": [
+      "Autocorrelation",
+      "Effective sample size",
+      "Statistical significance",
+      "Strategy falsification"
+    ],
+    "pitfalls": [
+      {
+        "name": "Using trade count as sample size",
+        "detail": "1,800 overlapping trades behave like roughly 310 independent observations."
+      },
+      {
+        "name": "Ignoring transaction costs",
+        "detail": "At 1.5bps per side and 14 trades a day, gross edge can disappear net."
+      },
+      {
+        "name": "Never testing half-life stability",
+        "detail": "A decaying signal half-life falsifies the mean-reversion premise."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Adjust the standard error from 0.019% to 0.061% using the autocorrelation-consistent estimator, giving t≈1.3, not significant. Deduct 3bps round-trip from the 8bps gross mean, leaving roughly 5bps before financing. Require a stable Ornstein-Uhlenbeck half-life across subperiods and a net-of-cost t above 2 on non-overlapping daily samples before allocating.",
+    "signals": [
+      "Computes t≈1.3 from the adjusted error",
+      "Mentions overlapping positions explicitly",
+      "Adds cost and a half-life stability test"
+    ],
+    "rewrite": "'The t=4.1 assumes independent trades, but lag-one autocorrelation is 0.42 and positions overlap; the effective sample is about 310, not 1,800. With the adjusted standard error of 0.061%, t falls to roughly 1.3. After 3bps round-trip cost the 8bps gross edge is 5bps. I would re-test on non-overlapping daily returns and require a stable half-life before allocating.'"
+  }
+}

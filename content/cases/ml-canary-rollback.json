@@ -1,0 +1,90 @@
+{
+  "id": "ml-canary-rollback",
+  "version": "1.0.0",
+  "slug": "ml-canary-rollback",
+  "track": "ml-ai-systems",
+  "title": "Canary rollback that cannot be trusted because of shadow traffic",
+  "company_style": "Amazon-style",
+  "difficulty": "Staff",
+  "skills": [
+    "deployment",
+    "canary analysis",
+    "shadow traffic",
+    "rollback"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A new ranking model was canaried at 5% traffic for 12 hours. CTR rose 0.6% and the team rolled out globally. Four hours later CTR fell 2.1%. The canary bucket had also been receiving 30% shadow traffic from an offline replay service that issued duplicate impressions.",
+    "dataSummary": "Canary 5% real traffic plus 30% shadow replay; shadow impressions counted in the experiment dashboard; CTR denominator inflated by 18%; p95 latency 210ms versus 190ms in control; rollback took 22 minutes because the feature flag also gated a logging change.",
+    "schema": [
+      "traffic_assignments(request_id,bucket,shadow_flag,ts)",
+      "impressions(request_id,user_id,ts,source)",
+      "flags(flag_name,bucket,value,ts)"
+    ],
+    "trap": "The canary metric was computed on a contaminated denominator, and the rollback flag was coupled to logging so reverting the model also reverted observability."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Identify the two independent design errors and rank them by impact.",
+      "why": "Tests ability to separate metric contamination from deployment coupling."
+    },
+    {
+      "id": "q2",
+      "prompt": "Redesign the canary so shadow traffic cannot enter the decision metric.",
+      "why": "Requires a concrete instrumentation rule."
+    },
+    {
+      "id": "q3",
+      "prompt": "State the rollback time target and how you would achieve it.",
+      "why": "Forces operational discipline with a number."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "Shadow-traffic contamination named explicitly",
+    "A metric filter excluding shadow_flag",
+    "A rollback target with decoupled flags"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a positive canary can still be invalid evidence.",
+    "zh": "面试官追问：为什么正向的小流量实验仍可能是无效证据。"
+  },
+  "seo": {
+    "title": "ML Canary Rollback Interview Question: Shadow Traffic Contamination",
+    "description": "An Amazon-style ML deployment case on contaminated canary metrics, shadow traffic filtering, decoupled feature flags and a concrete rollback time target.",
+    "dimensions": [
+      "Canary design",
+      "Instrumentation",
+      "Rollback",
+      "Operational safety"
+    ],
+    "pitfalls": [
+      {
+        "name": "Trusting the +0.6% CTR",
+        "detail": "An 18% inflated denominator from shadow replays makes the canary estimate unreliable."
+      },
+      {
+        "name": "Coupling flags",
+        "detail": "The model flag also gated logging, so rollback destroyed the evidence needed to diagnose."
+      },
+      {
+        "name": "No time target for rollback",
+        "detail": "A 22-minute rollback on a 2.1% CTR loss is an unbounded incident."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Exclude shadow_flag=1 from the experiment denominator at ingestion and require a clean assignment audit before the canary read. Split the model flag from the logging flag so rollback touches one dimension. Set a five-minute rollback target driven by a CTR guardrail with a -0.5% relative threshold.",
+    "signals": [
+      "Filters shadow traffic at ingestion",
+      "Decouples model and logging flags",
+      "Sets a five-minute rollback target"
+    ],
+    "rewrite": "'The canary was not valid evidence. Shadow replay traffic entered the same dashboard and inflated the CTR denominator by 18%, so the +0.6% is not trustworthy. I would filter shadow_flag at ingestion, audit assignment before reading the result, and split the model flag from logging so rollback takes seconds rather than 22 minutes. My guardrail would be CTR below -0.5% relative with a five-minute rollback target.'"
+  }
+}

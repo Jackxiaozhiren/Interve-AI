@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -180,13 +180,23 @@ export default function SetupPage() {
   const hardware = useHardwareCheck({ enabled: currentStep === 6 });
 
   // Next/Back sits at the bottom of a long step, and the browser keeps the
-  // previous step's scroll offset across the AnimatePresence swap: measured at
-  // 390px, step 6 opened 254px above its own heading (scrollY 798) and step 3
-  // opened at -14px. Returning to the top is what makes "next step" mean the
-  // next step rather than a point halfway through it.
+  // previous step's scroll offset across the AnimatePresence swap. Scrolling
+  // to the *document* top is not enough at 390px: the intro panel occupies a
+  // full screen, so the new step's heading landed at y=1004, below the 844px
+  // first screen. Align the form region itself instead, and reset the pane's
+  // own scrollbar on desktop where the form is the scroll container.
+  const formPaneRef = useRef<HTMLDivElement>(null);
   const changeStep = (updater: (prev: number) => number) => {
     setCurrentStep(updater);
-    window.scrollTo(0, 0);
+    requestAnimationFrame(() => {
+      const pane = formPaneRef.current;
+      if (!pane) return;
+      if (window.innerWidth < 1024) {
+        const top = pane.getBoundingClientRect().top + window.scrollY - 16;
+        window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+      }
+      pane.scrollTop = 0;
+    });
   };
 
   // Session start loading state
@@ -385,7 +395,7 @@ export default function SetupPage() {
         </div>
 
         {/* Right Side: Scrollable Forms (Bento UI) */}
-        <div className="lg:w-[55%] p-8 lg:p-16 lg:py-24 overflow-y-auto z-10 flex flex-col">
+        <div ref={formPaneRef} className="lg:w-[55%] p-8 lg:p-16 lg:py-24 overflow-y-auto z-10 flex flex-col">
           <div className="max-w-2xl mx-auto w-full flex-grow flex flex-col">
             {/* Step 眉题：维持 Setup → Interview → Review 叙事 */}
             <p aria-live="polite" className="mb-6 text-xs text-[var(--interve-text-secondary)]">

@@ -45,12 +45,39 @@ const CodeChallengeSchema = z.object({
   }).strict()).min(1).max(8),
 }).strict();
 
+const COMPANY_STYLES = [
+  "Meta-style", "Google-style", "Amazon-style", "Stripe-style",
+  "OpenAI-style", "Quant-Fund-style", "Grad-Admission",
+];
+
+const SeoSchema = z.object({
+  title: z.string().min(20).max(180),
+  description: z.string().min(100).max(220),
+  dimensions: z.array(z.string().min(4)).min(3).max(5),
+  pitfalls: z.array(z.object({
+    name: z.string().min(6),
+    detail: z.string().min(40),
+  }).strict()).length(3),
+}).strict();
+
+const StaffAnswerSchema = z.object({
+  approach: z.string().min(80),
+  signals: z.array(z.string().min(20)).min(3).max(4),
+  rewrite: z.string().min(100),
+}).strict();
+
 const CaseSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
+  slug: z.string().regex(/^[a-z0-9-]+$/),
   version: z.literal("1.0.0"),
   track: z.enum(TRACKS),
   title: z.string().min(6).max(160),
+  company_style: z.enum(COMPANY_STYLES),
+  difficulty: z.enum(["Mid", "Senior", "Staff"]),
+  skills: z.array(z.string().min(2)).min(2).max(6),
   language: z.enum(["en", "zh"]),
+  seo: SeoSchema,
+  staffAnswer: StaffAnswerSchema,
   context: z.object({
     situation: z.string().min(40),
     dataSummary: z.string().min(40),
@@ -110,6 +137,7 @@ for (const file of filesIn("content/cases")) {
     continue;
   }
   cases.push(parsed.data);
+  if (parsed.data.slug !== parsed.data.id) errors.push(`${rel}: slug must equal id`);
   if (parsed.data.rubricId !== parsed.data.track) errors.push(`${rel}: rubricId must match track`);
   if ((parsed.data.track === "ml-ai-systems" || parsed.data.track === "swe-grad") &&
       (!parsed.data.tools.monaco || !parsed.data.tools.tldraw)) {
@@ -143,9 +171,11 @@ for (const file of filesIn("content/rubrics")) {
 
 const caseIds = cases.map((c) => c.id);
 if (new Set(caseIds).size !== caseIds.length) errors.push("case ids must be unique");
+const slugs = cases.map((c) => c.slug);
+if (new Set(slugs).size !== slugs.length) errors.push("case slugs must be unique");
 for (const track of TRACKS) {
   const count = cases.filter((c) => c.track === track).length;
-  if (count !== 2) errors.push(`${track}: expected 2 benchmark cases, found ${count}`);
+  if (count !== 13) errors.push(`${track}: expected 13 benchmark cases, found ${count}`);
   if (!rubrics.some((r) => r.id === track)) errors.push(`${track}: missing calibrated rubric`);
 }
 

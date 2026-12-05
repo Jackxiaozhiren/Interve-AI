@@ -1,0 +1,253 @@
+{
+  "id": "ds-retention-window-sql",
+  "version": "1.0.0",
+  "slug": "ds-retention-window-sql",
+  "track": "ds-strategy",
+  "title": "SQL retention cohort with late-arriving events",
+  "company_style": "Stripe-style",
+  "difficulty": "Senior",
+  "skills": [
+    "SQL",
+    "window functions",
+    "cohorts",
+    "data freshness"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A payments product reports D7 retention from a nightly batch. The analyst notices that a user who pays on day 8 is counted as retained because the batch ran after a two-day backfill. The board deck uses this number as the primary growth metric.",
+    "dataSummary": "Backfill added 4.2% of day-7 events two days late; 18% of those events carried an original event_ts outside the seven-day window. Naive query counts by ingestion date; correct query counts by event timestamp with a fixed cohort anchor.",
+    "schema": [
+      "users(user_id, signup_date)",
+      "payments(payment_id, user_id, event_ts, ingested_at, amount)",
+      "batch_runs(run_id, finished_at)"
+    ],
+    "trap": "Counting by ingested_at rather than event_ts leaks future activity into a closed cohort; window functions must anchor on signup_date and ignore backfilled rows whose event_ts is past the horizon."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Write the cohort retention computation with an explicit fixed observation window.",
+      "why": "Checks SQL correctness and metric definition together."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain what a two-day backfill does to a D7 metric and how you would restate the board number.",
+      "why": "Targets honest restatement under data latency."
+    },
+    {
+      "id": "q3",
+      "prompt": "Name one window-function pitfall when users can have duplicate payments on the same day.",
+      "why": "Tests practical SQL fluency beyond the headline query."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "An event_ts-based window anchored on signup_date",
+    "A restatement of the board metric with the backfill effect",
+    "A deduplication strategy for same-day payments"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks for a restated D7 number after a late backfill.",
+    "zh": "面试官要求在数据回补后重新给出 D7 留存口径。"
+  },
+  "tables": [
+    {
+      "name": "payments",
+      "description": "支付事件含事件时间与入库时间；回补行的 ingested_at 晚于窗口。",
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "string",
+          "description": "支付 ID"
+        },
+        {
+          "name": "user_id",
+          "type": "string",
+          "description": "用户"
+        },
+        {
+          "name": "event_ts",
+          "type": "string",
+          "description": "事件发生日"
+        },
+        {
+          "name": "ingested_at",
+          "type": "string",
+          "description": "入库日"
+        },
+        {
+          "name": "amount",
+          "type": "int",
+          "description": "金额"
+        }
+      ],
+      "rows": [
+        {
+          "payment_id": "p01",
+          "user_id": "u1",
+          "event_ts": "2026-09-01",
+          "ingested_at": "2026-09-01",
+          "amount": 20
+        },
+        {
+          "payment_id": "p02",
+          "user_id": "u1",
+          "event_ts": "2026-09-08",
+          "ingested_at": "2026-09-10",
+          "amount": 15
+        },
+        {
+          "payment_id": "p03",
+          "user_id": "u2",
+          "event_ts": "2026-09-01",
+          "ingested_at": "2026-09-01",
+          "amount": 30
+        },
+        {
+          "payment_id": "p04",
+          "user_id": "u3",
+          "event_ts": "2026-09-02",
+          "ingested_at": "2026-09-02",
+          "amount": 10
+        },
+        {
+          "payment_id": "p05",
+          "user_id": "u3",
+          "event_ts": "2026-09-09",
+          "ingested_at": "2026-09-11",
+          "amount": 12
+        },
+        {
+          "payment_id": "p06",
+          "user_id": "u4",
+          "event_ts": "2026-09-02",
+          "ingested_at": "2026-09-02",
+          "amount": 8
+        },
+        {
+          "payment_id": "p07",
+          "user_id": "u4",
+          "event_ts": "2026-09-09",
+          "ingested_at": "2026-09-09",
+          "amount": 9
+        },
+        {
+          "payment_id": "p08",
+          "user_id": "u5",
+          "event_ts": "2026-09-03",
+          "ingested_at": "2026-09-03",
+          "amount": 25
+        },
+        {
+          "payment_id": "p09",
+          "user_id": "u5",
+          "event_ts": "2026-09-10",
+          "ingested_at": "2026-09-10",
+          "amount": 18
+        },
+        {
+          "payment_id": "p10",
+          "user_id": "u6",
+          "event_ts": "2026-09-03",
+          "ingested_at": "2026-09-05",
+          "amount": 14
+        }
+      ],
+      "metricNote": "口径：D7 只接受 event_ts 落在 signup_date+1 到 +7 的支付；ingested_at 不参与判定。"
+    }
+  ],
+  "codeChallenge": {
+    "language": "sql",
+    "prompt": "按入库日期统计支付数，观察回补如何把第 8 天事件算进 D7。",
+    "starter": "SELECT ingested_at, COUNT(*) AS payments\nFROM payments\nGROUP BY ingested_at\nORDER BY ingested_at;",
+    "table": "payments",
+    "expected": {
+      "columns": [
+        "ingested_at",
+        "payments"
+      ],
+      "rows": [
+        [
+          "2026-09-01",
+          2
+        ],
+        [
+          "2026-09-02",
+          2
+        ],
+        [
+          "2026-09-03",
+          1
+        ],
+        [
+          "2026-09-05",
+          1
+        ],
+        [
+          "2026-09-09",
+          1
+        ],
+        [
+          "2026-09-10",
+          1
+        ],
+        [
+          "2026-09-11",
+          2
+        ]
+      ],
+      "engine": "browser-select-subset"
+    },
+    "checks": [
+      {
+        "id": "group-date",
+        "label": "按入库日期分组",
+        "pattern": "group\\s+by\\s+ingested_at",
+        "hint": "这正是错误口径的复现。"
+      },
+      {
+        "id": "count-rows",
+        "label": "统计支付行",
+        "pattern": "count\\s*\\(",
+        "hint": "此处故意复现错误口径，便于对照。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "SQL Retention Cohort Interview Question: Late Events and Window Functions",
+    "description": "Work a Stripe-style analytics interview on D7 retention, late-arriving payments, event-time versus ingestion-time windows, and the SQL needed to restate a board metric.",
+    "dimensions": [
+      "SQL correctness",
+      "Event-time semantics",
+      "Metric restatement",
+      "Window functions"
+    ],
+    "pitfalls": [
+      {
+        "name": "Using ingested_at as the event date",
+        "detail": "A payment ingested on day 10 with event_ts on day 8 is not a day-7 retention event."
+      },
+      {
+        "name": "Leaving the cohort window open",
+        "detail": "A rolling seven-day lookback keeps absorbing backfill and never produces a settled number."
+      },
+      {
+        "name": "Counting payment rows as retained users",
+        "detail": "Multiple same-day payments inflate retention; deduplicate to user-day first."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Anchor on signup_date, deduplicate to one retained user-day, and count only event_ts within days 1-7 regardless of ingested_at. Restate the board number from the closed cohorts and publish the restatement delta; late rows outside the window go to a separate backfill report.",
+    "signals": [
+      "Explicitly uses event_ts and a closed window",
+      "Deduplicates to user-day grain",
+      "Restaes the board number rather than silently patching"
+    ],
+    "rewrite": "'The D7 number is contaminated because the batch counted by ingested_at. A payment with event_ts on September 8 ingested on September 10 is day 8, not day 7. I would deduplicate payments to user-day, anchor each cohort on signup_date, and count only days 1-7 by event_ts. Then I would restate the board figure with the 4.2% backfill removed and show the delta on a separate line.'"
+  }
+}

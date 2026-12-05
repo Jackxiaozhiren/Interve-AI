@@ -1,0 +1,91 @@
+{
+  "id": "quant-risk-parity-regime",
+  "version": "1.0.0",
+  "slug": "quant-risk-parity-regime",
+  "track": "quant-stats",
+  "title": "Risk parity portfolio failing when correlations converge",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Senior",
+  "skills": [
+    "portfolio construction",
+    "correlation regimes",
+    "leverage",
+    "stress testing"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A risk parity fund allocates inversely to asset volatility and uses leverage to reach a 10% volatility target. It lost 7% in a week when previously low-correlated assets fell together and volatility doubled.",
+    "dataSummary": "Average pairwise correlation 0.18 in the calibration window and 0.71 in the stress week; portfolio volatility 10% target became 17% realized; leverage 2.4x; two asset classes hit daily limits and could not be rebalanced.",
+    "schema": [
+      "asset_returns(asset,date,r)",
+      "covariance_estimates(date,asset_a,asset_b,rho)",
+      "leverage_history(date,gross,net)",
+      "limits(asset,daily_move_limit)"
+    ],
+    "trap": "Risk parity equalizes risk contributions under an estimated covariance matrix; correlation convergence breaks the diversification assumption exactly when leverage is highest."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Explain the loss using the correlation and leverage numbers.",
+      "why": "Tests portfolio mechanics under stress."
+    },
+    {
+      "id": "q2",
+      "prompt": "Name one stress scenario the original design should have included.",
+      "why": "Requires a concrete scenario, not 'more stress'."
+    },
+    {
+      "id": "q3",
+      "prompt": "Propose a modification that preserves the strategy's intent.",
+      "why": "Asks for an engineering trade-off."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "A correlation-to-volatility argument with numbers",
+    "A specific stress scenario",
+    "A modification with an explicit trade-off"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a diversified risk-parity book fell in a week.",
+    "zh": "面试官追问：分散化的风险平价组合为什么一周内大幅亏损。"
+  },
+  "seo": {
+    "title": "Risk Parity Interview Question: Correlation Convergence and Leverage",
+    "description": "A quant portfolio interview on risk parity, correlation regimes, leverage, realized volatility and a stress scenario where diversification fails.",
+    "dimensions": [
+      "Portfolio construction",
+      "Correlation regimes",
+      "Leverage",
+      "Stress testing"
+    ],
+    "pitfalls": [
+      {
+        "name": "Assuming low average correlation guarantees diversification",
+        "detail": "Correlations converge to one in stress, so inverse-vol weights stop diversifying."
+      },
+      {
+        "name": "Holding leverage constant",
+        "detail": "A 2.4x book doubles loss when realized volatility rises from 10% to 17%."
+      },
+      {
+        "name": "Abandoning risk parity",
+        "detail": "A correlation-stressed covariance and a leverage cap preserve the core idea."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Realized volatility rose to roughly 10%*sqrt(0.71/0.18) before accounting for vol spikes, consistent with 17%. With 2.4x leverage the portfolio loss approached 7%. Add a correlation-stressed covariance (rho=0.7 across pairs) to the optimizer, a leverage cap that falls as realized vol rises, and an illiquidity haircut for assets with daily limits.",
+    "signals": [
+      "Computes diversification loss from correlation change",
+      "Links leverage to realized volatility",
+      "Keeps risk parity but stresses covariance and caps leverage"
+    ],
+    "rewrite": "'The diversification assumption failed. Average correlation moved from 0.18 to 0.71, so inverse-volatility weights no longer offset; realized vol hit 17% against a 10% target and 2.4x leverage amplified the move. I would keep risk parity but optimize against a stressed correlation matrix, reduce leverage as realized vol rises, and haircut assets that hit daily limits.'"
+  }
+}

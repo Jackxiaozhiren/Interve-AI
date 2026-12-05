@@ -1,0 +1,196 @@
+{
+  "id": "ds-two-sided-pricing",
+  "version": "1.0.0",
+  "slug": "ds-two-sided-pricing",
+  "track": "ds-strategy",
+  "title": "Two-sided marketplace pricing experiment with cross-side elasticity",
+  "company_style": "Amazon-style",
+  "difficulty": "Staff",
+  "skills": [
+    "marketplace",
+    "pricing",
+    "two-sided experiments",
+    "guardrails"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A marketplace changed seller take rate from 12% to 14% in eight cities while holding buyer fees fixed. GMV rose 3.1% in treated cities and the team wants a national rollout. Listing volume fell 6% in the same cities, and buyer conversion improved only where supply stayed flat.",
+    "dataSummary": "8 treated / 8 matched control cities; GMV +3.1%, listings -6.2%, buyer conversion +0.8pp, median delivery time +0.4 day. 38% of affected sellers list on both treated and control cities, creating cross-city spillover.",
+    "schema": [
+      "city_week(city, week, take_rate, gmv, listings)",
+      "sellers(seller_id, home_city, multi_city)",
+      "orders(order_id, city, buyer_id, seller_id, gmv)"
+    ],
+    "trap": "Take rate changes the supply side first; GMV can rise while seller surplus falls, and multi-city sellers leak the treatment into controls, biasing the cross-city comparison toward zero."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Which metric is the objective and which are guardrails in this experiment, and why can GMV alone not decide the rollout?",
+      "why": "Forces an explicit objective/guardrail contract rather than a single headline number."
+    },
+    {
+      "id": "q2",
+      "prompt": "Estimate the seller-side elasticity implied by -6.2% listings and explain what additional data you need before extrapolating.",
+      "why": "Tests whether the candidate can turn a percentage into a decision-relevant parameter."
+    },
+    {
+      "id": "q3",
+      "prompt": "Design a cleaner unit of randomization for multi-city sellers and state its implementation cost.",
+      "why": "Requires a feasible design change rather than a generic 'run longer'."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A named objective metric plus at least two guardrails",
+    "A seller-side elasticity estimate with an uncertainty statement",
+    "A randomization unit that accounts for multi-city sellers"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a GMV win can still be a bad marketplace decision.",
+    "zh": "面试官追问：为什么 GMV 上涨仍可能是错误的平台决策。"
+  },
+  "tables": [
+    {
+      "name": "city_week",
+      "description": "城市周度实验面板；跨城卖家让 control 城市也受到轻微影响。",
+      "columns": [
+        {
+          "name": "city",
+          "type": "string",
+          "description": "城市"
+        },
+        {
+          "name": "week",
+          "type": "string",
+          "description": "周"
+        },
+        {
+          "name": "take_rate",
+          "type": "float",
+          "description": "抽佣率"
+        },
+        {
+          "name": "gmv",
+          "type": "float",
+          "description": "成交额"
+        },
+        {
+          "name": "listings",
+          "type": "int",
+          "description": "在售商品数"
+        }
+      ],
+      "rows": [
+        {
+          "city": "sea",
+          "week": "2026-08-03",
+          "take_rate": 0.12,
+          "gmv": 1000,
+          "listings": 500
+        },
+        {
+          "city": "sea",
+          "week": "2026-08-10",
+          "take_rate": 0.14,
+          "gmv": 1032,
+          "listings": 470
+        },
+        {
+          "city": "por",
+          "week": "2026-08-03",
+          "take_rate": 0.12,
+          "gmv": 980,
+          "listings": 490
+        },
+        {
+          "city": "por",
+          "week": "2026-08-10",
+          "take_rate": 0.14,
+          "gmv": 1005,
+          "listings": 461
+        },
+        {
+          "city": "den",
+          "week": "2026-08-03",
+          "take_rate": 0.12,
+          "gmv": 870,
+          "listings": 430
+        },
+        {
+          "city": "den",
+          "week": "2026-08-10",
+          "take_rate": 0.12,
+          "gmv": 878,
+          "listings": 428
+        },
+        {
+          "city": "bos",
+          "week": "2026-08-03",
+          "take_rate": 0.12,
+          "gmv": 910,
+          "listings": 450
+        },
+        {
+          "city": "bos",
+          "week": "2026-08-10",
+          "take_rate": 0.12,
+          "gmv": 915,
+          "listings": 447
+        },
+        {
+          "city": "aus",
+          "week": "2026-08-03",
+          "take_rate": 0.12,
+          "gmv": 760,
+          "listings": 380
+        },
+        {
+          "city": "aus",
+          "week": "2026-08-10",
+          "take_rate": 0.12,
+          "gmv": 765,
+          "listings": 381
+        }
+      ],
+      "metricNote": "口径：GMV 与 listings 必须同周同城对齐；跨城卖家需要从对照中剔除。"
+    }
+  ],
+  "seo": {
+    "title": "Two-Sided Marketplace Pricing Experiment Interview Question (Take Rate Case)",
+    "description": "Practice an Amazon-style marketplace analytics interview: take-rate changes, seller elasticity, cross-city spillover, and the guardrails that decide whether a GMV win is real.",
+    "dimensions": [
+      "Objective vs guardrails",
+      "Two-sided effects",
+      "Elasticity reasoning",
+      "Spillover design"
+    ],
+    "pitfalls": [
+      {
+        "name": "Reading GMV as the only win",
+        "detail": "Higher take rate can raise booked GMV while seller surplus collapses; listings and delivery time are part of the decision, not footnotes."
+      },
+      {
+        "name": "Ignoring multi-city sellers",
+        "detail": "38% of sellers operate in both arms, so the control is contaminated and the measured difference is attenuated."
+      },
+      {
+        "name": "Extrapolating one elasticity point",
+        "detail": "A -6.2% listing change over two weeks mixes short-run price response with longer-run seller churn."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Set buyer conversion as the objective with listings, seller revenue and delivery time as guardrails. Back out an approximate seller elasticity of -3.1 from -6.2% listings over a +16.7% take increase, then rerandomize at seller level so cross-city sellers cannot straddle arms.",
+    "signals": [
+      "Names objective and guardrails before discussing rollout",
+      "Computes an elasticity number with a caveat",
+      "Chooses seller-level randomization and accepts the coordination cost"
+    ],
+    "rewrite": "'GMV +3.1% is not a decision by itself. With a 16.7% take-rate increase and listings down 6.2%, the implied seller elasticity is roughly -3.1, and delivery time already worsened by 0.4 day. Because 38% of sellers list in both treated and control cities, my city-level estimate is biased toward zero. I would keep buyer conversion as the objective, put listings and seller revenue in the guardrails, and rerun with seller as the randomization unit.'"
+  }
+}

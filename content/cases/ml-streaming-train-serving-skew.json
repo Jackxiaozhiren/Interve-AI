@@ -1,0 +1,116 @@
+{
+  "id": "ml-streaming-train-serving-skew",
+  "version": "1.0.0",
+  "slug": "ml-streaming-train-serving-skew",
+  "track": "ml-ai-systems",
+  "title": "Training-serving skew in a streaming feature pipeline",
+  "company_style": "Stripe-style",
+  "difficulty": "Staff",
+  "skills": [
+    "streaming",
+    "feature parity",
+    "validation",
+    "incident response"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A transaction risk model's online scores drifted from offline replay by 0.14 AUC within a week. The streaming aggregator uses event-time windows while training uses ingestion-time windows, and a schema change silently added a nullable field defaulted differently in the two paths.",
+    "dataSummary": "Offline AUC 0.881, replayed online AUC 0.741; 23% of features differ by more than 5% between paths; feature 'txn_count_1h' differs on 31% of rows; null default is 0 in training and -1 in serving; no parity job existed.",
+    "schema": [
+      "events(tx_id,account_id,event_ts,ingested_ts,amount)",
+      "offline_features(account_id,window_end,txn_count_1h)",
+      "online_features(account_id,computed_at,txn_count_1h)",
+      "scores(tx_id,version,score)"
+    ],
+    "trap": "Two independent implementations of the same feature definition diverged in both time semantics and null handling; aggregate metrics stayed quiet because the distribution looked plausible."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Name the two root causes and explain which one dominates the AUC gap.",
+      "why": "Forces prioritization rather than a list."
+    },
+    {
+      "id": "q2",
+      "prompt": "Design a parity check that would fail the deploy.",
+      "why": "Requires a concrete gate with a threshold."
+    },
+    {
+      "id": "q3",
+      "prompt": "In code, show how you would compare offline and online feature rows.",
+      "why": "Links Monaco to a reproducible diagnostic."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "Event-time vs ingestion-time named",
+    "A null-default mismatch named",
+    "A parity gate with a numeric threshold"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks how a model can lose 0.14 AUC with no code change to the model.",
+    "zh": "面试官追问：模型代码没改，AUC 为什么掉了 0.14。"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "写出离线与在线特征的逐字段对比，并输出差异比例。",
+    "starter": "def parity_report(offline, online):\n    # compare rows by key and feature name\n    return {}\n",
+    "checks": [
+      {
+        "id": "join-key",
+        "label": "按账户与时间对齐",
+        "pattern": "account|key|join",
+        "hint": "不对齐时间窗的比较毫无意义。"
+      },
+      {
+        "id": "null",
+        "label": "处理 null 默认值差异",
+        "pattern": "null|none|fillna|default",
+        "hint": "0 与 -1 的差异本身就是根因之一。"
+      },
+      {
+        "id": "threshold",
+        "label": "输出差异比例",
+        "pattern": "ratio|rate|/|percent",
+        "hint": "需要一个可设阈值的偏差指标。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Training-Serving Skew Interview Question: Streaming Feature Parity Failure",
+    "description": "A Stripe-style ML systems incident case on event-time versus ingestion-time windows, null defaults, feature parity gates and a reproducible offline-online comparison.",
+    "dimensions": [
+      "Feature parity",
+      "Time semantics",
+      "Schema evolution",
+      "Incident response"
+    ],
+    "pitfalls": [
+      {
+        "name": "Blaming the model",
+        "detail": "The model file did not change; the inputs did, in two independent implementations."
+      },
+      {
+        "name": "Using distribution similarity as parity",
+        "detail": "Both paths can look plausible while 31% of rows disagree on a single feature."
+      },
+      {
+        "name": "Fixing only the null default",
+        "detail": "Event-time versus ingestion-time windows remain a separate and larger source of skew."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Fix event-time windows in the streaming aggregator and unify null defaults behind a shared feature definition library. Add a nightly parity job comparing 100k replayed rows with a hard ceiling of 1% of features differing by more than 5%; block deploy on breach. Backfill corrected features and re-score the affected window.",
+    "signals": [
+      "Identifies both time semantics and null defaults",
+      "Proposes a shared definition library",
+      "Sets a 1% parity ceiling in CI"
+    ],
+    "rewrite": "'The model did not change; its inputs did. The streaming path uses ingestion-time windows while training uses event-time, and a nullable field defaults to -1 online but 0 offline. txn_count_1h alone differs on 31% of rows. I would move both paths onto one feature definition library and add a nightly parity job with a 1% ceiling on features deviating more than 5%, blocking deploy when it fails.'"
+  }
+}

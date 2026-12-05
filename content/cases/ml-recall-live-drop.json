@@ -7,15 +7,34 @@
   "context": {
     "situation": "A recall model was promoted after a clean offline win. Within a day the recommendation feed lost click-through rate and p99 latency rose.",
     "dataSummary": "Offline AUC 0.781 → 0.793; online CTR -0.4% relative; p99 latency 180ms → 270ms; feature backfill lag ~10 minutes; training used next-day labels.",
-    "schema": ["features(user_id, item_id, feature_ts, served_ts)", "impressions(user_id, item_id, ts, clicked)", "model_versions(version, deployed_at)"],
+    "schema": [
+      "features(user_id, item_id, feature_ts, served_ts)",
+      "impressions(user_id, item_id, ts, clicked)",
+      "model_versions(version, deployed_at)"
+    ],
     "trap": "The offline win used labels unavailable at serving time, so the model exploits future information while the online system pays a latency cost."
   },
   "questions": [
-    { "id": "q1", "prompt": "In the code area, write a leakage check comparing feature_ts and served_ts, then describe what a failing row means.", "why": "Links Monaco directly to a concrete ML correctness task." },
-    { "id": "q2", "prompt": "On the whiteboard, draw the serving path and mark where you would place a latency budget and a rollback switch.", "why": "Requires a system-design artifact rather than a verbal slogan." },
-    { "id": "q3", "prompt": "Which online metric would veto the rollout despite the offline AUC gain?", "why": "Forces explicit offline/online evaluation trade-offs." }
+    {
+      "id": "q1",
+      "prompt": "In the code area, write a leakage check comparing feature_ts and served_ts, then describe what a failing row means.",
+      "why": "Links Monaco directly to a concrete ML correctness task."
+    },
+    {
+      "id": "q2",
+      "prompt": "On the whiteboard, draw the serving path and mark where you would place a latency budget and a rollback switch.",
+      "why": "Requires a system-design artifact rather than a verbal slogan."
+    },
+    {
+      "id": "q3",
+      "prompt": "Which online metric would veto the rollout despite the offline AUC gain?",
+      "why": "Forces explicit offline/online evaluation trade-offs."
+    }
   ],
-  "tools": { "monaco": true, "tldraw": true },
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
   "rubricId": "ml-ai-systems",
   "evidenceExpectations": [
     "Code or code-like steps referencing both timestamps",
@@ -31,23 +50,103 @@
       "name": "features",
       "description": "样本行同时带特征时间与serving 时间；feature_ts 晚于 served_ts 即为标签穿越。",
       "columns": [
-        { "name": "user_id", "type": "string", "description": "用户" },
-        { "name": "item_id", "type": "string", "description": "候选物品" },
-        { "name": "feature_ts", "type": "string", "description": "特征计算时间" },
-        { "name": "served_ts", "type": "string", "description": "特征进入线上推理的时间" },
-        { "name": "label_ready", "type": "int", "description": "标签是否在该时刻可得" }
+        {
+          "name": "user_id",
+          "type": "string",
+          "description": "用户"
+        },
+        {
+          "name": "item_id",
+          "type": "string",
+          "description": "候选物品"
+        },
+        {
+          "name": "feature_ts",
+          "type": "string",
+          "description": "特征计算时间"
+        },
+        {
+          "name": "served_ts",
+          "type": "string",
+          "description": "特征进入线上推理的时间"
+        },
+        {
+          "name": "label_ready",
+          "type": "int",
+          "description": "标签是否在该时刻可得"
+        }
       ],
       "rows": [
-        { "user_id": "u01", "item_id": "i11", "feature_ts": "09:00", "served_ts": "09:01", "label_ready": 1 },
-        { "user_id": "u02", "item_id": "i12", "feature_ts": "09:00", "served_ts": "09:01", "label_ready": 1 },
-        { "user_id": "u03", "item_id": "i13", "feature_ts": "10:00", "served_ts": "09:58", "label_ready": 0 },
-        { "user_id": "u04", "item_id": "i14", "feature_ts": "10:00", "served_ts": "09:58", "label_ready": 0 },
-        { "user_id": "u05", "item_id": "i15", "feature_ts": "09:10", "served_ts": "09:12", "label_ready": 1 },
-        { "user_id": "u06", "item_id": "i16", "feature_ts": "11:00", "served_ts": "10:50", "label_ready": 0 },
-        { "user_id": "u07", "item_id": "i17", "feature_ts": "09:30", "served_ts": "09:32", "label_ready": 1 },
-        { "user_id": "u08", "item_id": "i18", "feature_ts": "09:40", "served_ts": "09:41", "label_ready": 1 },
-        { "user_id": "u09", "item_id": "i19", "feature_ts": "12:00", "served_ts": "11:55", "label_ready": 0 },
-        { "user_id": "u10", "item_id": "i20", "feature_ts": "10:20", "served_ts": "10:22", "label_ready": 1 }
+        {
+          "user_id": "u01",
+          "item_id": "i11",
+          "feature_ts": "09:00",
+          "served_ts": "09:01",
+          "label_ready": 1
+        },
+        {
+          "user_id": "u02",
+          "item_id": "i12",
+          "feature_ts": "09:00",
+          "served_ts": "09:01",
+          "label_ready": 1
+        },
+        {
+          "user_id": "u03",
+          "item_id": "i13",
+          "feature_ts": "10:00",
+          "served_ts": "09:58",
+          "label_ready": 0
+        },
+        {
+          "user_id": "u04",
+          "item_id": "i14",
+          "feature_ts": "10:00",
+          "served_ts": "09:58",
+          "label_ready": 0
+        },
+        {
+          "user_id": "u05",
+          "item_id": "i15",
+          "feature_ts": "09:10",
+          "served_ts": "09:12",
+          "label_ready": 1
+        },
+        {
+          "user_id": "u06",
+          "item_id": "i16",
+          "feature_ts": "11:00",
+          "served_ts": "10:50",
+          "label_ready": 0
+        },
+        {
+          "user_id": "u07",
+          "item_id": "i17",
+          "feature_ts": "09:30",
+          "served_ts": "09:32",
+          "label_ready": 1
+        },
+        {
+          "user_id": "u08",
+          "item_id": "i18",
+          "feature_ts": "09:40",
+          "served_ts": "09:41",
+          "label_ready": 1
+        },
+        {
+          "user_id": "u09",
+          "item_id": "i19",
+          "feature_ts": "12:00",
+          "served_ts": "11:55",
+          "label_ready": 0
+        },
+        {
+          "user_id": "u10",
+          "item_id": "i20",
+          "feature_ts": "10:20",
+          "served_ts": "10:22",
+          "label_ready": 1
+        }
       ],
       "metricNote": "口径：label_ready=0 且 feature_ts 晚于 served_ts 的行属于未来信息泄漏，必须从训练集中剔除。"
     }
@@ -57,9 +156,66 @@
     "prompt": "写出一个静态可校验的泄漏检查：比较 feature_ts 与 served_ts，并统计按平台分组后的异常行。",
     "starter": "def leakage_rows(rows):\n    # rows: list of dict with feature_ts / served_ts\n    return [r for r in rows if r['feature_ts'] > r['served_ts']]\n",
     "checks": [
-      { "id": "timestamps", "label": "同时比较 feature_ts 与 served_ts", "pattern": "feature_ts[\\s\\S]*served_ts", "hint": "必须同时引用两个时间戳。" },
-      { "id": "segment", "label": "按平台或 cohort 分段", "pattern": "segment|cohort|group.?by", "hint": "整体指标会掩盖分段泄漏。" },
-      { "id": "recall", "label": "提到召回口径", "pattern": "recall", "hint": "需要明确离线召回与线上召回的差异。" }
+      {
+        "id": "timestamps",
+        "label": "同时比较 feature_ts 与 served_ts",
+        "pattern": "feature_ts[\\s\\S]*served_ts",
+        "hint": "必须同时引用两个时间戳。"
+      },
+      {
+        "id": "segment",
+        "label": "按平台或 cohort 分段",
+        "pattern": "segment|cohort|group.?by",
+        "hint": "整体指标会掩盖分段泄漏。"
+      },
+      {
+        "id": "recall",
+        "label": "提到召回口径",
+        "pattern": "recall",
+        "hint": "需要明确离线召回与线上召回的差异。"
+      }
     ]
-  }
+  },
+  "company_style": "Meta-style",
+  "difficulty": "Senior",
+  "skills": [
+    "ranking",
+    "feature leakage",
+    "canary",
+    "offline/online gap"
+  ],
+  "seo": {
+    "title": "Offline AUC Up Online CTR Down Interview Question: Feature Time-Travel Bug",
+    "description": "A ranking systems interview on next-day labels, feature leakage, latency budget and the online veto metric that must stop a rollout despite a clean offline AUC gain.",
+    "dimensions": [
+      "Leakage detection",
+      "Latency budgeting",
+      "Rollback design",
+      "Offline/online alignment"
+    ],
+    "pitfalls": [
+      {
+        "name": "Celebrating the AUC gain",
+        "detail": "Training used next-day labels that do not exist at serving time."
+      },
+      {
+        "name": "Ignoring the p99 regression",
+        "detail": "180ms to 270ms can itself suppress clicks even if ranking were correct."
+      },
+      {
+        "name": "No rollback threshold",
+        "detail": "A rollout without a veto metric cannot be stopped consistently."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Add a static check that feature_ts must not be later than served_ts and exclude future-label rows from training. Ship behind a canary with a latency budget of 200ms p99 and a CTR veto; roll back automatically if either is breached.",
+    "signals": [
+      "Compares both timestamps in code",
+      "Draws a latency budget and rollback point",
+      "Names an online veto metric with a threshold"
+    ],
+    "rewrite": "'The offline win is a time-travel bug: next-day labels were available in training but not at serving. I would reject any row where feature_ts is later than served_ts, then canary with a 200ms p99 budget and a CTR veto. If CTR drops more than the agreed threshold, the rollback happens automatically rather than by committee.'"
+  },
+  "slug": "ml-recall-live-drop"
 }

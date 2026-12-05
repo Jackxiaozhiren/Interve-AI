@@ -1,0 +1,90 @@
+{
+  "id": "quant-covariate-shift-conformal",
+  "version": "1.0.0",
+  "slug": "quant-covariate-shift-conformal",
+  "track": "quant-stats",
+  "title": "Conformal intervals that stop covering after covariate shift",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Staff",
+  "skills": [
+    "conformal prediction",
+    "covariate shift",
+    "calibration",
+    "risk"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A conformal model produces 90% prediction intervals for portfolio loss with 90.1% empirical coverage in backtest. In production coverage falls to 81% after a volatility regime change, even though the model itself is unchanged.",
+    "dataSummary": "Calibration window 2,000 observations; production 500 observations; implied volatility median 18% in calibration and 34% in production; interval width unchanged at $1.8M; coverage 90.1% → 81.2%; exchangeability assumption violated.",
+    "schema": [
+      "returns(date,loss,iv,regime)",
+      "intervals(date,lower,upper,model_version)",
+      "calibration_runs(version,window,ts)"
+    ],
+    "trap": "Conformal coverage guarantees rely on exchangeability; a covariate shift in volatility breaks it even when the marginal loss distribution looks similar in aggregate."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "State the exact assumption behind the 90% guarantee and why production violates it.",
+      "why": "Tests theoretical grounding, not just a fix."
+    },
+    {
+      "id": "q2",
+      "prompt": "Propose a weighted conformal calibration and state the weight formula.",
+      "why": "Requires a concrete method."
+    },
+    {
+      "id": "q3",
+      "prompt": "How would you monitor coverage without waiting for 500 observations?",
+      "why": "Asks for a practical diagnostic."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "Exchangeability named as the core assumption",
+    "A likelihood-ratio or importance weight formula",
+    "A rolling coverage monitor with a threshold"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a valid conformal interval lost nine points of coverage.",
+    "zh": "面试官追问：为什么原本有效的保序预测区间覆盖率掉了 9 个百分点。"
+  },
+  "seo": {
+    "title": "Conformal Prediction Interview Question: Coverage Failure Under Covariate Shift",
+    "description": "A quant interview on exchangeability, conformal coverage, importance-weighted calibration and monitoring interval coverage after a volatility regime change.",
+    "dimensions": [
+      "Conformal prediction",
+      "Exchangeability",
+      "Covariate shift",
+      "Risk monitoring"
+    ],
+    "pitfalls": [
+      {
+        "name": "Blaming interval width",
+        "detail": "Width was fixed; the calibration distribution no longer matches production."
+      },
+      {
+        "name": "Assuming marginal loss stability proves exchangeability",
+        "detail": "A shift in volatility changes conditional structure while aggregate loss can look normal."
+      },
+      {
+        "name": "Recalibrating only once",
+        "detail": "Without rolling recalibration the next regime change repeats the failure."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "The 90% guarantee is marginal under exchangeability of calibration and test points. With density ratio w(x)=p_prod(x)/p_cal(x), use weighted conformal quantiles and renormalize. Monitor rolling 50-observation coverage with an alert below 84%, and recalibrate on a window that includes the current volatility regime.",
+    "signals": [
+      "Names exchangeability explicitly",
+      "Gives a density-ratio weighting scheme",
+      "Sets a rolling coverage alert threshold"
+    ],
+    "rewrite": "'The interval did not get narrower; the assumption did. Conformal coverage is marginal under exchangeability, and production volatility moved from 18% to 34%. I would use weighted conformal calibration with w equal to the production-over-calibration density ratio, and monitor rolling 50-observation coverage with an alert below 84%. A fixed calibration window cannot survive regime change.'"
+  }
+}

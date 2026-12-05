@@ -1,0 +1,90 @@
+{
+  "id": "ds-promotion-forecast",
+  "version": "1.0.0",
+  "slug": "ds-promotion-forecast",
+  "track": "ds-strategy",
+  "title": "Demand forecast inflated by a promotion that will not repeat",
+  "company_style": "Amazon-style",
+  "difficulty": "Mid",
+  "skills": [
+    "forecasting",
+    "promotions",
+    "bias",
+    "capacity planning"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A capacity plan uses a 12-week average of daily orders to size the next quarter's warehouse staffing. The last two weeks included a site-wide 20% promotion; the forecast is 14% above the previous quarter and operations is hiring temporary staff against it.",
+    "dataSummary": "Weeks 1-10 averaged 42k orders/day; weeks 11-12 averaged 58k during the promotion; post-promotion week 13 averaged 39k. Promotion drove 31% of orders from 8% of users and had a 3-day pull-forward effect before the event.",
+    "schema": [
+      "daily_orders(date, orders, promo_flag)",
+      "orders(order_id, user_id, promo_code, ts)",
+      "inventory(sku, stock, ts)"
+    ],
+    "trap": "The training window includes a non-repeatable intervention and a pull-forward effect, so the mean overstates baseline and understates the post-promotion dip."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Compute a de-promoted baseline and state the forecast you would sign off.",
+      "why": "Checks quantitative cleaning of a business forecast."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain the pull-forward effect and how it changes week 13.",
+      "why": "Tests temporal reasoning about interventions."
+    },
+    {
+      "id": "q3",
+      "prompt": "What guardrail would you attach to a capacity forecast?",
+      "why": "Asks for an operational decision rule."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "A baseline excluding promotion days",
+    "An explanation of pull-forward demand",
+    "A capacity guardrail such as a scenario band"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a simple 12-week mean produces a bad staffing plan.",
+    "zh": "面试官追问：为什么 12 周均值会给出错误的 staffing 计划。"
+  },
+  "seo": {
+    "title": "Demand Forecasting Interview Question: Promotion Bias in a 12-Week Average",
+    "description": "An Amazon-style operations analytics case: remove promotion lift and pull-forward demand from a forecast, then set a capacity band that does not over-hire.",
+    "dimensions": [
+      "Forecast hygiene",
+      "Intervention analysis",
+      "Temporal effects",
+      "Capacity decisions"
+    ],
+    "pitfalls": [
+      {
+        "name": "Using the raw 12-week mean",
+        "detail": "Two promotion weeks inflate the average by roughly 14% and will not repeat next quarter."
+      },
+      {
+        "name": "Ignoring the pre-event pull-forward",
+        "detail": "Demand moved forward from week 13 into weeks 11-12, so the post-promo dip is partly mechanical."
+      },
+      {
+        "name": "Hiring to a point forecast",
+        "detail": "A single staffing number has no scenario band and no trigger to scale down."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Exclude promotion days and the three-day pull-forward window, giving a baseline near 42k/day; week 13's 39k is consistent with payback plus a mild trend. Forecast staffing from 40-43k/day with a lower scenario at 37k, and make temporary hiring contingent on a two-week running average crossing 44k.",
+    "signals": [
+      "Computes a de-promoted baseline",
+      "Names pull-forward and payback",
+      "Adds a scenario band and hiring trigger"
+    ],
+    "rewrite": "'The 12-week mean is contaminated. Ten normal weeks average 42k, two promo weeks 58k, and week 13 already fell to 39k after a three-day pull-forward before the event. I would forecast from a 40-43k baseline and staff temporary capacity only when a two-week average crosses 44k, with a documented lower scenario around 37k so operations is not locked into hiring against a one-off promotion.'"
+  }
+}

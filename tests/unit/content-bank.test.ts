@@ -1,16 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { CASES, casesForTrack, primaryCaseForTrack } from "@/lib/case-bank";
+import { CASES, caseBySlug, casesForTrack, primaryCaseForTrack } from "@/lib/case-bank";
 import { DimensionSchema } from "@/ai/evaluation-contract";
 import { RUBRICS } from "@/ai/rubrics";
 import { buildEvaluationUserPrompt } from "@/ai/prompts/evaluation";
 import { INTERVIEW_TRACKS } from "@/ai/interview/types";
 
 describe("the open case bank", () => {
-  it("ships two benchmark cases per vertical track", () => {
-    expect(CASES).toHaveLength(8);
+  it("ships thirteen benchmark cases per vertical track", () => {
+    expect(CASES).toHaveLength(52);
     for (const track of INTERVIEW_TRACKS) {
-      expect(casesForTrack(track.id), track.id).toHaveLength(2);
+      expect(casesForTrack(track.id), track.id).toHaveLength(13);
       expect(primaryCaseForTrack(track.id).rubricId).toBe(track.id);
+    }
+  });
+
+  it("keeps unique slugs and SEO-safe public previews", () => {
+    expect(new Set(CASES.map((c) => c.slug)).size).toBe(52);
+    for (const c of CASES) {
+      expect(caseBySlug(c.slug)?.id, c.slug).toBe(c.id);
+      expect(c.seo.description.length, c.id).toBeGreaterThanOrEqual(100);
+      expect(c.seo.pitfalls, c.id).toHaveLength(3);
+      expect(c.seo.dimensions.length, c.id).toBeGreaterThanOrEqual(3);
+      expect(c.staffAnswer.rewrite.length, c.id).toBeGreaterThan(100);
     }
   });
 

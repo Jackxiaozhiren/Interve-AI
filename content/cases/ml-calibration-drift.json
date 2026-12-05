@@ -1,0 +1,91 @@
+{
+  "id": "ml-calibration-drift",
+  "version": "1.0.0",
+  "slug": "ml-calibration-drift",
+  "track": "ml-ai-systems",
+  "title": "Calibration drift after a pricing model retrain",
+  "company_style": "Stripe-style",
+  "difficulty": "Senior",
+  "skills": [
+    "calibration",
+    "monitoring",
+    "retrain",
+    "risk"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A credit limit model reports AUC 0.86 before and after a monthly retrain. Approval rates fell 6pp and expected loss rose 0.3pp. The model's predicted default probabilities are systematically 18% higher than observed defaults in the new cohort.",
+    "dataSummary": "Brier score 0.081 → 0.094; mean predicted PD 4.1% versus observed 3.5%; ECE 0.021 → 0.061; population stability index 0.24 on income feature; approval threshold unchanged at PD < 5%.",
+    "schema": [
+      "applications(app_id,ts,features jsonb)",
+      "predictions(app_id,pd,model_version,ts)",
+      "outcomes(app_id,defaulted,ts)",
+      "retrain_runs(version,ts,data_window)"
+    ],
+    "trap": "Ranking quality held while probability calibration broke; a fixed approval threshold on miscalibrated probabilities changes business outcomes without any AUC movement."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Explain how AUC can stay flat while approvals fall, using the reported numbers.",
+      "why": "Tests ranking-versus-calibration distinction."
+    },
+    {
+      "id": "q2",
+      "prompt": "What diagnostic would you add to the retrain gate?",
+      "why": "Requires a concrete pre-deployment check."
+    },
+    {
+      "id": "q3",
+      "prompt": "Give two remediation options and their trade-offs.",
+      "why": "Asks for engineering judgement, not a single answer."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "An explicit AUC-versus-calibration argument",
+    "A calibration metric in the retrain gate",
+    "Two remediation options with trade-offs"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a stable AUC can still break the business.",
+    "zh": "面试官追问：AUC 不变为什么仍会破坏业务结果。"
+  },
+  "seo": {
+    "title": "Model Calibration Drift Interview Question: AUC Stable but Approvals Fall",
+    "description": "A Stripe-style ML interview on calibration drift, Brier score, expected calibration error, population stability and retrain gates when AUC hides a business regression.",
+    "dimensions": [
+      "Calibration",
+      "Monitoring",
+      "Retrain safety",
+      "Risk decisions"
+    ],
+    "pitfalls": [
+      {
+        "name": "Watching only AUC",
+        "detail": "AUC measures order, not whether a 4.1% predicted default really means 4.1%."
+      },
+      {
+        "name": "Treat PSI as the root cause",
+        "detail": "PSI 0.24 signals covariate shift but says nothing about which calibration band broke."
+      },
+      {
+        "name": "Lowering the approval threshold immediately",
+        "detail": "Without recalibration the threshold change is an unmeasurable policy shift."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Add Brier score and ECE with band-level calibration plots to the retrain gate, with a hard ceiling of ECE 0.03. Isolate whether the shift is covariate or prior shift; either recalibrate on a held-out recent window or retrain with reweighting. Only then re-tune the approval threshold under an explicit expected-loss constraint.",
+    "signals": [
+      "Separates ranking from calibration with numbers",
+      "Adds Brier/ECE to the gate",
+      "Gives recalibration versus reweighting with trade-offs"
+    ],
+    "rewrite": "'AUC stayed at 0.86 because the order of applicants is unchanged, but the probabilities moved: mean predicted PD 4.1% against 3.5% observed, ECE up from 0.021 to 0.061. With a fixed 5% approval cutoff, that alone explains fewer approvals. I would put Brier and ECE with a 0.03 ceiling in the retrain gate, recalibrate on a recent holdout, and only revisit the threshold after calibration is restored.'"
+  }
+}

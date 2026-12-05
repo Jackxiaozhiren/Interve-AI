@@ -1,0 +1,182 @@
+{
+  "id": "ds-network-holdout",
+  "version": "1.0.0",
+  "slug": "ds-network-holdout",
+  "track": "ds-strategy",
+  "title": "Network-effect feature tested with individual randomization",
+  "company_style": "Meta-style",
+  "difficulty": "Staff",
+  "skills": [
+    "network effects",
+    "cluster randomization",
+    "interference",
+    "experiments"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A 'shared collection' feature was tested with user-level randomization. Treated users increased shares 8%, and control users who interacted with them also increased shares 5%. The PM sums both groups and reports a 6.5% platform-wide lift.",
+    "dataSummary": "12% of users treated; 34% of control users had at least one treated neighbour; interference estimate +5% shares in exposed controls; naive intent-to-treat 6.5%, cluster-level estimate 2.1%; cluster sizes range 4 to 900 with median 38.",
+    "schema": [
+      "assignments(user_id,arm,cluster_id)",
+      "edges(src_user,dst_user,ts)",
+      "shares(user_id,count,ts)",
+      "clusters(cluster_id,size,region)"
+    ],
+    "trap": "Individual randomization violates the no-interference assumption when a social feature spreads through edges; control users are treated through their neighbours, so the naive comparison mixes spillover into the control baseline."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "State the stable-unit-treatment-value assumption and show how this design breaks it.",
+      "why": "Tests formal experiment assumptions."
+    },
+    {
+      "id": "q2",
+      "prompt": "Compute the direct effect from the cluster-level estimate and explain the 6.5% number.",
+      "why": "Forces quantitative separation of direct and indirect effects."
+    },
+    {
+      "id": "q3",
+      "prompt": "Design a cluster-randomized follow-up and name the cost.",
+      "why": "Requires a feasible redesign with a power trade-off."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "SUTVA or no-interference named explicitly",
+    "A direct effect near 2.1% separated from spillover",
+    "A cluster design with a variance or power cost"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why control users moving is evidence of interference, not contamination to ignore.",
+    "zh": "面试官追问：为什么对照组也上涨恰恰说明设计存在干扰。"
+  },
+  "tables": [
+    {
+      "name": "cluster_panel",
+      "description": "按社交簇汇总的实验读数。",
+      "columns": [
+        {
+          "name": "cluster_id",
+          "type": "string",
+          "description": "簇"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "description": "人数"
+        },
+        {
+          "name": "treatment_share",
+          "type": "float",
+          "description": "处理比例"
+        },
+        {
+          "name": "share_lift",
+          "type": "float",
+          "description": "分享增长"
+        }
+      ],
+      "rows": [
+        {
+          "cluster_id": "c01",
+          "size": 38,
+          "treatment_share": 0.12,
+          "share_lift": 0.021
+        },
+        {
+          "cluster_id": "c02",
+          "size": 52,
+          "treatment_share": 0.11,
+          "share_lift": 0.024
+        },
+        {
+          "cluster_id": "c03",
+          "size": 140,
+          "treatment_share": 0.13,
+          "share_lift": 0.019
+        },
+        {
+          "cluster_id": "c04",
+          "size": 24,
+          "treatment_share": 0.1,
+          "share_lift": 0.026
+        },
+        {
+          "cluster_id": "c05",
+          "size": 610,
+          "treatment_share": 0.12,
+          "share_lift": 0.008
+        },
+        {
+          "cluster_id": "c06",
+          "size": 71,
+          "treatment_share": 0.14,
+          "share_lift": 0.022
+        },
+        {
+          "cluster_id": "c07",
+          "size": 900,
+          "treatment_share": 0.11,
+          "share_lift": 0.004
+        },
+        {
+          "cluster_id": "c08",
+          "size": 45,
+          "treatment_share": 0.13,
+          "share_lift": 0.025
+        },
+        {
+          "cluster_id": "c09",
+          "size": 33,
+          "treatment_share": 0.12,
+          "share_lift": 0.023
+        },
+        {
+          "cluster_id": "c10",
+          "size": 220,
+          "treatment_share": 0.12,
+          "share_lift": 0.012
+        }
+      ],
+      "metricNote": "口径：大簇的稀释效应会把用户级 ITT 抬高，必须以簇为单位估计。"
+    }
+  ],
+  "seo": {
+    "title": "Network Effects Experiment Interview Question: Individual Randomization Fails Under Interference",
+    "description": "A Meta-style experimentation interview on SUTVA violation, spillover into control, cluster randomization and separating direct from indirect treatment effects.",
+    "dimensions": [
+      "Experiment design",
+      "Interference",
+      "Clustering",
+      "Effect decomposition"
+    ],
+    "pitfalls": [
+      {
+        "name": "Calling 6.5% the platform lift",
+        "detail": "It adds treated and contaminated control users into one number."
+      },
+      {
+        "name": "Dropping exposed controls",
+        "detail": "That removes precisely the social mechanism the feature is supposed to create."
+      },
+      {
+        "name": "Clustering without cost accounting",
+        "detail": "Large clusters inflate variance; the design needs a power calculation."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "State that SUTVA is violated because a user's outcome depends on neighbours' treatment. Estimate the direct effect from clusters at roughly 2.1% and report the 5% control spillover separately as an indirect effect. Rerun with cluster randomization by connected component, accepting lower power, and pre-register the direct-effect estimand.",
+    "signals": [
+      "Names SUTVA or no-interference",
+      "Separates 2.1% direct from 5% spillover",
+      "Chooses cluster randomization with a power caveat"
+    ],
+    "rewrite": "'The design assumes one user's treatment cannot affect another's, but a shared collection spreads through the graph. Control users with treated neighbours rose 5%, so the 6.5% headline mixes direct and indirect effects. The cluster-level direct effect is about 2.1%. I would rerun with cluster randomization by connected component and report both effects separately, accepting the variance cost.'"
+  }
+}

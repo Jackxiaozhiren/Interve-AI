@@ -1,0 +1,91 @@
+{
+  "id": "ml-rag-groundedness",
+  "version": "1.0.0",
+  "slug": "ml-rag-groundedness",
+  "track": "ml-ai-systems",
+  "title": "RAG assistant with fluent but ungrounded answers",
+  "company_style": "Google-style",
+  "difficulty": "Senior",
+  "skills": [
+    "RAG",
+    "evaluation",
+    "hallucination",
+    "retrieval"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A support RAG assistant scores 91% on human 'helpfulness' but an audit finds 18% of answers cite a policy page that was never retrieved. Legal wants a launch gate; the team proposes raising the helpfulness score to 95%.",
+    "dataSummary": "240 audited sessions; groundedness 82%, citation precision 81%, answer usefulness 91%, retrieval recall@5 74% on the audited subset. Tool timeout rate 6%; 41% of ungrounded answers came from queries with no retrieved passage above 0.72 similarity.",
+    "schema": [
+      "queries(query_id,text,ts)",
+      "retrievals(query_id,doc_id,score,ts)",
+      "answers(answer_id,query_id,text,citations jsonb)",
+      "audit(answer_id,groundedness,usefulness)"
+    ],
+    "trap": "Averaging usefulness with citation integrity hides the safety-critical failure mode; a similarity threshold alone is not a calibrated abstention rule."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Define two separate metrics and explain why they must not be blended.",
+      "why": "Tests metric decomposition for a safety-relevant system."
+    },
+    {
+      "id": "q2",
+      "prompt": "On the whiteboard, draw where a no-retrieval decision must fail closed.",
+      "why": "Links tldraw to a real design decision."
+    },
+    {
+      "id": "q3",
+      "prompt": "In code, sketch a check that rejects a citation not present in the retrieved set.",
+      "why": "Links Monaco to a verifiable guardrail."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "Two distinct metrics with separate denominators",
+    "A fail-closed rule below a retrieval threshold",
+    "A concrete citation validation step"
+  ],
+  "bilingual": {
+    "en": "Interviewer challenges any single quality score that hides ungrounded citations.",
+    "zh": "面试官追问：为什么单一质量分会掩盖无依据引用。"
+  },
+  "seo": {
+    "title": "RAG Hallucination Evaluation Interview Question: Groundedness vs Helpfulness",
+    "description": "A Google-style ML interview on RAG evaluation: separate groundedness from usefulness, calibrate abstention, and fail closed when retrieval has no usable passage.",
+    "dimensions": [
+      "Evaluation design",
+      "Retrieval quality",
+      "Abstention",
+      "Safety guardrails"
+    ],
+    "pitfalls": [
+      {
+        "name": "Raising the helpfulness target",
+        "detail": "A fluent wrong answer is still helpful to a rater who cannot verify policy text."
+      },
+      {
+        "name": "Using a fixed cosine threshold globally",
+        "detail": "0.72 similarity means different things across policy sections; the threshold needs calibration per corpus slice."
+      },
+      {
+        "name": "Citing a known-good document from cache",
+        "detail": "A cached citation that was not retrieved for this query is exactly the failure audit found."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Track citation precision and groundedness separately from usefulness, with no blended score. Calibrate a per-slice retrieval threshold on the audit set; below it, return a templated 'I could not verify this policy' answer. Validate every emitted citation against the retrieved doc_id set and fail closed on a missing span.",
+    "signals": [
+      "Names two metrics with separate denominators",
+      "Proposes a calibrated per-slice threshold",
+      "Rejects citations outside the retrieved set"
+    ],
+    "rewrite": "'I would not raise the helpfulness target. Helpfulness 91% with citation precision 81% means the system is persuasive when it is wrong. I would report groundedness and usefulness as separate metrics, calibrate the retrieval threshold per policy slice, and fail closed with a verification message when no passage clears it. Every citation is checked against the retrieved doc_id set before the answer is returned.'"
+  }
+}

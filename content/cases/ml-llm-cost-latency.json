@@ -1,0 +1,196 @@
+{
+  "id": "ml-llm-cost-latency",
+  "version": "1.0.0",
+  "slug": "ml-llm-cost-latency",
+  "track": "ml-ai-systems",
+  "title": "LLM support bot trading latency for cost",
+  "company_style": "Stripe-style",
+  "difficulty": "Senior",
+  "skills": [
+    "LLM inference",
+    "latency",
+    "cost",
+    "caching"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A support bot moved from a large model to a smaller one to cut inference cost 62%. p50 latency improved but first-token quality fell and escalation rate rose 4pp. Finance wants the saving; support wants the old model back.",
+    "dataSummary": "Old: $0.021/turn, p95 2.8s, escalation 11%. New: $0.008/turn, p95 1.6s, escalation 15%. Cache hit rate 22%; 38% of escalations are repeat questions already answered earlier in the same session.",
+    "schema": [
+      "turns(turn_id,session_id,model,prompt_tokens,completion_tokens,latency_ms,cost)",
+      "escalations(turn_id,reason)",
+      "cache_hits(turn_id,key,ts)"
+    ],
+    "trap": "The per-turn cost saving ignores the incremental escalation cost and the wasted cache opportunity; latency improvement is real but the total cost of resolution may have risen."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Define the metric that should decide this trade-off and compute both options.",
+      "why": "Forces unit economics instead of component cost."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain why the cache hit rate is lower than it should be and propose a fix.",
+      "why": "Tests system-level reasoning about repeated context."
+    },
+    {
+      "id": "q3",
+      "prompt": "Give a routing policy that could keep most of the saving.",
+      "why": "Requires a concrete hybrid design."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "ml-ai-systems",
+  "evidenceExpectations": [
+    "Cost per resolved issue computed for both models",
+    "A diagnosis of repeat-question cache misses",
+    "A routing rule with a stated condition"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks for cost per resolved issue, not cost per token.",
+    "zh": "面试官要求用每个已解决问题的成本，而不是每 token 成本。"
+  },
+  "tables": [
+    {
+      "name": "turn_metrics",
+      "description": "按模型汇总的推理与升级数据。",
+      "columns": [
+        {
+          "name": "model",
+          "type": "string",
+          "description": "模型版本"
+        },
+        {
+          "name": "cost_per_turn",
+          "type": "float",
+          "description": "单轮成本"
+        },
+        {
+          "name": "p95_ms",
+          "type": "int",
+          "description": "95 分位延迟"
+        },
+        {
+          "name": "escalation_rate",
+          "type": "float",
+          "description": "升级率"
+        },
+        {
+          "name": "cache_hit",
+          "type": "float",
+          "description": "缓存命中率"
+        }
+      ],
+      "rows": [
+        {
+          "model": "large",
+          "cost_per_turn": 0.021,
+          "p95_ms": 2800,
+          "escalation_rate": 0.11,
+          "cache_hit": 0.19
+        },
+        {
+          "model": "large",
+          "cost_per_turn": 0.021,
+          "p95_ms": 2750,
+          "escalation_rate": 0.12,
+          "cache_hit": 0.21
+        },
+        {
+          "model": "large",
+          "cost_per_turn": 0.021,
+          "p95_ms": 2900,
+          "escalation_rate": 0.1,
+          "cache_hit": 0.18
+        },
+        {
+          "model": "small",
+          "cost_per_turn": 0.008,
+          "p95_ms": 1600,
+          "escalation_rate": 0.15,
+          "cache_hit": 0.22
+        },
+        {
+          "model": "small",
+          "cost_per_turn": 0.008,
+          "p95_ms": 1550,
+          "escalation_rate": 0.16,
+          "cache_hit": 0.23
+        },
+        {
+          "model": "small",
+          "cost_per_turn": 0.008,
+          "p95_ms": 1650,
+          "escalation_rate": 0.14,
+          "cache_hit": 0.21
+        },
+        {
+          "model": "small",
+          "cost_per_turn": 0.008,
+          "p95_ms": 1580,
+          "escalation_rate": 0.15,
+          "cache_hit": 0.24
+        },
+        {
+          "model": "mixed",
+          "cost_per_turn": 0.012,
+          "p95_ms": 1900,
+          "escalation_rate": 0.11,
+          "cache_hit": 0.34
+        },
+        {
+          "model": "mixed",
+          "cost_per_turn": 0.012,
+          "p95_ms": 1850,
+          "escalation_rate": 0.12,
+          "cache_hit": 0.33
+        },
+        {
+          "model": "mixed",
+          "cost_per_turn": 0.012,
+          "p95_ms": 1950,
+          "escalation_rate": 0.11,
+          "cache_hit": 0.35
+        }
+      ],
+      "metricNote": "口径：决策指标是每个已解决问题的总成本，包含人工升级成本。"
+    }
+  ],
+  "seo": {
+    "title": "LLM Inference Cost vs Latency Interview Question: Cost per Resolved Issue",
+    "description": "A Stripe-style ML systems interview comparing model cost, p95 latency, escalation rate and cache design using cost per resolved issue as the decision metric.",
+    "dimensions": [
+      "Unit economics",
+      "Caching",
+      "Routing",
+      "Latency tradeoffs"
+    ],
+    "pitfalls": [
+      {
+        "name": "Quoting 62% cost saving",
+        "detail": "Escalation rose 4pp; a human handoff costs far more than the tokens saved."
+      },
+      {
+        "name": "Ignoring repeat questions",
+        "detail": "38% of escalations repeat an earlier answer in the same session, so a session-scoped cache would remove them."
+      },
+      {
+        "name": "Choosing one model globally",
+        "detail": "Intent-based routing can keep the small model for simple turns and use the large one where escalation risk is high."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Compute cost per resolved issue including a $6 loaded escalation cost: old model about $0.021 x 1/(0.89) + $6 x 0.11/0.89 ≈ $0.76; new model about $0.008/0.85 + $6 x 0.15/0.85 ≈ $1.07. The saving is negative. Add session-scoped semantic caching and route low-confidence or billing-sensitive turns to the large model.",
+    "signals": [
+      "Computes cost per resolved issue with escalation cost",
+      "Finds repeat questions behind cache misses",
+      "Proposes a routing rule with confidence or intent"
+    ],
+    "rewrite": "'Cost per turn is the wrong unit. With a loaded escalation cost of about $6, the large model is roughly $0.76 per resolved issue and the small model roughly $1.07, so the 62% token saving is a net loss. Also 38% of escalations repeat a question already answered in the same session, which a session-scoped cache should absorb. I would route only low-risk intents to the small model and keep billing and account turns on the large one.'"
+  }
+}

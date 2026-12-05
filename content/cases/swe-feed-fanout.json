@@ -1,0 +1,91 @@
+{
+  "id": "swe-feed-fanout",
+  "version": "1.0.0",
+  "slug": "swe-feed-fanout",
+  "track": "swe-grad",
+  "title": "Social feed fanout with a celebrity hotspot",
+  "company_style": "Meta-style",
+  "difficulty": "Staff",
+  "skills": [
+    "system design",
+    "fanout",
+    "caching",
+    "hot partitions"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "Design a home feed for 300M MAU. Average users follow 200 people, but a few accounts have 80M followers. A post from one of those accounts currently fans out to every follower synchronously and the write queue backs up for 40 minutes.",
+    "dataSummary": "Write QPS 12k, read QPS 800k, 99.2% of users follow fewer than 1,000 accounts, top 0.001% of accounts account for 31% of fanout writes, feed p99 target 250ms, push write amplification 4.2x.",
+    "schema": [
+      "follows(follower_id,followee_id,ts)",
+      "posts(post_id,author_id,ts)",
+      "feed_entries(user_id,post_id,ts)",
+      "hot_accounts(author_id,follower_count)"
+    ],
+    "trap": "Pure push fanout breaks on hot accounts while pure pull makes reads too slow; the design must hybridize and define how a hot post enters the read path without duplicating 80M rows."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "On the whiteboard, draw push and pull paths and mark the hot-account switch.",
+      "why": "Requires a system design artifact with a concrete threshold."
+    },
+    {
+      "id": "q2",
+      "prompt": "In Monaco, sketch the fanout decision function and explain its cost.",
+      "why": "Links code to a visible engineering decision."
+    },
+    {
+      "id": "q3",
+      "prompt": "What consistency window can you promise for a hot post?",
+      "why": "Forces an honest latency/consistency statement."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A hybrid push/pull rule with a threshold",
+    "A code-level fanout decision",
+    "A stated freshness window for hot posts"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks how the design behaves when an account with 80M followers posts.",
+    "zh": "面试官追问：8,000 万粉丝的账号发帖时，系统怎么撑住。"
+  },
+  "seo": {
+    "title": "News Feed Fanout System Design Interview Question: Celebrity Hot Partition",
+    "description": "A Meta-style system design interview on push versus pull feed fanout, celebrity accounts, hot partitions and the freshness window you can honestly promise.",
+    "dimensions": [
+      "System design",
+      "Fanout strategy",
+      "Hot partitions",
+      "Consistency"
+    ],
+    "pitfalls": [
+      {
+        "name": "Pure push fanout",
+        "detail": "80M follower writes per post stall the queue and waste storage."
+      },
+      {
+        "name": "Pure pull on read",
+        "detail": "800k QPS cannot scan a large follow graph within a 250ms p99."
+      },
+      {
+        "name": "No freshness promise",
+        "detail": "A hybrid design without a stated window makes the product claim untestable."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Push for followees below a threshold such as 10k followers; above it, store the post in a hot-post cache keyed by author and merge it into the read path at request time. Populate the cache from a single write, cap merged hot posts at 200 per request by recency, and promise at most two seconds before a hot post is visible. Backfill the follower graph lazily for active users.",
+    "signals": [
+      "Chooses a numeric fanout threshold",
+      "Uses a single hot-post cache entry per post",
+      "States a two-second freshness window"
+    ],
+    "rewrite": "'I would push to followers of normal accounts and pull hot posts at read time. The threshold is around 10k followees: above that, one post goes into a hot-post cache and the read path merges up to 200 recent hot posts. That turns 80M writes into one cache entry. The trade-off is a freshness window, so I would promise two seconds rather than claim immediate consistency.'"
+  }
+}

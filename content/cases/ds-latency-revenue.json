@@ -1,0 +1,91 @@
+{
+  "id": "ds-latency-revenue",
+  "version": "1.0.0",
+  "slug": "ds-latency-revenue",
+  "track": "ds-strategy",
+  "title": "Latency reduction that failed to move revenue",
+  "company_style": "Amazon-style",
+  "difficulty": "Senior",
+  "skills": [
+    "experimentation",
+    "performance",
+    "power analysis",
+    "decision making"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A team cut checkout p95 latency from 2.4s to 1.1s. A 7-day experiment showed conversion +0.12pp with a confidence interval of [-0.05pp, +0.29pp]. Leadership is asked to fund a $4M performance programme on the strength of this result.",
+    "dataSummary": "1.8M sessions in treatment and 1.79M in control; baseline conversion 8.4%; p95 2.4s → 1.1s; instrumented revenue per session +$0.004 with interval [-$0.002, +$0.011]. Mobile accounted for 72% of traffic and 91% of the point estimate.",
+    "schema": [
+      "sessions(session_id, arm, device, ts)",
+      "checkout_events(session_id, event, ts)",
+      "revenue(session_id, amount)",
+      "perf(session_id, p95_ms)"
+    ],
+    "trap": "The interval crosses zero and the effect is concentrated in a device subgroup; funding a programme on a non-significant point estimate mistakes noise for a business case."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Is the experiment decisive? State the decision you would make today.",
+      "why": "Forces an explicit decision under uncertainty."
+    },
+    {
+      "id": "q2",
+      "prompt": "Compute the revenue implication of the interval bounds and compare it to the $4M cost.",
+      "why": "Turns statistics into an economic argument."
+    },
+    {
+      "id": "q3",
+      "prompt": "Propose a follow-up that could justify the investment without running the same test again.",
+      "why": "Tests design creativity and cost awareness."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "ds-strategy",
+  "evidenceExpectations": [
+    "An explicit statement that the interval includes zero",
+    "A revenue-range calculation against programme cost",
+    "A follow-up design with a stopping rule"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks whether a non-significant performance win can fund a $4M programme.",
+    "zh": "面试官追问：不显著的性能收益能否支撑 400 万美元投入。"
+  },
+  "seo": {
+    "title": "Latency Experiment Business Case Interview Question: Non-Significant Conversion Lift",
+    "description": "An Amazon-style product analytics case on p95 latency, confidence intervals, revenue-per-session bounds and how to decide a $4M investment without over-reading noise.",
+    "dimensions": [
+      "Statistical decision-making",
+      "Revenue translation",
+      "Subgroup analysis",
+      "Investment framing"
+    ],
+    "pitfalls": [
+      {
+        "name": "Quoting the +0.12pp point estimate",
+        "detail": "The interval includes zero, so the data do not distinguish a win from no effect."
+      },
+      {
+        "name": "Ignoring the device concentration",
+        "detail": "91% of the estimate comes from mobile; the desktop result is essentially null and the pooled number hides that."
+      },
+      {
+        "name": "Ignoring the $4M alternative cost",
+        "detail": "Even the upper revenue bound must be compared with the programme cost and a chance to redo the test."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Treat the result as inconclusive: the revenue interval [-0.002, +0.011] per session at 3.6M sessions implies roughly -$7k to +$40k over the test window, far below $4M at face value. Run a mobile-only, pre-registered test with a revenue-per-session MDE and a fixed sample size; fund the programme only if the lower bound clears the annualized cost.",
+    "signals": [
+      "Says the interval includes zero without hedging",
+      "Converts bounds into dollars and compares to cost",
+      "Proposes a pre-registered mobile test with a stopping rule"
+    ],
+    "rewrite": "'I would not fund the $4M programme on this readout. The conversion interval crosses zero and the revenue-per-session interval spans -$0.002 to +$0.011; across 3.6M sessions that is roughly -$7k to +$40k in the test window, not a business case. The point estimate is 91% mobile, so I would run a pre-registered mobile-only test with revenue per session as the primary metric and fund only if the lower bound clears the annualized cost.'"
+  }
+}

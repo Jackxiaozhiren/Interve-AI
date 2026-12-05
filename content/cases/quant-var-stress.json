@@ -7,15 +7,34 @@
   "context": {
     "situation": "A risk report shows one-day 99% VaR of $1.2M on a $40M book. A junior trader says that means the worst possible loss is $1.2M.",
     "dataSummary": "250 daily observations; returns show excess kurtosis 5.4; one historical gap day lost $4.1M; liquidity in the smallest holding is 12 days of average volume.",
-    "schema": ["positions(book, instrument, notional, adv)", "pnl(date, book, pnl)", "liquidity(instrument, adv, bid_ask_bps)"],
+    "schema": [
+      "positions(book, instrument, notional, adv)",
+      "pnl(date, book, pnl)",
+      "liquidity(instrument, adv, bid_ask_bps)"
+    ],
     "trap": "VaR is a quantile under stated assumptions, not a maximum loss; thin liquidity and fat tails invalidate the readout."
   },
   "questions": [
-    { "id": "q1", "prompt": "Correct the trader's statement precisely, including horizon and confidence level.", "why": "Checks conceptual definition before any model complexity." },
-    { "id": "q2", "prompt": "Which assumption in the 250-day historical VaR is most suspect, and how would you test it?", "why": "Targets assumption checking with a concrete diagnostic." },
-    { "id": "q3", "prompt": "Add one stress scenario that reflects the liquidity number, and state the resulting limit.", "why": "Forces risk limits tied to observable data." }
+    {
+      "id": "q1",
+      "prompt": "Correct the trader's statement precisely, including horizon and confidence level.",
+      "why": "Checks conceptual definition before any model complexity."
+    },
+    {
+      "id": "q2",
+      "prompt": "Which assumption in the 250-day historical VaR is most suspect, and how would you test it?",
+      "why": "Targets assumption checking with a concrete diagnostic."
+    },
+    {
+      "id": "q3",
+      "prompt": "Add one stress scenario that reflects the liquidity number, and state the resulting limit.",
+      "why": "Forces risk limits tied to observable data."
+    }
   ],
-  "tools": { "monaco": true, "tldraw": true },
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
   "rubricId": "quant-stats",
   "evidenceExpectations": [
     "Explicit correction that VaR is not a maximum loss",
@@ -25,5 +44,47 @@
   "bilingual": {
     "en": "Interviewer asks the candidate to restate VaR in one sentence a trader cannot misread.",
     "zh": "面试官要求用一句交易员不会误解的话重新定义 VaR。"
-  }
+  },
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Senior",
+  "skills": [
+    "VaR",
+    "tail risk",
+    "liquidity",
+    "stress testing"
+  ],
+  "seo": {
+    "title": "Value at Risk Interview Question: Why 99% VaR Is Not a Maximum Loss",
+    "description": "A quant risk interview on VaR definition, fat tails, liquidity horizons and a stress scenario that turns a $1.2M VaR into a $4.1M realized loss.",
+    "dimensions": [
+      "Risk definitions",
+      "Distributional assumptions",
+      "Liquidity",
+      "Stress limits"
+    ],
+    "pitfalls": [
+      {
+        "name": "Calling VaR a worst case",
+        "detail": "It is a quantile over a horizon and confidence level, not a bound."
+      },
+      {
+        "name": "Using 250 days for fat tails",
+        "detail": "Excess kurtosis 5.4 and a historical $4.1M gap day make the historical estimate fragile."
+      },
+      {
+        "name": "Ignoring a 12-day liquidation horizon",
+        "detail": "A one-day VaR understates the loss when a holding takes twelve days to exit."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Restate VaR precisely as a one-day 99% quantile, add expected shortfall and a stale-liquidity stress that assumes a twelve-day exit, and set a position limit so the stressed loss fits the risk budget.",
+    "signals": [
+      "Corrects the trader precisely",
+      "Names fat tails and liquidity assumptions",
+      "Sets a quantified limit"
+    ],
+    "rewrite": "'One-day 99% VaR of $1.2M means a 1% chance of losing more than that over one day under the model, not a maximum loss. With kurtosis 5.4 and a $4.1M historical gap day, the estimate is fragile. I would add expected shortfall and a twelve-day liquidity stress, then cap the position so the stressed loss stays inside the limit.'"
+  },
+  "slug": "quant-var-stress"
 }

@@ -1,0 +1,90 @@
+{
+  "id": "swe-distributed-rate-limiter",
+  "version": "1.0.0",
+  "slug": "swe-distributed-rate-limiter",
+  "track": "swe-grad",
+  "title": "Distributed rate limiter with sliding windows and clock skew",
+  "company_style": "Stripe-style",
+  "difficulty": "Senior",
+  "skills": [
+    "system design",
+    "rate limiting",
+    "Redis",
+    "clock skew"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "Design a per-API-key rate limiter allowing 1,000 requests per minute. The first implementation uses a fixed counter per minute in Redis; customers report bursts of 2,000 requests across a minute boundary, and nodes disagree about time by up to 800ms.",
+    "dataSummary": "18k API keys, 240k RPS peak, 12 application nodes, Redis p99 1.2ms, allowed burst 1.2x, clock skew p99 800ms, current false-accept rate 4.1% on boundary traffic.",
+    "schema": [
+      "requests(api_key,ts,node_id)",
+      "counters(api_key,window_start,count)",
+      "node_clocks(node_id,offset_ms)"
+    ],
+    "trap": "Fixed windows allow double bursts at boundaries, and local time makes counters inconsistent; the design needs a shared clock, atomic sliding logic and a defined behaviour on store failure."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "On the whiteboard, draw the request path and the atomic update in Redis.",
+      "why": "Requires a concrete design artifact with a stated invariant."
+    },
+    {
+      "id": "q2",
+      "prompt": "In Monaco, implement a sliding-window log or sorted-set counter and explain memory cost.",
+      "why": "Links code to a reviewable implementation."
+    },
+    {
+      "id": "q3",
+      "prompt": "What happens when Redis is unavailable: fail open or fail closed, and why?",
+      "why": "Forces an explicit trade-off under failure."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A shared-clock or Redis-time rule",
+    "An atomic sliding-window implementation",
+    "A stated fail-open/fail-closed policy"
+  ],
+  "bilingual": {
+    "en": "Interviewer switches to English for system design, then asks for a Chinese debrief.",
+    "zh": "面试官用英文追问系统设计，再用中文要求复盘。"
+  },
+  "seo": {
+    "title": "Distributed Rate Limiter System Design Interview Question: Sliding Window and Clock Skew",
+    "description": "A Stripe-style system design interview on sliding-window rate limiting, Redis atomicity, node clock skew, memory cost and fail-open versus fail-closed behaviour.",
+    "dimensions": [
+      "System design",
+      "Atomicity",
+      "Time semantics",
+      "Failure policy"
+    ],
+    "pitfalls": [
+      {
+        "name": "Using node-local time",
+        "detail": "An 800ms skew creates false accepts and false rejects at window boundaries."
+      },
+      {
+        "name": "Fixed counters",
+        "detail": "A request at 59.9s and one at 60.1s can both pass, doubling the allowed burst."
+      },
+      {
+        "name": "No store-failure policy",
+        "detail": "Fail open removes the limit; fail closed causes an outage. The choice must be explicit."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Use Redis TIME as the single clock source and a sorted set per key with member=request_id and score=timestamp. On each request atomically remove entries older than now-60s, count, reject above 1,000, otherwise add. Cap memory with a 120s TTL and a per-key hard cap. On Redis failure, fail closed for paid write endpoints and fail open with a local conservative token bucket for read endpoints.",
+    "signals": [
+      "Uses Redis TIME instead of node clocks",
+      "Implements an atomic sorted-set sliding window",
+      "Chooses different failure policies for reads and writes"
+    ],
+    "rewrite": "'I would use Redis TIME as the only clock and a sorted set per API key: remove timestamps older than 60 seconds, count, then admit or reject in one Lua script. That removes both the boundary burst and the 800ms node skew. Memory is bounded by 1,000 entries and a 120-second TTL. On Redis failure I would fail closed for paid writes and use a small local token bucket for reads.'"
+  }
+}

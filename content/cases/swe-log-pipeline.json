@@ -1,0 +1,91 @@
+{
+  "id": "swe-log-pipeline",
+  "version": "1.0.0",
+  "slug": "swe-log-pipeline",
+  "track": "swe-grad",
+  "title": "Log pipeline that promises exactly-once but delivers duplicates",
+  "company_style": "Google-style",
+  "difficulty": "Staff",
+  "skills": [
+    "data pipelines",
+    "delivery semantics",
+    "checkpointing",
+    "idempotent sinks"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A streaming pipeline consumes events from a message bus and writes aggregates to a warehouse. It claims exactly-once processing. A network partition caused a replay of 14 minutes of events and daily revenue aggregates rose 3.8% without any real sales increase.",
+    "dataSummary": "120k events/second peak, 14-minute replay ≈ 100M events, sink writes are upserts keyed by (event_id, window), but the checkpoint was committed 30 seconds before the sink flush, creating a gap where replays duplicate rows.",
+    "schema": [
+      "events(event_id,ts,payload jsonb)",
+      "checkpoints(checkpoint_id,offset,committed_at)",
+      "warehouse_aggregates(window_start,event_id,revenue)",
+      "replay_logs(replay_id,from_offset,to_offset)"
+    ],
+    "trap": "Exactly-once requires atomic checkpoint and sink commit or an idempotent sink with a stable key; committing the checkpoint early creates an at-least-once gap that a replay exposes."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "On the whiteboard, draw the consumer, checkpoint and sink ordering.",
+      "why": "Requires a diagram with a stated failure boundary."
+    },
+    {
+      "id": "q2",
+      "prompt": "In Monaco, define an idempotent sink key and explain why event_id alone is insufficient.",
+      "why": "Links code to the deduplication contract."
+    },
+    {
+      "id": "q3",
+      "prompt": "Explain how you would repair the 14-minute duplicate window.",
+      "why": "Asks for a concrete remediation, not a rewrite slogan."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "Checkpoint/sink ordering named",
+    "A composite idempotency key",
+    "A bounded repair plan for the duplicate window"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why the pipeline is at-least-once despite the claim.",
+    "zh": "面试官追问：为什么号称 exactly-once 的管道实际上是 at-least-once。"
+  },
+  "seo": {
+    "title": "Data Pipeline Exactly-Once Interview Question: Checkpoint Gap and Duplicate Aggregates",
+    "description": "A Google-style data engineering interview on checkpoint ordering, idempotent sinks, replays and repairing 14 minutes of duplicate revenue aggregates.",
+    "dimensions": [
+      "Delivery semantics",
+      "Checkpointing",
+      "Idempotent sinks",
+      "Incident repair"
+    ],
+    "pitfalls": [
+      {
+        "name": "Trusting the claim in the docs",
+        "detail": "The checkpoint commits before the sink flush, which is an at-least-once gap by construction."
+      },
+      {
+        "name": "Keying only on event_id",
+        "detail": "The same event can legitimately contribute to multiple windows; the key must include the window."
+      },
+      {
+        "name": "Deleting all replayed rows",
+        "detail": "That loses events that were never written; deduplicate by key instead."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Move to a two-phase commit or write the sink and checkpoint in the same transaction where supported, otherwise use an idempotent upsert keyed by (event_id, window_start) and commit the checkpoint only after the sink acknowledges. Repair by re-running the 14-minute window with upserts and verifying the aggregate hash against a source-of-truth count.",
+    "signals": [
+      "Names the checkpoint-before-flush gap",
+      "Uses a composite key with window",
+      "Repairs with idempotent replay and verification"
+    ],
+    "rewrite": "'The claim is wrong because the checkpoint commits 30 seconds before the sink flush. Any replay in that gap writes the same events twice. I would make the sink idempotent with a key of event_id plus window_start and only commit the checkpoint after the sink acknowledges. To repair, I would replay the 14-minute window with upserts and verify the aggregate against a fresh count from the source.'"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "grad-stats-project-defense",
+  "version": "1.0.0",
+  "slug": "grad-stats-project-defense",
+  "track": "swe-grad",
+  "title": "Stats master's research project with an unexplained variance drop",
+  "company_style": "Grad-Admission",
+  "difficulty": "Senior",
+  "skills": [
+    "research",
+    "statistics",
+    "project defense",
+    "bilingual review"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A Stats masters applicant presents a project claiming a new estimator reduces variance by 40%. The simulation uses 200 replicates, fixes the random seed to the one that produced the best result, and reports no confidence interval.",
+    "dataSummary": "200 replicates, seed chosen after inspecting 30 seeds, variance ratio 0.60 at the chosen seed and 0.94 median across all seeds. No sensitivity analysis; baseline implementation used a different compiler optimization flag.",
+    "schema": [
+      "simulations(seed,replicate,estimator,value)",
+      "seeds(seed,selected,selection_order)",
+      "environment(compiler,optimization_flag)"
+    ],
+    "trap": "Seed selection and unequal implementation conditions make the 40% variance reduction an artifact; research-fit questions target whether the candidate can name and repair the flaw."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "In Monaco, recompute the variance ratio across all seeds and print the median with a bootstrap interval.",
+      "why": "Checks visible code and honest summarization."
+    },
+    {
+      "id": "q2",
+      "prompt": "On tldraw, map the estimator claim to one faculty research question and mark what remains unknown.",
+      "why": "Requires a falsifiable research-fit claim."
+    },
+    {
+      "id": "q3",
+      "prompt": "Give the Chinese debrief naming one logical gap and how to fix it.",
+      "why": "Exercises the bilingual review mode."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "swe-grad",
+  "evidenceExpectations": [
+    "A median variance ratio near 0.94 across seeds",
+    "An explicit seed-selection flaw",
+    "A Chinese debrief naming a concrete gap"
+  ],
+  "bilingual": {
+    "en": "Interviewer conducts the mock in English and requests a Chinese retrospective.",
+    "zh": "面试官用英文深挖项目，再要求用中文复盘并指出逻辑漏洞。"
+  },
+  "seo": {
+    "title": "Stats Masters Interview Question: Defending a Simulation Project Under Seed Selection",
+    "description": "A graduate admissions interview case on seed selection bias, simulation variance, bootstrap intervals and connecting a Stats project to faculty research questions.",
+    "dimensions": [
+      "Research integrity",
+      "Simulation design",
+      "Uncertainty",
+      "Research fit"
+    ],
+    "pitfalls": [
+      {
+        "name": "Defending the chosen seed",
+        "detail": "Selecting from 30 seeds after seeing results invalidates the reported variance ratio."
+      },
+      {
+        "name": "Quoting 40% without an interval",
+        "detail": "A point estimate from 200 replicates needs uncertainty and a pre-registered replication."
+      },
+      {
+        "name": "Claiming fit from prestige",
+        "detail": "Faculty fit requires a specific question the project can actually advance."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Rerun all 30 seeds with identical compiler flags, report the median ratio 0.94 with a bootstrap interval, and attribute the 0.60 to selection plus an implementation confound. For research fit, name one faculty question about high-dimensional variance estimation and state exactly which assumption the project cannot yet satisfy.",
+    "signals": [
+      "Recomputes across seeds and reports a median",
+      "Names seed selection and compiler confound",
+      "Links to a specific research question with a limitation"
+    ],
+    "rewrite": "'The 40% reduction does not survive. Across the 30 seeds the median variance ratio is 0.94; the 0.60 came from selecting a seed after inspecting results, and the baseline used a different compiler flag. I would rerun under identical conditions with a bootstrap interval. For fit, your work on high-dimensional variance estimation is close, but my method currently assumes independent replicates, which I have not tested.'"
+  }
+}

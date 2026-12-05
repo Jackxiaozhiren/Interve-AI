@@ -1,0 +1,182 @@
+{
+  "id": "quant-credit-reject-inference",
+  "version": "1.0.0",
+  "slug": "quant-credit-reject-inference",
+  "track": "quant-stats",
+  "title": "Credit model trained only on approved applicants",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Staff",
+  "skills": [
+    "reject inference",
+    "selection bias",
+    "credit risk",
+    "calibration"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A credit score model built on booked loans shows AUC 0.83 in-sample. When used to re-score rejected applicants, their predicted default rate is 2.1% while comparable approved applicants with the same score default at 5.4%.",
+    "dataSummary": "Approved 62% of 400k applicants; 38% rejected and unlabelled. Score distribution of rejected applicants shifted 0.7 standard deviations lower. Reject-inference augmentation with propagation weighting raises estimated loss by 18%; a randomized 2% approval holdout shows true default 5.1% in the rejected band.",
+    "schema": [
+      "applications(app_id,features jsonb,decision,ts)",
+      "outcomes(app_id,defaulted,ts)",
+      "scorebands(band,approved_count,rejected_count,observed_default)",
+      "experiments(app_id,holdout_approval)"
+    ],
+    "trap": "Labels are missing not at random: the model never learned the risk of the population it now scores, so low predicted risk among rejects is selection, not safety."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Explain the 2.1% versus 5.4% gap as a selection effect.",
+      "why": "Tests understanding of MNAR labels."
+    },
+    {
+      "id": "q2",
+      "prompt": "Evaluate the proposed augmentation method against the randomized holdout.",
+      "why": "Requires using an unbiased benchmark rather than trusting the method."
+    },
+    {
+      "id": "q3",
+      "prompt": "Design the policy that lets the model safely expand approvals.",
+      "why": "Asks for a controlled rollout with a measurable gate."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": false
+  },
+  "rubricId": "quant-stats",
+  "evidenceExpectations": [
+    "Missing-not-at-random stated explicitly",
+    "Use of the 2% randomized holdout as ground truth",
+    "A staged approval expansion with a loss gate"
+  ],
+  "bilingual": {
+    "en": "Interviewer asks why a model can be accurate on booked loans and wrong on rejects.",
+    "zh": "面试官追问：为什么模型在已放款样本上准确，却误判被拒人群。"
+  },
+  "tables": [
+    {
+      "name": "scorebands",
+      "description": "按分数段比较批准与拒绝样本。",
+      "columns": [
+        {
+          "name": "band",
+          "type": "string",
+          "description": "分数段"
+        },
+        {
+          "name": "approved",
+          "type": "int",
+          "description": "批准数"
+        },
+        {
+          "name": "rejected",
+          "type": "int",
+          "description": "拒绝数"
+        },
+        {
+          "name": "observed_default",
+          "type": "float",
+          "description": "已放款违约率"
+        }
+      ],
+      "rows": [
+        {
+          "band": "A",
+          "approved": 12000,
+          "rejected": 200,
+          "observed_default": 0.012
+        },
+        {
+          "band": "B",
+          "approved": 15000,
+          "rejected": 1800,
+          "observed_default": 0.028
+        },
+        {
+          "band": "C",
+          "approved": 11000,
+          "rejected": 5200,
+          "observed_default": 0.054
+        },
+        {
+          "band": "D",
+          "approved": 6000,
+          "rejected": 9000,
+          "observed_default": 0.091
+        },
+        {
+          "band": "E",
+          "approved": 2000,
+          "rejected": 12000,
+          "observed_default": 0.142
+        },
+        {
+          "band": "A",
+          "approved": 11800,
+          "rejected": 220,
+          "observed_default": 0.011
+        },
+        {
+          "band": "B",
+          "approved": 15200,
+          "rejected": 1750,
+          "observed_default": 0.03
+        },
+        {
+          "band": "C",
+          "approved": 10900,
+          "rejected": 5300,
+          "observed_default": 0.052
+        },
+        {
+          "band": "D",
+          "approved": 6100,
+          "rejected": 8900,
+          "observed_default": 0.089
+        },
+        {
+          "band": "E",
+          "approved": 1950,
+          "rejected": 12100,
+          "observed_default": 0.145
+        }
+      ],
+      "metricNote": "口径：拒绝样本没有标签，不能用已批准人群的违约率直接外推。"
+    }
+  ],
+  "seo": {
+    "title": "Credit Risk Reject Inference Interview Question: MNAR Labels and Score Bias",
+    "description": "A quant credit interview on reject inference, missing-not-at-random labels, randomized approval holdouts and safe expansion of a scorecard beyond booked loans.",
+    "dimensions": [
+      "Selection bias",
+      "Reject inference",
+      "Validation design",
+      "Credit policy"
+    ],
+    "pitfalls": [
+      {
+        "name": "Trusting in-sample AUC",
+        "detail": "It measures fit on the approved population only, not on the rejects now being scored."
+      },
+      {
+        "name": "Accepting augmentation without a benchmark",
+        "detail": "Propagation weighting can look plausible and still be biased; the 2% holdout is the ground truth."
+      },
+      {
+        "name": "Expanding approvals all at once",
+        "detail": "Without a loss gate the first true defaults arrive after the decision is irreversible."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "State that labels are MNAR. Use the 2% randomized approval holdout as the unbiased benchmark: rejects in the relevant band default at 5.1%, close to the 5.4% approved rate and far above the 2.1% prediction. Prefer reweighting only if it matches holdout loss; then expand approvals in 2% steps with an expected-loss gate and a monthly recalibration.",
+    "signals": [
+      "Names MNAR selection explicitly",
+      "Uses the randomized holdout as ground truth",
+      "Proposes staged expansion with a loss gate"
+    ],
+    "rewrite": "'The model was trained only on people we approved, so the labels are missing not at random. A predicted 2.1% default among rejects is a selection artifact; the 2% randomized holdout says 5.1% in that band. I would validate any reject-inference method against that holdout, then expand approvals in small steps with an expected-loss gate rather than switching the policy wholesale.'"
+  }
+}

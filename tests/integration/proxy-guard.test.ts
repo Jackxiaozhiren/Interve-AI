@@ -170,11 +170,19 @@ describe("proxy gateway", () => {
     }
   });
 
-  it("sends X-Robots-Tag everywhere except robots.txt", async () => {
+  it("sends X-Robots-Tag everywhere except the public crawl surface", async () => {
     const page = await proxy(req("/login"));
     expect(page.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     const robotsTxt = await proxy(req("/robots.txt"));
     expect(robotsTxt.headers.get("x-robots-tag")).toBeNull();
+
+    // The public case bank must not be anonymously redirected AND must not
+    // carry noindex: robots.ts allow-lists it, so the header has to agree.
+    for (const p of ["/cases", "/cases/ds-funnel-drop", "/sitemap.xml"]) {
+      const res = await proxy(req(p));
+      expect(res.status, p).toBe(200);
+      expect(res.headers.get("x-robots-tag"), p).toBeNull();
+    }
   });
 
   it("guards all AI-consuming pages, not just dashboard", async () => {

@@ -58,11 +58,20 @@ describe("pilot home gate ships closed", () => {
 });
 
 describe("home gate and crawl policy agree", () => {
-  it("keeps the whole site disallowed — no indexed page contradicts the gate", () => {
+  it("keeps the private pilot disallowed while advertising only the public case bank", () => {
+    // 2026-12-05: /cases is a keyless static surface built to be indexed, so
+    // the old "no Allow line at all" invariant is obsolete. The broad
+    // `Disallow: /` still covers every gated page; the more specific Allow is
+    // the sole exception, and the private API/dashboard paths stay named.
     const rules = robots().rules;
     const flat = Array.isArray(rules) ? rules : [rules];
     expect(flat.some((r) => (Array.isArray(r.disallow) ? r.disallow : r.disallow ? [r.disallow] : []).includes("/"))).toBe(true);
-    expect(flat.some((r) => r.allow !== undefined)).toBe(false);
+    const allowed = flat.flatMap((r) => (Array.isArray(r.allow) ? r.allow : r.allow ? [r.allow] : []));
+    expect(allowed).toContain("/cases");
+    const disallowed = flat.flatMap((r) => (Array.isArray(r.disallow) ? r.disallow : r.disallow ? [r.disallow] : []));
+    expect(disallowed).toContain("/api/");
+    expect(disallowed).toContain("/dashboard/");
+    expect(allowed.filter((a) => a !== "/cases" && a !== "/cases/" && a !== "/sitemap.xml")).toEqual([]);
   });
 
   it("tags login redirects so a gated homepage does not lose noindex", () => {
