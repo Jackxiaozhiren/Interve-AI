@@ -78,21 +78,43 @@
   claiming the path is unverified after it stopped being true.
 - Abuse: per-IP fixed-window limits (10-30/min, `Retry-After`/`RateLimit-*`, 429), 128KB-8MB byte caps (413), Zod I/O (400), POST-only AI surface, client+server abort, bounded retries (2 / 1-with-fallback), model allowlist (no client `model`).
 - Uploads: 5MB + 60k-char OCR caps, SVG refusal, `data:image/*`-only vision (provider-SSRF kill). `pdfjs-dist` HIGH removed. The server-side gate is one allowlist test on the **client-declared** MIME (`application/pdf` or `image/*`, SVG excepted) plus two independent size checks (`file.size`, then the decoded `arrayBuffer.byteLength`); there is no magic-byte sniff, so the MIME half is a floor against accidents, not against a crafted request. `upload-image-branch: `unreachable-from-ui`` — the route's `image/* → OCR` path has no door in the product: the only caller (`/setup`) sets `accept="application/pdf"` and gates on the same string, and no keyless test can reach it (`isMockEnabled()` returns before validation, so exercising it would spend provider OCR tokens). Exposing it is a product decision about burning OCR on every photographed resume, not a defect to fix silently; `tests/unit/resume-upload-scope.test.ts` pins the asymmetry in both directions so neither side can drift without the other going red.
-- Injection (LLM01): `UNTRUSTED` fences + treat-as-data, measured as 17 of 20 modules under `src/ai/prompts/`. `tests/unit/prompt-fence-inventory.test.ts` enumerates `PROMPT_REGISTRY` and makes every lane answer whether it carries candidate text, fencing it or justifying the exemption, so the pair cannot drift without a red test; the older "top-5 prompts" wording was a Phase-3 scope note that outlived Phase 3. The count moved off 15 on 2026-10-17 because one exemption was resting on a sentence that measured false, and to 17 the same day when the last two unlabelled client channels were fenced (`/api/interview-chat` accepts `messages` from the request body with a **client-chosen role**, `synthesizeServerState` turns assistant-role text into `questionHistory[].question`, and the coverage section quoted the last three of them into the system prompt unlabelled; separately `role`/`level` reach the prompts from `?role=` and the body with no enum behind them and were interpolated twice in instruction position, including in the prompt that produces the scores the candidate sees). That block is `UNTRUSTED PRIOR QUESTIONS` now, and the same test asserts the echo *still* reaches the prompt, so nobody can re-grant the old exemption on the old argument. Keyed injection suite measures drift≤20 + no flips/markers. Since 2026-10-17 a fence is also *sealed*: `asData()` drops the literal `UNTRUSTED … START/END` words from every payload before it is wrapped, because the check that compared a lane's boundary set with and without a marker-carrying payload came back red on **all sixteen** fenced lanes — a resume could otherwise end its own section and put the rest of itself in instruction position. `tests/unit/prompt-fence-inventory.test.ts > does not let <lane>'s payload draw its own fence` is what keeps that closed, and SEAL1/SEAL2 plant it open.
+- Injection (LLM01): `UNTRUSTED` fences + treat-as-data, measured as 17 of 21 modules under `src/ai/prompts/`. `tests/unit/prompt-fence-inventory.test.ts` enumerates `PROMPT_REGISTRY` and makes every lane answer whether it carries candidate text, fencing it or justifying the exemption, so the pair cannot drift without a red test; the older "top-5 prompts" wording was a Phase-3 scope note that outlived Phase 3. The count moved off 15 on 2026-10-17 because one exemption was resting on a sentence that measured false, and to 17 the same day when the last two unlabelled client channels were fenced (`/api/interview-chat` accepts `messages` from the request body with a **client-chosen role**, `synthesizeServerState` turns assistant-role text into `questionHistory[].question`, and the coverage section quoted the last three of them into the system prompt unlabelled; separately `role`/`level` reach the prompts from `?role=` and the body with no enum behind them and were interpolated twice in instruction position, including in the prompt that produces the scores the candidate sees). That block is `UNTRUSTED PRIOR QUESTIONS` now, and the same test asserts the echo *still* reaches the prompt, so nobody can re-grant the old exemption on the old argument. Keyed injection suite measures drift≤20 + no flips/markers. Since 2026-10-17 a fence is also *sealed*: `asData()` drops the literal `UNTRUSTED … START/END` words from every payload before it is wrapped, because the check that compared a lane's boundary set with and without a marker-carrying payload came back red on **all sixteen** fenced lanes — a resume could otherwise end its own section and put the rest of itself in instruction position. `tests/unit/prompt-fence-inventory.test.ts > does not let <lane>'s payload draw its own fence` is what keeps that closed, and SEAL1/SEAL2 plant it open.
 - Output (LLM10): safe markdown path; one enforced CSP (`src/proxy.ts`), scoped to
   the origins the app really fetches and pinned by
   `tests/unit/csp-scope.test.ts`, which re-derives the inline-style count and the
   host↔disclosure mapping every run. `style-src 'unsafe-inline'` and
   `connect-src *` remain and are stated here rather than glossed: the first is
-  required by 44 `style={{}}` attributes across 32 files plus Next's own inline
+  required by 45 `style={{}}` attributes across 33 files plus Next's own inline
   bootstrap script (nonces need a custom server this deployment does not have),
   and the second by the runtime model download.
-- Rate limiting: **per instance, in-memory.** There is no Upstash or other
-  shared store in `package.json` or `src/`, so an earlier claim of
-  "multi-instance limits" was wrong and is corrected here. The ceiling that does
-  hold across instances is the per-caller daily AI budget, keyed on
-  `session.id + client IP` (`user-budget.ts`), which is why it is bound to the IP
-  and not the session alone.
+- Rate limiting: **pluggable since 2026.2** (`src/lib/rate-limit-store.ts`).
+  With `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` set, the per-IP
+  per-route counter is one shared Redis key (`INCR` + `PTTL`, expiry set on the
+  first hit), so the ceiling is the advertised one and not "limit × instances";
+  without them, the in-process `Map` is the store and is exact for a single
+  instance. A store failure degrades to that local counter (stricter, never
+  open) and never returns 500 — `tests/unit/rate-limit-store.test.ts` pins all
+  three paths. The per-caller daily AI budget (`user-budget.ts`) stays in memory
+  and remains keyed on `session.id + client IP`.
+- Browser code execution (2026.2): the SQL/Python sandbox runs **only in the
+  candidate's tab** — DuckDB-Wasm and Pyodide inside Web Workers loaded from
+  `/workers/*.js` (static same-origin assets, engines fetched from jsDelivr at
+  first Run). No candidate code, table or result crosses the network; there is
+  no server-side interpreter, no `eval` on the server, and no new endpoint. Each
+  run is hard-bounded at 5 s by terminating the worker (a busy loop never returns
+  to the event loop), and responses are rebuilt through `sanitizeSandboxResponse`
+  before reaching React or the Rubric envelope (row/column/string caps). The CSP
+  is unchanged: `worker-src 'self' blob:`, `script-src` already allows the CDN
+  for Monaco, and the DuckDB runtime's own worker is created from a blob.
+- AI-assisted (Agentic) mode: the in-room assistant is a **deterministic
+  simulator**, not a second model endpoint — its answers come from
+  `src/lib/agentic/traps.ts`, so a run costs no tokens and cannot leak the
+  transcript to a provider. The audit log (candidate prompt, bounded reply,
+  observed insert/run/edit/note) is written to the interview row
+  (`copilot_audit`, migration 013) under the same owner policies as the rest of
+  the row; it is capped at 40 entries and every field is length-bounded on read
+  and on write. It is evidence for the `ai_collaboration_and_audit` dimension,
+  never a hiring signal on its own.
 - Secrets/PII: 0 secret hits; server-only keys (import-graph verified); PII-free structured logs (`requestId/aiCallId/sessionId/latency/provider/model/tokens/retries`, never raw resume/transcript/keys); JD-out-of-URL, transcript session-scoped.
 - Deps: the gate is `npm run audit:deps` (`scripts/audit-deps.mjs`), and it splits the
   tree by reachability instead of by severity alone — a critical in the shipped tree

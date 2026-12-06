@@ -84,6 +84,12 @@
     **状态：当前 linked 项目（bfgglzjltfvfpobzscet）已于 2026-12-05 应用**
     （表、单一 insert 策略与 anon/authenticated grant 已在线核验）；其他环境在
     `APP_MODE=cloud` 部署前仍需执行。
+13. `013_agentic_interview_audit.sql` —— 2026.2 AI 协作模式：`interviews` 增加
+    `interview_mode`（`classic|agentic`，可空 + CHECK）与 `copilot_audit`（jsonb，
+    助手交互审计：提问 / 回复 / 是否插入 / 是否运行 / 是否自行修改 / 验证笔记）。
+    纯加列，不改任何策略：这两列落在 002 的 owner 策略覆盖内，候选人只能读写
+    自己那一行；历史行保持 `null`，classic 会话不写。首次执行任一环境都需要。
+    未写 `IF NOT EXISTS` 的约束名冲突风险为零（列名与 CHECK 都是新的）。
 
 ## 冻结文件（只读，永不执行、永不编辑）
 
