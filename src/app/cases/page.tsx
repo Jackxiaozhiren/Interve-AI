@@ -60,7 +60,7 @@ export default async function CasesIndexPage({ searchParams }: { searchParams: S
       </nav>
 
       <header className="flex flex-col gap-3">
-        <p className="text-ui-xs font-medium text-sky-700">Free · No sign-in · 52 cases</p>
+        <p className="text-ui-xs font-medium text-sky-700">Free · No sign-in · {CASES.length} cases</p>
         <h1 className="text-ui-3xl font-medium text-zinc-900">Big tech interview cases with the trap exposed</h1>
         <p className="max-w-3xl text-ui-sm leading-7 text-zinc-600">
           Every case has a real business background, a metric definition, a named failure mode and a staff-level benchmark answer. Read the question and the common traps for free, then practise it live with voice, code and a whiteboard.
@@ -108,7 +108,7 @@ export default async function CasesIndexPage({ searchParams }: { searchParams: S
         ))}
       </div>
 
-      <p data-testid="cases-count" className="text-ui-sm text-zinc-600">{cases.length} of 52 cases</p>
+      <p data-testid="cases-count" className="text-ui-sm text-zinc-600">{cases.length} of {CASES.length} cases</p>
 
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {cases.map((item) => (
@@ -131,7 +131,7 @@ export default async function CasesIndexPage({ searchParams }: { searchParams: S
 
       {cases.length === 0 && (
         <p className="rounded-xl border border-zinc-200 bg-white p-8 text-ui-sm text-zinc-600">
-          No case matches those filters. Reset the filters to see all 52 cases.
+          No case matches those filters. Reset the filters to see all {CASES.length} cases.
         </p>
       )}
 

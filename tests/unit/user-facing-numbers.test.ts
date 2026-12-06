@@ -62,6 +62,10 @@ const VERIFIED: Record<string, Entry> = {
     digits: ["15", "2"],
     why: "the keyless demo promise ('15 秒看懂完整价值') and the Rubric V2 contract label; both are static copy naming a demo goal and an evaluation version, not measured product metrics",
   },
+  "src/app/cases/[slug]/page.tsx": {
+    digits: ["2"],
+    why: "the Rubric V2 version label in the closing paragraph; the version is owned by EVALUATION_VERSION (src/ai/evaluation-contract.ts) and pinned by tests/unit/evaluation-contract.test.ts, not by this sentence",
+  },
   "src/app/dashboard/client.tsx": {
     digits: ["100", "2"],
     why: "/100 is the readiness scale's denominator; 2 is `computeProgressInsights`'s own rule that improvementVelocity needs >= 2 scored sessions",
