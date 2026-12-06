@@ -18,12 +18,15 @@ import { SendFailureBanner } from "@/components/interview/SendFailureBanner";
 import { TextSelectionMenu } from "@/components/interview/TextSelectionMenu";
 import { StarTracker } from "@/components/interview/StarTracker";
 import { GreenRoom } from "@/components/interview/GreenRoom";
+import { AgenticCopilotPanel } from "@/components/interview/AgenticCopilotPanel";
 import type { useRoomWorkState } from "./useRoomWorkState";
 import type { useRoomPanels } from "./useRoomPanels";
 import type { useModelRuntime } from "./useModelRuntime";
 import type { SettlementNotice } from "@/lib/interview/settlement-plan";
 import type { SendFailureNotice } from "@/hooks/useSendFailureRecovery";
 import type { CodeChallenge, DataTable } from "@/lib/code-check/types";
+import type { InterviewMode } from "@/lib/interview/mode";
+import type { CopilotTrap } from "@/lib/agentic/types";
 
 /**
  * S4 slice 10: the room's view tree. The JSX moved verbatim out of page.tsx —
@@ -97,6 +100,10 @@ export type RoomViewModel = ReturnType<typeof useRoomWorkState> &
     framework: string;
     codeChallenge?: CodeChallenge;
     tables?: DataTable[];
+    /** 2026 Agentic mode: `agentic` renders the Copilot panel for this trap. */
+    interviewMode: InterviewMode;
+    agenticTrap?: CopilotTrap | null;
+    agenticCaseTitle?: string;
   };
 
 export function RoomView({ vm }: { vm: RoomViewModel }) {
@@ -112,6 +119,7 @@ export function RoomView({ vm }: { vm: RoomViewModel }) {
     setMessages, isScratchpadOpen, problemStatement, isSystemDesignOpen,
     modelLoadError, startFromStandby, router, framework, isStandby,
     isGreenRoom, onGreenRoomDone, codeChallenge, tables,
+    interviewMode, agenticTrap, agenticCaseTitle,
   } = vm;
   const isEnding = vm.settlement.isEnding;
   const saveFailure = vm.settlement.saveFailure;
@@ -251,6 +259,11 @@ export function RoomView({ vm }: { vm: RoomViewModel }) {
               wpm={wpm} 
               isRecording={isRecording} 
             />
+          )}
+
+          {/* 2026 Agentic mode: the controlled assistant + its audit trail. */}
+          {interviewMode === "agentic" && agenticTrap && (
+            <AgenticCopilotPanel trap={agenticTrap} caseTitle={agenticCaseTitle} />
           )}
 
           {/* Standby / Click to Start Overlay */}

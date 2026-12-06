@@ -75,6 +75,24 @@ export interface Interview {
    * Legacy fields above are read-only history (see eval-compat adapter).
    */
   evaluationV2?: EvaluationV2;
+  /**
+   * 2026 Agentic mode. Local-only by design: the audit log is behavioural data
+   * about one session and the report reads it from the same row the rest of the
+   * report renders from. Absent on every classic session and on all legacy rows.
+   */
+  interviewMode?: "classic" | "agentic";
+  copilotAudit?: {
+    id: string;
+    at: number;
+    trapId: string;
+    prompt: string;
+    replyKind: "code" | "summary" | "handwave";
+    reply: string;
+    insertedIntoEditor: boolean;
+    ranAfterInsert: boolean;
+    editedAfterInsert: boolean;
+    note: string;
+  }[];
   councilDebate?: {
     technicalAdvisor: { stance: string; reasoning: string };
     hrAdvisor: { stance: string; reasoning: string };

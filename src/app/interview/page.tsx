@@ -17,6 +17,8 @@ import { useInterviewSettlement } from "@/components/interview/useInterviewSettl
 import { usePageVisibility } from "@/hooks/usePageVisibility";
 import { CASES, caseDataContextText } from "@/lib/case-bank";
 import { DataContextDrawer } from "@/components/interview/DataContextDrawer";
+import { parseInterviewMode } from "@/lib/interview/mode";
+import { trapForCase, genericTrapFor } from "@/lib/agentic/traps";
 
 import {
   RoomView, useRoomWorkState, useRoomPanels, useInterviewTelemetry, useModelRuntime,
@@ -35,6 +37,14 @@ function InterviewRoomContent() {
   const testMode = searchParams?.get('testMode') === 'true';
   const caseId = searchParams?.get('caseId');
   const activeCase = caseId ? CASES.find((c) => c.id === caseId) ?? null : null;
+  // 2026 Agentic mode: the trap is resolved once, here, and the same object is
+  // handed to the panel and to settlement — two resolutions could disagree and
+  // the audit signals would then describe a trap the candidate never saw.
+  const interviewMode = parseInterviewMode(searchParams?.get("interviewMode"));
+  const agenticTrap =
+    interviewMode === "agentic" && activeCase
+      ? trapForCase(activeCase.id) ?? genericTrapFor(activeCase)
+      : null;
   const [dataDrawerOpen, setDataDrawerOpen] = useState(false);
 
   // S4: the room's state slices live in room/ hooks. Each slice moved
@@ -144,6 +154,8 @@ function InterviewRoomContent() {
     dataContext: activeCase ? caseDataContextText(activeCase) : undefined,
     codeChallenge: activeCase?.codeChallenge,
     tables: activeCase?.tables,
+    interviewMode,
+    agenticTrap,
     reviewLanguage: (() => {
       const value = searchParams?.get("reviewLanguage");
       return value === "en" || value === "bilingual" ? value : "zh";
@@ -256,6 +268,9 @@ function InterviewRoomContent() {
         framework,
         codeChallenge: activeCase?.codeChallenge,
         tables: activeCase?.tables,
+        interviewMode,
+        agenticTrap,
+        agenticCaseTitle: activeCase?.title,
       }}
       />
     </>

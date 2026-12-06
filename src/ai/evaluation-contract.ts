@@ -75,6 +75,24 @@ export const EvaluationV2Schema = z.object({
   readiness: z.enum(READINESS_LEVELS),
   readinessRationale: z.string().min(1).max(1500),
   dimensions: z.array(DimensionSchema).min(1).max(8),
+  /**
+   * Agentic-mode metadata (2026 AI-assisted loop). Optional so every historical
+   * V2 row and every classic session stays valid; written server-side from the
+   * measured audit signals rather than trusted from the model.
+   */
+  interview_mode: z.enum(["classic", "agentic"]).optional(),
+  copilot_audit: z
+    .object({
+      turns: z.number().int().min(0).max(200),
+      inserts: z.number().int().min(0).max(200),
+      inserts_then_ran: z.number().int().min(0).max(200),
+      inserts_then_edited: z.number().int().min(0).max(200),
+      copied_verbatim: z.boolean(),
+      verified_notes: z.number().int().min(0).max(200),
+      trap_identified: z.boolean(),
+      process_only: z.boolean(),
+    })
+    .optional(),
   strengths: z.array(z.string().min(1).max(300)).min(1).max(5),
   weaknesses: z.array(z.string().min(1).max(300)).min(1).max(5),
   /** Next deliberate-practice drills (feeds the Phase 7 practice loop). */

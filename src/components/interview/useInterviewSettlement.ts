@@ -39,6 +39,10 @@ import {
 } from "@/lib/interview/board-state";
 import { buildCodeValidationEnvelope } from "@/lib/code-check/validator";
 import type { CodeChallenge, DataTable } from "@/lib/code-check/types";
+import { type InterviewMode } from "@/lib/interview/mode";
+import { readCopilotAuditLog } from "@/lib/agentic/audit-log";
+import { auditLogText, evaluateAudit } from "@/lib/agentic/copilot";
+import type { CopilotTrap } from "@/lib/agentic/types";
 
 export interface SettlementRefs {
   sttSession: { current: ReturnType<typeof createSttSession> };
@@ -61,6 +65,13 @@ export interface SettlementOptions {
   /** Present only when the case ships a local, browser-only code challenge. */
   codeChallenge?: CodeChallenge;
   tables?: DataTable[];
+  /**
+   * 2026 Agentic mode. `agenticTrap` is the same trap the in-room panel used, so
+   * the audit signals describe the session that actually happened; classic
+   * sessions pass neither field and their request shape is unchanged.
+   */
+  interviewMode?: InterviewMode;
+  agenticTrap?: CopilotTrap | null;
   wpm: number;
   fillerWordsCount: number;
   searchParams: ReadonlyURLSearchParams | null;
@@ -122,6 +133,18 @@ export function useInterviewSettlement(opts: SettlementOptions) {
         validatedAt: Date.now(),
       });
     }
+
+    // 2026 Agentic mode: the audit log is read at settlement, like every other
+    // artifact — it is what the candidate actually did, not what they remember
+    // doing. Signals are computed here against the FINAL buffer, so "the flaw is
+    // still in the answer" is a fact about the submission.
+    const mode = opts.interviewMode ?? "classic";
+    const auditEntries = mode === "agentic" ? readCopilotAuditLog() : [];
+    const signals =
+      mode === "agentic" && opts.agenticTrap
+        ? evaluateAudit(opts.agenticTrap, auditEntries, finalCode)
+        : null;
+
     const res = await fetch("/api/analyze-interview", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -134,6 +157,13 @@ export function useInterviewSettlement(opts: SettlementOptions) {
         systemDesignContext,
         dataContext: opts.dataContext,
         ...(envelope ? { codeValidation: envelope.text } : {}),
+        ...(signals
+          ? {
+              interviewMode: mode,
+              copilotAudit: auditLogText(auditEntries) || "(no copilot turns)",
+              copilotSignals: signals,
+            }
+          : {}),
       })
     });
 
@@ -201,7 +231,8 @@ export function useInterviewSettlement(opts: SettlementOptions) {
           whisperMs: avgLatencyMs(opts.refs.whisperTurnarounds.current),
           ttsStartupMs: avgLatencyMs(opts.refs.ttsStartupSamples.current),
         },
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        ...(mode === "agentic" ? { interviewMode: mode, copilotAudit: auditEntries } : {}),
       },
     };
     return "ready";

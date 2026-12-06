@@ -7,7 +7,7 @@ import { resolveInterviewModel, FALLBACK_MAX_RETRIES, repairZhipuJson } from "@/
 import { withModelFallback } from "@/ai/providers/fallback";
 import { isMockEnabled, mockJson, mockV2Evaluation } from "@/ai/providers/mock";
 import { consumeHostedCredit } from "@/lib/billing/entitlements";
-import { RUBRICS, selectRubricId } from "@/ai/rubrics";
+import { RUBRICS, selectRubricId, withAgenticAudit, type Rubric } from "@/ai/rubrics";
 import { getInterviewType } from "@/ai/interview/types";
 import {
   EVALUATION_VERSION,
@@ -20,6 +20,7 @@ import {
   buildEvaluationSystemPrompt,
   buildEvaluationUserPrompt,
 } from "@/ai/prompts/evaluation";
+import { AGENTIC_EVALUATION_RULES } from "@/ai/prompts/agentic";
 
 export const runtime = 'nodejs';
 // The lane below waits 170s. A function whose budget equals its guard's wait can
@@ -46,6 +47,26 @@ const BodySchema = z.object({
   systemDesignContext: z.string().max(4000).optional(),
   dataContext: z.string().max(4000).optional(),
   codeValidation: z.string().max(4000).optional(),
+  // 2026 Agentic mode. The audit log is candidate-authored text and bounded like
+  // every other artifact; the signals are measurements the client observed and
+  // the server re-validates by shape before they influence anything.
+  interviewMode: z.enum(["classic", "agentic"]).optional(),
+  copilotAudit: z.string().max(4000).optional(),
+  copilotSignals: z
+    .object({
+      trapId: z.string().max(64),
+      trapKind: z.string().max(40),
+      turns: z.number().int().min(0).max(200),
+      inserts: z.number().int().min(0).max(200),
+      insertsThenRan: z.number().int().min(0).max(200),
+      insertsThenEdited: z.number().int().min(0).max(200),
+      copiedVerbatim: z.boolean(),
+      verifiedNotes: z.number().int().min(0).max(200),
+      askedAboutRisk: z.boolean(),
+      trapIdentified: z.boolean(),
+      processOnly: z.boolean(),
+    })
+    .optional(),
 });
 
 export async function POST(req: Request) {
@@ -64,7 +85,7 @@ export async function POST(req: Request) {
   });
   if (!gate.ok) return gate.response;
   const { requestId, data, signal, quota } = gate.ctx;
-  const { messages, framework, interviewType, reviewLanguage, codeContext, systemDesignContext, dataContext, codeValidation } = data as {
+  const { messages, framework, interviewType, reviewLanguage, codeContext, systemDesignContext, dataContext, codeValidation, interviewMode, copilotAudit, copilotSignals } = data as {
     messages: unknown[];
     framework?: string;
     interviewType?: string;
@@ -73,6 +94,21 @@ export async function POST(req: Request) {
     systemDesignContext?: string;
     dataContext?: string;
     codeValidation?: string;
+    interviewMode?: "classic" | "agentic";
+    copilotAudit?: string;
+    copilotSignals?: {
+      trapId: string;
+      trapKind: string;
+      turns: number;
+      inserts: number;
+      insertsThenRan: number;
+      insertsThenEdited: number;
+      copiedVerbatim: boolean;
+      verifiedNotes: number;
+      askedAboutRisk: boolean;
+      trapIdentified: boolean;
+      processOnly: boolean;
+    };
   };
   if (isMockEnabled()) return applyQuotaHeaders(mockJson(ROUTE, mockV2Evaluation(), requestId), quota);
   // Cloud mode spends one hosted credit before any model call; open-source
@@ -93,9 +129,14 @@ export async function POST(req: Request) {
   const rubricId = frameworkRubricId !== "general-v1"
     ? frameworkRubricId
     : getInterviewType(interviewType).rubricId;
-  const rubric = RUBRICS[rubricId] ?? RUBRICS["general-v1"];
+  const baseRubric = RUBRICS[rubricId] ?? RUBRICS["general-v1"];
+  // The audit dimension exists only when an assistant actually ran. A classic
+  // session keeps the exact rubric (and dimension count) it had before 2.0.
+  const agentic = interviewMode === "agentic" && Boolean(copilotAudit);
+  const rubric = agentic ? withAgenticAudit(baseRubric) : baseRubric;
   const systemPrompt =
     buildEvaluationSystemPrompt(rubric) +
+    (agentic ? AGENTIC_EVALUATION_RULES : "") +
     (rubric.id === "behavioral-v1"
       ? "\n\nSTAR REQUIREMENT: In qaReview flaws, explicitly mark which STAR components were present vs missing (e.g. [S: present] [T: missing] [A: present] [R: missing]) and call out missing components as a major flaw."
       : "") +
@@ -110,6 +151,7 @@ export async function POST(req: Request) {
     systemDesignContext,
     dataContext,
     codeValidation,
+    ...(agentic ? { copilotAudit, copilotSignals: JSON.stringify(copilotSignals ?? {}, null, 2) } : {}),
   });
 
   try {
@@ -142,7 +184,7 @@ export async function POST(req: Request) {
         });
         // H3.2: flagship-lane token accounting via the helper's log lines.
         reportUsage?.(result.usage);
-        return normalizeEvaluation(result.object, rubric.id);
+        return normalizeEvaluation(result.object, rubric, interviewMode, copilotSignals);
       },
     });
     return applyQuotaHeaders(okResponse(outcome.value, requestId, outcome.fallback ? { headers: { "x-fallback": outcome.modelId } } : undefined), quota);
@@ -163,17 +205,35 @@ export async function POST(req: Request) {
 /**
  * Server-side normalization (never trust model metadata):
  * - pins version + rubricId to this release,
- * - drops dimensions outside the selected rubric (unknown ids),
+ * - drops dimensions outside the effective rubric (unknown ids); the effective
+ *   rubric is passed in because an agentic session legitimately has one more
+ *   dimension than `RUBRICS[rubricId]` carries,
  * - keeps partial dimension sets valid (schema allows 1-8; UI shows what
  *   was evaluated). Missing dimensions are a quality signal for Phase 5
- *   evals, not a reason to fail the interview end.
+ *   evals, not a reason to fail the interview end,
+ * - writes agentic metadata from the MEASURED signals, never from the model's
+ *   own account of what happened.
  */
-function normalizeEvaluation(raw: EvaluationV2, rubricId: string): EvaluationV2 {
-  const allowed = new Set((RUBRICS[rubricId]?.dimensions ?? []).map((d) => d.id));
-  return {
+function normalizeEvaluation(
+  raw: EvaluationV2,
+  rubric: Rubric,
+  interviewMode?: "classic" | "agentic",
+  signals?: {
+    turns: number;
+    inserts: number;
+    insertsThenRan: number;
+    insertsThenEdited: number;
+    copiedVerbatim: boolean;
+    verifiedNotes: number;
+    trapIdentified: boolean;
+    processOnly: boolean;
+  }
+): EvaluationV2 {
+  const allowed = new Set((rubric.dimensions ?? []).map((d) => d.id));
+  const normalized: EvaluationV2 = {
     ...raw,
     version: EVALUATION_VERSION,
-    rubricId,
+    rubricId: rubric.id,
     dimensions: raw.dimensions
       .filter((d) => allowed.size === 0 || allowed.has(d.id))
       .map((d) => ({
@@ -185,4 +245,18 @@ function normalizeEvaluation(raw: EvaluationV2, rubricId: string): EvaluationV2 
         abstention_flag: d.abstention_flag ?? (d.evidence.length === 0 ? "insufficient_evidence" as const : null),
       })),
   };
+  if (interviewMode === "agentic" && signals) {
+    normalized.interview_mode = "agentic";
+    normalized.copilot_audit = {
+      turns: signals.turns,
+      inserts: signals.inserts,
+      inserts_then_ran: signals.insertsThenRan,
+      inserts_then_edited: signals.insertsThenEdited,
+      copied_verbatim: signals.copiedVerbatim,
+      verified_notes: signals.verifiedNotes,
+      trap_identified: signals.trapIdentified,
+      process_only: signals.processOnly,
+    };
+  }
+  return normalized;
 }

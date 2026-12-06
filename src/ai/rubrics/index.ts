@@ -296,6 +296,39 @@ export const RUBRICS: Record<string, Rubric> = {
   [generalRubric.id]: generalRubric,
 };
 
+/**
+ * 2026 Agentic mode: the audit dimension.
+ *
+ * Only attached when the session actually ran with an assistant (`withAgenticAudit`),
+ * so a classic interview is scored on exactly the rubric it always was — the
+ * dimension cannot leak into historical rows or into a no-AI session.
+ *
+ * It is deliberately *not* a "did you use AI" score. A candidate who ignores the
+ * assistant and solves the problem is Exemplary on this dimension if they can
+ * justify it; a candidate who pastes a fluent answer is Absent even if the answer
+ * happens to be right.
+ */
+export const AGENTIC_AUDIT_DIMENSION_ID = "ai_collaboration_and_audit";
+
+export const agenticAuditDimension: RubricDimension = d(
+  AGENTIC_AUDIT_DIMENSION_ID,
+  "AI Collaboration & Audit",
+  "AI 协作与审计",
+  "Prompt decomposition, independent verification, and whether the assistant's injected flaw reached the final answer.",
+  "Shipped the assistant's output as the answer: no run, no check, no record.",
+  "Ran the assistant's artifact but adopted its conclusion as their own; the injected flaw survives.",
+  "At least one independent edit or verification (re-ran, changed the grain, spot-checked), but the flaw was not located.",
+  "Systematic verification (independent recomputation, assertions, a control comparison) that identified and fixed a real problem.",
+  "Named the specific defect, fixed it in both code and conclusion, and used the audit trail to say why the assistant was not trusted end-to-end."
+);
+
+/** The same rubric, plus the audit dimension. Input is never mutated. */
+export function withAgenticAudit(rubric: Rubric): Rubric {
+  if (rubric.dimensions.some((dim) => dim.id === AGENTIC_AUDIT_DIMENSION_ID)) return rubric;
+  return { ...rubric, dimensions: [...rubric.dimensions, agenticAuditDimension] };
+}
+
+
 /** Framework/company strings (setup + legacy) → rubric id. */
 export function selectRubricId(framework?: string): string {
   const f = (framework || "").toLowerCase();

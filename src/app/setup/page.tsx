@@ -19,6 +19,8 @@ import { HardwareCheckPanel } from "@/components/setup/HardwareCheckPanel";
 import { useHardwareCheck } from "@/hooks/useHardwareCheck";
 import { TextSelectionMenu } from "@/components/setup/TextSelectionMenu";
 import { INTERVIEW_TRACKS, getInterviewTrack, getInterviewType, type InterviewTrack } from "@/ai/interview/types";
+import type { InterviewMode } from "@/lib/interview/mode";
+import { InterviewModeSection } from "@/components/setup/InterviewModeSection";
 import { RUBRICS } from "@/ai/rubrics";
 import { buildInterviewPlan, type InterviewPlan } from "@/ai/interview/plan";
 import { normalizeGrounding } from "@/ai/evidence";
@@ -114,6 +116,9 @@ export default function SetupPage() {
     INTERVIEW_TRACKS[0].defaultTypeId,
   );
   const [reviewLanguage, setReviewLanguage] = useState<"zh" | "en" | "bilingual">("zh");
+  // 2026 Agentic mode: chosen here, carried in the URL (`interviewMode=agentic`),
+  // and read by the room + settlement. Default is the classic no-AI loop.
+  const [interviewMode, setInterviewMode] = useState<InterviewMode>("classic");
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>("medium");
   const [selectedDurationSec, setSelectedDurationSec] = useState(900);
   const [context, setContext] = useState("");
@@ -134,6 +139,12 @@ export default function SetupPage() {
       if (mode === "behavioral") {
          
         setContext("Focus strongly on behavioral and soft-skills, prioritizing HR/Culture Fit evaluation.");
+      }
+      // Deliberately a different key from `mode`: that one is a legacy framework
+      // shorthand and reusing it would make two meanings share one string.
+      const requestedMode = urlParams.get("interviewMode");
+      if (requestedMode === "agentic" || requestedMode === "classic") {
+        setInterviewMode(requestedMode);
       }
     }
   }, []);
@@ -329,6 +340,7 @@ export default function SetupPage() {
         stressTest: stressTest.toString(),
         aiModel: aiModel,
         reviewLanguage,
+        interviewMode,
         context: reviewLanguage === "zh"
           ? context.substring(0, 500)
           : `${context}\nInterview interviewer language: English. Debrief language: ${reviewLanguage === "bilingual" ? "English then Simplified Chinese" : "English"}.`.substring(0, 500)
@@ -720,6 +732,8 @@ export default function SetupPage() {
                   ))}
                 </div>
               </div>
+
+              <InterviewModeSection value={interviewMode} onChange={setInterviewMode} />
             </WizardSection>
 
             {/* Difficulty & Duration (Phase 7: wired to the adaptive loop) */}

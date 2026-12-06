@@ -38,6 +38,7 @@ import { topImprovements } from "@/lib/report-improvements";
 import { readReportCodeValidation } from "@/lib/interview/board-state";
 import type { StoredCodeValidation } from "@/lib/code-check/types";
 import { CodeValidationEvidenceCard } from "@/components/evaluation/CodeValidationEvidenceCard";
+import { CopilotAuditCard } from "@/components/evaluation/CopilotAuditCard";
 import { BetaFeedbackBar } from "@/components/evaluation/BetaFeedbackBar";
 
 const renderFlawsWithSTAR = (flawsText: string) => {
@@ -462,6 +463,16 @@ export default function InterviewReportPage({ id, initial }: ReportClientProps) 
           {codeValidation && (
             <motion.div variants={fadeIn}>
               <CodeValidationEvidenceCard evidence={codeValidation} />
+            </motion.div>
+          )}
+
+          {/* 2026 Agentic mode: the assistant log, rendered for agentic rows only. */}
+          {interview.interviewMode === "agentic" && (
+            <motion.div variants={fadeIn}>
+              <CopilotAuditCard
+                entries={interview.copilotAudit ?? []}
+                audit={interview.evaluationV2?.copilot_audit}
+              />
             </motion.div>
           )}
 

@@ -58,6 +58,16 @@ export interface EvaluationView {
   disclaimer: string | null;
 }
 
+/**
+ * Display names for V2 dimension ids.
+ *
+ * Only ids whose snake_case form is unreadable in a debrief get an entry; the
+ * rest keep rendering the id, which is what every stored row already shows.
+ */
+const DIMENSION_LABELS: Record<string, string> = {
+  ai_collaboration_and_audit: "AI Collaboration & Audit",
+};
+
 const LEGACY_DIMENSION_NAMES: Record<string, string> = {
   logic: "Logic",
   expression: "Expression",
@@ -116,7 +126,7 @@ export function toEvaluationView(interview: Interview): EvaluationView {
       confidence: overallConfidence(v2.dimensions),
       dimensions: v2.dimensions.map((d) => ({
         id: d.id,
-        name: d.id,
+        name: DIMENSION_LABELS[d.id] ?? d.id,
         score100: Math.min(100, Math.max(0, d.score * 20)),
         anchorLevel: d.score,
         evidence: d.evidence,
@@ -185,7 +195,7 @@ export function toEvaluationViewFromEvaluation(v2: EvaluationV2): EvaluationView
     confidence: overallConfidence(v2.dimensions),
     dimensions: v2.dimensions.map((d) => ({
       id: d.id,
-      name: d.id,
+      name: DIMENSION_LABELS[d.id] ?? d.id,
       score100: Math.min(100, Math.max(0, d.score * 20)),
       anchorLevel: d.score,
       evidence: d.evidence,
