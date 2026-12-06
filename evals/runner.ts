@@ -50,7 +50,8 @@ async function sessionCookie(): Promise<string> {
 
 export async function evaluateTranscript(
   messages: TurnMessage[],
-  framework?: string
+  framework?: string,
+  options: { ip?: string } = {}
 ): Promise<CaseEvaluation> {
   const { POST } = await import("../src/app/api/analyze-interview/route");
   const res = await POST(
@@ -59,7 +60,11 @@ export async function evaluateTranscript(
       headers: {
         "content-type": "application/json",
         cookie: await sessionCookie(),
-        "x-forwarded-for": "10.77.0.1",
+        // The calibration harness calls this 24+ times inside one minute, which
+        // is a burst of *distinct simulated candidates*, not one caller abusing
+        // an endpoint. A per-call IP keeps the per-IP limiter from turning the
+        // measurement into a 429; the limiter itself stays enforced.
+        "x-forwarded-for": options.ip ?? "10.77.0.1",
         "x-request-id": `eval-${Date.now()}`,
       },
       body: JSON.stringify({ messages, framework }),
