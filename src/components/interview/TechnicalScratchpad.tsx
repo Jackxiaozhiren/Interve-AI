@@ -19,8 +19,15 @@ import {
   writeScratchpadLogs,
   writeScratchpadMode,
 } from "@/lib/interview/board-state";
-import { validateCode, type CodeValidation } from "@/lib/code-check/validator";
+import type { CodeValidation } from "@/lib/code-check/validator";
 import type { CodeChallenge, DataTable } from "@/lib/code-check/types";
+import { useSandboxRun } from "@/hooks/useSandboxRun";
+import { SandboxResultPanel } from "@/components/interview/SandboxResultPanel";
+import {
+  SCRATCHPAD_INSERT_EVENT,
+  announceScratchpadEdited,
+  announceScratchpadValidated,
+} from "@/lib/agentic/board-events";
 
 const Editor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -127,6 +134,34 @@ export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({
     writeScratchpadContent(content);
   }, [content]);
 
+  /**
+   * Agentic mode hand-off: the Copilot panel drops its answer here, and this
+   * board reports back what the candidate actually did with it. The
+   * `programmaticInsert` flag exists so the insert itself is not misread as the
+   * candidate editing the assistant's answer — a false "edited" would inflate
+   * the audit score of someone who pasted and shipped.
+   */
+  const programmaticInsert = React.useRef(false);
+  useEffect(() => {
+    const onInsert = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (!detail) return;
+      programmaticInsert.current = true;
+      setMode("code");
+      setContent((prev) => (prev.trim() ? `${prev}\n\n${detail}` : detail));
+    };
+    window.addEventListener(SCRATCHPAD_INSERT_EVENT, onInsert);
+    return () => window.removeEventListener(SCRATCHPAD_INSERT_EVENT, onInsert);
+  }, []);
+
+  useEffect(() => {
+    if (programmaticInsert.current) {
+      programmaticInsert.current = false;
+      return;
+    }
+    announceScratchpadEdited();
+  }, [content]);
+
   // Periodic Cognitive Load Evaluation
   useEffect(() => {
     const interval = setInterval(() => {
@@ -208,16 +243,22 @@ export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({
   }, [mode]);
 
   /**
-   * V3: the same browser-only validator the demo uses. No network call, no
-   * server-side execution — structured assertions and a read-only SELECT
-   * subset only. The outcome is stored with the exact buffer it describes so
-   * settlement can refuse to attach a stale result to edited code.
+   * V2.0: the room runs the buffer for real (DuckDB-Wasm / Pyodide in a Worker)
+   * and degrades to the teaching validator only when the browser cannot host an
+   * engine. `run.validation` is the same `CodeValidation` contract settlement
+   * already consumes, so the evidence path did not need to change — only the
+   * fact that the numbers in it were measured instead of regex-matched.
    */
-  const runValidation = () => {
+  const sandbox = useSandboxRun();
+  const runValidation = async () => {
     if (!codeChallenge) return;
-    const next = validateCode(content, codeChallenge, tables ?? []);
-    setValidation(next);
-    writeCodeValidation(content, next);
+    const outcome = await sandbox.execute(content, codeChallenge, tables ?? []);
+    if (!outcome) return;
+    setValidation(outcome.validation);
+    writeCodeValidation(content, outcome.validation);
+    // Agentic mode: "the candidate ran the assistant's artifact" is a fact about
+    // the sequence, recorded where the sequence happens.
+    announceScratchpadValidated();
   };
 
   const handleCopy = async () => {
@@ -347,10 +388,11 @@ export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({
                       type="button"
                       variant="outline"
                       onClick={runValidation}
+                      disabled={sandbox.running}
                       data-testid="interview-validate"
                       className="h-10 px-4 font-bold tracking-wide"
                     >
-                      运行校验
+                      {sandbox.running ? "执行中…" : "运行校验"}
                     </Button>
                   )}
                   {isRunning ? (
@@ -415,21 +457,24 @@ export const TechnicalScratchpad = React.memo(function TechnicalScratchpad({
                   />
                 </div>
 
-                {codeChallenge && validation && (
+                {codeChallenge && (validation || sandbox.running) && (
                   <div
-                    className="shrink-0 border-t border-slate-200 bg-white px-4 py-3 text-xs"
+                    className="shrink-0 border-t border-slate-200 bg-white px-4 pt-3 pb-2 text-xs"
                     data-testid="interview-validation-result"
                     aria-live="polite"
                   >
-                    <p className={`font-bold ${validation.ok ? "text-emerald-700" : "text-amber-700"}`}>
-                      {validation.ok ? "校验通过" : "校验未通过"} · {validation.mode === "sql" ? "只读 SELECT 子集" : "结构化断言"}
-                    </p>
-                    {validation.error && <p className="mt-1 text-rose-700">{validation.error}</p>}
-                    {validation.checks.map((check) => (
-                      <p key={check.id} className="mt-1 text-slate-600">
-                        · {check.label}：{check.passed ? "通过" : check.detail}
+                    {validation && !sandbox.running && (
+                      <p className={`font-bold ${validation.ok ? "text-emerald-700" : "text-amber-700"}`}>
+                        {validation.ok ? "校验通过" : "校验未通过"} · {validation.mode === "sql" ? "真实 SQL 执行" : "结构化断言"}
                       </p>
-                    ))}
+                    )}
+                    <SandboxResultPanel
+                      run={sandbox.run}
+                      running={sandbox.running}
+                      progress={sandbox.progress}
+                      testId="interview-sandbox-result"
+                      footnote="结束面试时，这里的真实执行摘要（引擎、耗时、断言、结果集前几行）会作为 codeValidation 证据提交给 Rubric V2；原始代码不出浏览器。"
+                    />
                   </div>
                 )}
 

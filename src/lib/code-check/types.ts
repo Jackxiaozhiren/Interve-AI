@@ -25,8 +25,15 @@ export type SqlValue = string | number | null;
 export interface QueryResult {
   columns: string[];
   rows: SqlValue[][];
-  /** Explains which subset was used, for the debrief evidence trail. */
-  engine: "browser-select-subset";
+  /**
+   * Which engine produced this grid, for the debrief evidence trail.
+   *
+   * `browser-select-subset` is the original teaching runner; `duckdb-wasm` is
+   * the real engine and `pyodide-wasm` is real Python. The union (rather than a
+   * new type) keeps every consumer — sanitizer, evidence text, report card —
+   * reading one shape.
+   */
+  engine: "browser-select-subset" | "duckdb-wasm" | "pyodide-wasm";
 }
 
 export interface StructuredCheck {

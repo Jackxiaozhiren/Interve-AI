@@ -90,7 +90,9 @@ function analyze(label: string, text: string): { audioLeaks: string[]; remoteWor
         !!first && ts.isNewExpression(first) &&
         ts.isIdentifier(first.expression) && first.expression.text === "URL" &&
         !!first.arguments?.[0] && /^['"`]\./.test(first.arguments[0].getText(source));
-      const inlineModule = !!first && ts.isStringLiteral(first) && !/^https?:|^file:/.test(first.text);
+      // A string literal worker is inline only when it is genuinely relative: a
+      // protocol-relative `//host/x.js` is remote and must not ride along.
+      const inlineModule = !!first && ts.isStringLiteral(first) && !/^(?:https?:|file:|\/\/)/.test(first.text);
       // new Worker(URL.createObjectURL(blob)) is the sandbox pattern the code
       // executor uses: the script is generated in this same tab, so it is local.
       const objectUrl =
@@ -98,7 +100,31 @@ function analyze(label: string, text: string): { audioLeaks: string[]; remoteWor
         assignmentsOf(source, first.text).some((init) =>
           ts.isCallExpression(init) && ts.isPropertyAccessExpression(init.expression) &&
           init.expression.name.text === "createObjectURL");
-      if (!relativeModuleUrl && !inlineModule && !objectUrl) {
+      /**
+       * A same-origin public asset (`/workers/x.js`) is local by construction,
+       * so it satisfies the same intent as a relative module URL. The 2.0
+       * execution sandbox needs one: its engines must stay out of every page
+       * chunk, which a bundled `new URL("./x", import.meta.url)` cannot do.
+       *
+       * Named as a path, not as "any relative string": a protocol-relative
+       * `//cdn…` is remote and stays rejected, and an identifier only qualifies
+       * when every path it can hold is a `/`-rooted literal — either the
+       * variable's own initializer or the entries of a literal path table.
+       */
+      const isSameOriginAsset = (text: string) => /^\/(?!\/)/.test(text);
+      const tableOfPaths = (name: string) =>
+        assignmentsOf(source, name).some((init) =>
+          ts.isObjectLiteralExpression(init) &&
+          init.properties.length > 0 &&
+          init.properties.every((p) => ts.isPropertyAssignment(p) && ts.isStringLiteral(p.initializer) && isSameOriginAsset(p.initializer.text)));
+      const sameOriginAsset =
+        !!first && (
+          (ts.isStringLiteral(first) && isSameOriginAsset(first.text)) ||
+          (ts.isIdentifier(first) && assignmentsOf(source, first.text).some((init) => ts.isStringLiteral(init) && isSameOriginAsset(init.text))) ||
+          ((ts.isElementAccessExpression(first) || ts.isPropertyAccessExpression(first)) &&
+            ts.isIdentifier(first.expression) && tableOfPaths(first.expression.text))
+        );
+      if (!relativeModuleUrl && !inlineModule && !objectUrl && !sameOriginAsset) {
         remoteWorkers.push(`${label}:${line(node)} Worker not built from a relative module URL`);
       }
     }
@@ -125,6 +151,21 @@ describe("the probe itself (it must be able to fail)", () => {
   it("names the remote worker and not the local one", () => {
     expect(analyze("probe.ts", 'new Worker("https://cdn.example/whisper.js");').remoteWorkers).toHaveLength(1);
     expect(analyze("probe.ts", 'new Worker(new URL("./workers/w.ts", import.meta.url));').remoteWorkers).toEqual([]);
+    // A root-relative same-origin asset is local; a protocol-relative host is not.
+    expect(analyze("probe.ts", 'new Worker("/workers/sandbox.js", { type: "module" });').remoteWorkers).toEqual([]);
+    expect(analyze("probe.ts", 'new Worker("//cdn.example/sandbox.js");').remoteWorkers).toHaveLength(1);
+    expect(
+      analyze(
+        "probe.ts",
+        'const PATHS = { a: "/workers/a.js" };\nnew Worker(PATHS["a"], { type: "module" });'
+      ).remoteWorkers
+    ).toEqual([]);
+    expect(
+      analyze(
+        "probe.ts",
+        'const PATHS = { a: "https://cdn.example/a.js" };\nnew Worker(PATHS["a"]);'
+      ).remoteWorkers
+    ).toHaveLength(1);
   });
 
   it("does not flag a Blob it never saw an audio type on", () => {

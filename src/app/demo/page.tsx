@@ -17,6 +17,8 @@ import { INTERVIEW_TRACKS, type InterviewTrack } from "@/ai/interview/types";
 import { caseBySlug, primaryCaseForTrack } from "@/lib/case-bank";
 import { DataContextDrawer } from "@/components/interview/DataContextDrawer";
 import { validateCode, type CodeValidation } from "@/lib/code-check/validator";
+import { useSandboxRun } from "@/hooks/useSandboxRun";
+import { SandboxResultPanel } from "@/components/interview/SandboxResultPanel";
 import { buildDemoEvaluation } from "@/lib/demo-eval";
 import { toEvaluationViewFromEvaluation, type EvaluationView } from "@/lib/eval-compat";
 import { ReadinessBadge, ReadinessDisclaimer, DimensionsSection } from "@/components/patterns/EvaluationView";
@@ -50,6 +52,7 @@ function DemoContent() {
   const [codeById, setCodeById] = useState<Record<string, string>>({});
   const [validation, setValidation] = useState<CodeValidation | null>(null);
   const [view, setView] = useState<EvaluationView | null>(null);
+  const sandbox = useSandboxRun();
 
   const caseItem = useMemo(
     () => (selectedCaseId ? caseBySlug(selectedCaseId) ?? primaryCaseForTrack(trackId) : primaryCaseForTrack(trackId)),
@@ -75,6 +78,17 @@ function DemoContent() {
 
   const runValidation = () => {
     setValidation(validateCode(code, challenge, caseItem.tables ?? []));
+  };
+
+  /**
+   * Progressive enhancement, not a replacement: the instant local validator
+   * keeps the keyless promise (no download, no network), and this button opts
+   * into the real engine — DuckDB for SQL, Pyodide for Python — inside a Worker
+   * in this tab. Whatever it measures becomes the evidence the debrief cites.
+   */
+  const runRealEngine = async () => {
+    const outcome = await sandbox.execute(code, challenge, caseItem.tables ?? []);
+    if (outcome) setValidation(outcome.validation);
   };
 
   const generate = () => {
@@ -168,9 +182,22 @@ function DemoContent() {
                 {challenge?.language === "sql" ? "SQL 口径校验" : "结构化静态校验"}
               </h3>
             </div>
-            <Button type="button" variant="outline" onClick={runValidation} data-testid="demo-validate">
-              运行校验
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={runValidation} data-testid="demo-validate">
+                运行校验
+              </Button>
+              {challenge && (challenge.language === "sql" || challenge.language === "python") && (
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={runRealEngine}
+                  disabled={sandbox.running}
+                  data-testid="demo-run-engine"
+                >
+                  {sandbox.running ? "执行中…" : "真实执行"}
+                </Button>
+              )}
+            </div>
           </div>
           {challenge && (
             <p className="mt-3 text-sm leading-relaxed text-slate-600">{challenge.prompt}</p>
@@ -188,7 +215,14 @@ function DemoContent() {
           {validation && (
             <div className="mt-3 space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-3" data-testid="demo-validation-result">
               <p className={`text-xs font-bold ${validation.ok ? "text-emerald-700" : "text-amber-700"}`}>
-                {validation.ok ? "校验通过" : "校验未通过"} · {validation.mode === "sql" ? "浏览器 SELECT 子集" : "结构化断言"}
+                {validation.ok ? "校验通过" : "校验未通过"} ·{" "}
+                {validation.result?.engine === "duckdb-wasm"
+                  ? "DuckDB-Wasm 真实执行"
+                  : validation.result?.engine === "pyodide-wasm"
+                    ? "Pyodide 真实执行"
+                    : validation.mode === "sql"
+                      ? "浏览器 SELECT 子集"
+                      : "结构化断言"}
               </p>
               {validation.error && <p className="text-xs text-rose-700">{validation.error}</p>}
               {validation.checks.map((c) => (
@@ -201,6 +235,13 @@ function DemoContent() {
               )}
             </div>
           )}
+          <SandboxResultPanel
+            run={sandbox.run}
+            running={sandbox.running}
+            progress={sandbox.progress}
+            testId="demo-sandbox-result"
+            footnote="真实执行完全发生在这个标签页的 Web Worker 里：引擎按需从 CDN 加载，代码与数据都不离开浏览器；超时会强制终止 Worker。"
+          />
         </section>
       </div>
 

@@ -80,6 +80,7 @@ export function codeEvidenceText(code: string, validation: CodeValidation, maxCh
   ];
   if (validation.result) {
     lines.push(
+      `Runner: ${validation.result.engine}`,
       `Result columns: ${validation.result.columns.join(", ")}`,
       `Result rows (first 8): ${JSON.stringify(validation.result.rows.slice(0, 8))}`
     );
@@ -130,6 +131,10 @@ export function sanitizeStoredCodeValidation(raw: unknown): StoredCodeValidation
 
   if (candidate.result && typeof candidate.result === "object") {
     const result = candidate.result as Record<string, unknown>;
+    const engine =
+      result.engine === "duckdb-wasm" || result.engine === "pyodide-wasm"
+        ? result.engine
+        : "browser-select-subset";
     const columns = Array.isArray(result.columns)
       ? result.columns.slice(0, 20).map((value) => boundedText(value).slice(0, 100))
       : [];
@@ -146,7 +151,7 @@ export function sanitizeStoredCodeValidation(raw: unknown): StoredCodeValidation
             : []
         )
       : [];
-    validation.result = { columns, rows, engine: "browser-select-subset" };
+    validation.result = { columns, rows, engine };
   }
   if (typeof candidate.error === "string") {
     validation.error = candidate.error.slice(0, 500);
