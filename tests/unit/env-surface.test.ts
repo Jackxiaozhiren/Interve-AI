@@ -71,6 +71,9 @@ const REQUIRED_SECRET_TYPE = [
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
   "SUPABASE_SERVICE_ROLE_KEY",
+  // 2026.2 distributed rate limiting: the REST token authorises counter writes
+  // for the whole deployment, so it is a credential, not a tuning knob.
+  "UPSTASH_REDIS_REST_TOKEN",
 ];
 
 const CREDENTIAL_SHAPED = /(?:_API_KEY|_SECRET|_TOKEN)$/;

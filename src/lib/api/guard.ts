@@ -11,7 +11,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getRequestId } from "./request-id";
 import { errorResponse, okResponse, type ErrorCode } from "./errors";
-import { checkRateLimit, getClientIp, type RateLimitRule } from "./rate-limit";
+import { getClientIp, type RateLimitRule } from "./rate-limit";
+import { consumeBudget } from "@/lib/rate-limit-store";
 import { checkUserBudget, defaultUserBudget } from "./user-budget";
 import { checkSessionBudget, estimateTokens, type SessionBudgetRule } from "./session-budget";
 import { readJsonBody } from "./validate";
@@ -129,9 +130,12 @@ export async function guardRequest<T>(
   // meaningful: it means the route opted out, so a client must not render "0 left".
   let quota: { remaining: number; resetMs: number } | undefined;
 
-  // 1. Rate limit (pre-auth).
+  // 1. Rate limit (pre-auth). 2.0: counted through the pluggable budget store —
+  // a shared Redis counter when one is configured, the in-process `Map`
+  // (`checkRateLimit`) otherwise, and the local counter if the shared one fails.
+  // The decision shape is identical, so this branch is invisible downstream.
   const clientIp = getClientIp(req);
-  const rl = checkRateLimit(opts.route, clientIp, opts.rateLimit);
+  const { decision: rl } = await consumeBudget(opts.route, clientIp, opts.rateLimit);
   if (!rl.allowed) {
     done(429, { reason: "rate_limited" });
     return {

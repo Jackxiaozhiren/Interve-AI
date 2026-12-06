@@ -300,7 +300,11 @@ describe("the homepage asserts nothing it cannot show", () => {
     // real session trips: ten resume uploads in a minute is ordinary behaviour, and
     // the answer is a 429 the card said could not happen.
     const guard = read("src/lib/api/guard.ts");
-    const enforced = ["checkRateLimit(", "readJsonBody(", "checkUserBudget("].filter((call) => guard.includes(call));
+    // 2.0: the per-minute lane moved from a direct `checkRateLimit` call to the
+    // pluggable store, whose memory implementation *is* that limiter. The claim
+    // this arm protects is unchanged — the shared guard refuses on three
+    // independent checks — so the call site is what moves, not the rule.
+    const enforced = ["consumeBudget(", "readJsonBody(", "checkUserBudget("].filter((call) => guard.includes(call));
     expect(enforced.length, "the shared guard no longer enforces the three checks this arm reads").toBe(3);
     const copy = prose("src/components/home/PricingSection.tsx");
     expect(copy, "the card claims a single limit while the guard enforces several").not.toMatch(/唯一限制/);
