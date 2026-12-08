@@ -1,6 +1,7 @@
 {
   "name": "interve-ai",
   "version": "1.0.0",
+  "license": "Apache-2.0",
   "private": true,
   "engines": {
     "node": "24.x",
@@ -41,7 +42,10 @@
     "test:a11y": "playwright test --project=chrome-1280x720 tests/accessibility.spec.ts",
     "perf:assert": "node --experimental-strip-types --no-warnings scripts/perf-probe.mjs --assert",
     "verify": "npm run content:validate && npm run secrets:scan && npm run facts:check && npm run lint && npm run typecheck && npm run test && npm run build",
-    "test:e2e:desktop": "playwright test --project=chrome-1440x900 --project=chrome-1920x1080 tests/e2e/desktop-width.spec.ts"
+    "test:e2e:desktop": "playwright test --project=chrome-1440x900 --project=chrome-1920x1080 tests/e2e/desktop-width.spec.ts",
+    "eval:agentic-traps": "node --experimental-strip-types --no-warnings scripts/eval-agentic-traps.ts",
+    "eval:agentic-traps:dry": "node --experimental-strip-types --no-warnings scripts/eval-agentic-traps.ts --dry-run",
+    "pack:create": "node scripts/pack-create.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",

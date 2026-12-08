@@ -33,6 +33,7 @@ define, or a workflow defines a job that is not accounted for here.
 | `free-eval-smoke` | `ci.yml` | yes |
 | `Analyze (javascript-typescript)` | `codeql.yml` | yes |
 | `dsa` | `dsa.yml` | yes |
+| `content-gate` | `validate-case-pr.yml` → `content:validate`, `eval:agentic-traps:dry`, the content unit tests and the registry checks | yes, on any PR that touches `content/`, the case bank or the scenario-pack registry |
 | `nightly` | `nightly-eval.yml` | scheduled; not per-PR |
 | `capture` | `visual-baselines.yml` | dispatch-only, uploads an artifact, never commits |
 | `Vercel` | **not this repo** — a deployment status, not a test result | no |

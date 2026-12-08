@@ -14,6 +14,27 @@ Thanks for looking. This is a small codebase with an unusually strict truthfulne
 
 The corollary: when you change behaviour, expect to change the test that pins the old behaviour in the same commit. That is normal here, not a red flag.
 
+## Contributing a scenario
+
+The fastest useful contribution is a scenario. Three commands:
+
+```bash
+npm run pack:create -- --slug=my-case --domain=quant-finance
+# replace every FILL_ME marker (the validator rejects the file until you do)
+npm run content:validate && npm run eval:agentic-traps:dry
+```
+
+A scenario is a JSON file under `content/cases/`, registered in
+`src/lib/case-bank.ts` (the scaffolder does the registration). It needs a real
+decision someone owns, 8–15 rows of sample data at a stated grain, one named
+flaw, a Copilot artifact that is plausible and wrong, and a rubric anchor for
+each level. If the case belongs to a new field of practice it also needs a pack
+in `content/packs/`, a rubric in `content/rubrics/`, and a line in
+`src/lib/scenario-packs.ts`.
+
+`.github/workflows/validate-case-pr.yml` runs those gates on the PR, plus a
+check that every new case file is reachable from the typed registry.
+
 ## What each kind of change needs
 
 | Change | Required alongside it |
@@ -22,7 +43,8 @@ The corollary: when you change behaviour, expect to change the test that pins th
 | Any API route change | Zod I/O, session/auth path, byte cap, rate limit, `x-request-id`, PII-free log line, and tests for 400/401/413/429 |
 | Any DB change | A new additive migration file — never edit history. Rollback header inside the file, entry added to `supabase/migrations/README.md` |
 | Any UI copy change | Run the claim guards: `npx vitest run tests/unit/no-unverifiable-claims.test.ts tests/unit/user-facing-numbers.test.ts tests/unit/ui-copy-is-chinese.test.ts` |
-| A new rubric or benchmark case | `npm run content:validate` green; schema in `content/schema/`; anchors 1–5 with no gaps |
+| A new rubric or benchmark case | `npm run content:validate` green; schema in `content/schema/`; anchors 1–5 with no gaps; `npm run eval:agentic-traps:dry` if it ships a trap |
+| A new scenario pack | Pack metadata in `content/packs/`, a domain rubric in `content/rubrics/`, at least three cases, and registration in `src/lib/scenario-packs.ts` |
 | A dependency PR | `npm run audit:deps`; shipped tree keeps its zero-critical bar |
 
 ## Local gates
