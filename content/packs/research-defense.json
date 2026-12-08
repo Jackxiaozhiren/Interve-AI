@@ -1,0 +1,25 @@
+{
+  "id": "research-defense",
+  "version": "1.0.0",
+  "domain": "research-defense",
+  "name": "Academic & Research Defence",
+  "nameZh": "学术答辩与科研评审",
+  "tagline": "Ablations, leaderboards and p-values: defend the claim, or shrink it to what the evidence supports.",
+  "description": "Three committee-grade defences: an ablation whose gain sits inside seed and budget variance, a state-of-the-art claim selected over forty-one leaderboard submissions, and a significance result that survives neither power nor multiplicity. The candidate has to compute the variance, correct the test and rewrite the abstract.",
+  "tools_enabled": [
+    "python",
+    "whiteboard",
+    "voice",
+    "agentic_copilot"
+  ],
+  "rubricIds": [
+    "research-defense"
+  ],
+  "defaultTrack": "swe-grad",
+  "launchCase": "rd-ablation-seed-variance",
+  "outcomes": [
+    "Name the confound an ablation actually isolates",
+    "Quantify selection and contamination in a benchmark claim",
+    "Rewrite a conclusion to the scope the data supports"
+  ]
+}

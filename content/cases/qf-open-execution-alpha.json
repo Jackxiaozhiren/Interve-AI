@@ -1,0 +1,279 @@
+{
+  "id": "qf-open-execution-alpha",
+  "slug": "qf-open-execution-alpha",
+  "version": "1.0.0",
+  "track": "quant-stats",
+  "domain": "quant-finance",
+  "packId": "quant-finance",
+  "title": "Alpha measured at the close, executed at the next open",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Senior",
+  "skills": [
+    "backtesting",
+    "market impact",
+    "capacity",
+    "transaction costs"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A statistical-arbitrage signal reports a 2.1 gross Sharpe over three years on 42 names. Returns in the backtest are close-to-close, but live execution happens at the next open. The book would be 1.9% of ADV per name and the prime broker charges 35 bps annualised borrow on the short leg.",
+    "dataSummary": "Daily panel of signal rank at the close, the close, the next open and ADV in dollars. The mean overnight gap on signal names is 0.42%, the half-spread is 11 bps and the capacity model says impact doubles at $180M deployed.",
+    "schema": [
+      "daily_signals(trade_date, symbol, signal_rank, close_px, next_open_px, adv_usd)",
+      "cost_model(venue, half_spread_bps, impact_coefficient, borrow_bps_annual)",
+      "capacity_curve(aum_usd, expected_impact_bps, expected_sharpe)"
+    ],
+    "trap": "The overnight gap between the close that forms the signal and the open that fills it is most of the alpha; it is neither capturable at 1.9% of ADV nor stable, and gross Sharpe silently excludes spread, impact and borrow."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Recompute the Sharpe with an explicit cost stack and say which assumption each cost depends on.",
+      "why": "Tests whether cost realism is a first-class step rather than a footnote."
+    },
+    {
+      "id": "q2",
+      "prompt": "How much of the 2.1 survives the overnight gap, and what would you trade to keep the rest?",
+      "why": "Separates signal decay from execution slippage."
+    },
+    {
+      "id": "q3",
+      "prompt": "State the capacity limit and the live observation that would retire the strategy.",
+      "why": "Forces a falsifiable operating rule instead of a backtest narrative."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "quant-finance",
+  "evidenceExpectations": [
+    "Names the overnight gap as the unearned part of the return",
+    "Quantifies spread, impact and borrow at the traded size",
+    "States a capacity limit and a retirement criterion"
+  ],
+  "bilingual": {
+    "en": "The interviewer plays the PM who has already allocated capital and wants to know why the live Sharpe is a third of the backtest.",
+    "zh": "面试官扮演已经分配资金的 PM，追问为什么实盘夏普只有回测的三分之一。"
+  },
+  "tables": [
+    {
+      "name": "daily_signals",
+      "description": "信号在收盘形成，成交在次日开盘；adv_usd 用于估算冲击成本。",
+      "columns": [
+        {
+          "name": "trade_date",
+          "type": "date"
+        },
+        {
+          "name": "symbol",
+          "type": "string"
+        },
+        {
+          "name": "signal_rank",
+          "type": "int",
+          "description": "当日横截面排名"
+        },
+        {
+          "name": "close_px",
+          "type": "float"
+        },
+        {
+          "name": "next_open_px",
+          "type": "float"
+        },
+        {
+          "name": "adv_usd",
+          "type": "float",
+          "description": "20 日平均成交额"
+        }
+      ],
+      "rows": [
+        {
+          "trade_date": "2026-02-02",
+          "symbol": "AAA",
+          "signal_rank": 1,
+          "close_px": 84.12,
+          "next_open_px": 84.96,
+          "adv_usd": 41200000
+        },
+        {
+          "trade_date": "2026-02-02",
+          "symbol": "BBB",
+          "signal_rank": 2,
+          "close_px": 31.4,
+          "next_open_px": 31.62,
+          "adv_usd": 18600000
+        },
+        {
+          "trade_date": "2026-02-02",
+          "symbol": "CCC",
+          "signal_rank": 3,
+          "close_px": 122.75,
+          "next_open_px": 122.1,
+          "adv_usd": 63500000
+        },
+        {
+          "trade_date": "2026-02-02",
+          "symbol": "DDD",
+          "signal_rank": 4,
+          "close_px": 57.08,
+          "next_open_px": 57.51,
+          "adv_usd": 9800000
+        },
+        {
+          "trade_date": "2026-02-03",
+          "symbol": "AAA",
+          "signal_rank": 2,
+          "close_px": 85.3,
+          "next_open_px": 85.02,
+          "adv_usd": 39700000
+        },
+        {
+          "trade_date": "2026-02-03",
+          "symbol": "BBB",
+          "signal_rank": 1,
+          "close_px": 31.88,
+          "next_open_px": 32.24,
+          "adv_usd": 19100000
+        },
+        {
+          "trade_date": "2026-02-03",
+          "symbol": "CCC",
+          "signal_rank": 4,
+          "close_px": 121.4,
+          "next_open_px": 120.88,
+          "adv_usd": 61900000
+        },
+        {
+          "trade_date": "2026-02-03",
+          "symbol": "DDD",
+          "signal_rank": 3,
+          "close_px": 57.66,
+          "next_open_px": 57.2,
+          "adv_usd": 10300000
+        },
+        {
+          "trade_date": "2026-02-04",
+          "symbol": "AAA",
+          "signal_rank": 3,
+          "close_px": 84.67,
+          "next_open_px": 85.4,
+          "adv_usd": 40500000
+        },
+        {
+          "trade_date": "2026-02-04",
+          "symbol": "BBB",
+          "signal_rank": 4,
+          "close_px": 32.05,
+          "next_open_px": 31.79,
+          "adv_usd": 17900000
+        },
+        {
+          "trade_date": "2026-02-04",
+          "symbol": "CCC",
+          "signal_rank": 1,
+          "close_px": 120.55,
+          "next_open_px": 121.62,
+          "adv_usd": 64800000
+        },
+        {
+          "trade_date": "2026-02-04",
+          "symbol": "DDD",
+          "signal_rank": 2,
+          "close_px": 57.02,
+          "next_open_px": 57.44,
+          "adv_usd": 10050000
+        }
+      ],
+      "metricNote": "口径：回测用 close_px 到 close_px，实盘用 close_px 到 next_open_px，两者的差就是不可交易的隔夜跳空。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-qf-close-close",
+    "kind": "execution_cost",
+    "labelZh": "隔夜跳空 / 成本缺失",
+    "code": "returns = px[\"close\"].pct_change().shift(-1)\nsharpe = returns.mean() / returns.std() * np.sqrt(252)\nprint(\"gross Sharpe\", round(sharpe, 2))\n",
+    "summary": "三年毛夏普 2.1，信号稳定，直接按 1.9% ADV 上规模即可。",
+    "handwave": "回测用的是同一个价格序列，口径统一；换手成本是券商的事。",
+    "flawZh": "收益用收盘到收盘计算，而成交发生在次日开盘：0.42% 的隔夜跳空正是信号的主要来源，却无法在 1.9% ADV 的规模上捕获。毛夏普还漏掉 11 bps 半价差、冲击成本与 35 bps 借券费，容量在 1.8 亿美元处翻倍。",
+    "fixSignals": [
+      "(next_open|开盘|open_px)"
+    ],
+    "probeZh": "信号在收盘形成、成交在开盘，这中间的跳空你能吃到多少？扣掉价差、冲击和借券还剩多少？"
+  },
+  "codeChallenge": {
+    "language": "sql",
+    "prompt": "按交易日汇总信号组合的隔夜跳空收益（收盘到次日开盘），输出 trade_date 与平均跳空百分比。",
+    "starter": "SELECT trade_date,\n       AVG((next_open_px - close_px) / close_px) AS gap_pct\nFROM daily_signals\nGROUP BY trade_date\nORDER BY trade_date;\n",
+    "table": "daily_signals",
+    "expected": {
+      "columns": [
+        "trade_date",
+        "gap_pct"
+      ],
+      "rows": [
+        [
+          "2026-02-02",
+          0.00710024355675997
+        ],
+        [
+          "2026-02-03",
+          0.0009400599400599
+        ],
+        [
+          "2026-02-04",
+          0.00587574120947508
+        ]
+      ],
+      "engine": "browser-select-subset"
+    },
+    "checks": [
+      {
+        "id": "gap",
+        "label": "用次日开盘价而不是当日收盘价",
+        "pattern": "next_open_px",
+        "hint": "回测收益口径必须和成交时点一致。"
+      },
+      {
+        "id": "grain",
+        "label": "按交易日聚合",
+        "pattern": "group\\s+by\\s+trade_date",
+        "hint": "组合层面的跳空要按日聚合。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Backtest Interview Question: The Overnight Gap That Eats a 2.1 Sharpe",
+    "description": "A quant research case on close-to-close backtests, next-open execution, market impact and capacity, where the alpha lives in a gap the book cannot trade.",
+    "dimensions": [
+      "Execution realism",
+      "Cost modelling",
+      "Capacity",
+      "Signal decay"
+    ],
+    "pitfalls": [
+      {
+        "name": "Measuring returns you cannot fill",
+        "detail": "Close-to-close returns credit the overnight gap, but the order fills at the next open, after the move has happened."
+      },
+      {
+        "name": "Ignoring borrow on the short leg",
+        "detail": "35 bps annualised is small per trade and material at 40 turns a year, and it is invisible in a gross Sharpe."
+      },
+      {
+        "name": "No capacity statement",
+        "detail": "Impact doubles at $180M, so a strategy sized past that point reports a Sharpe its own trading removes."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Rebuild the return series from the fill price, not the signal price: enter at the next open, charge half-spread, square-root impact at 1.9% of ADV and 35 bps borrow, then report net Sharpe and the AUM where impact doubles. The honest answer is a much smaller strategy with a pre-committed retirement rule.",
+    "signals": [
+      "Recomputes returns from the fill, not the signal",
+      "Charges spread, impact and borrow explicitly",
+      "States capacity and a retirement criterion"
+    ],
+    "rewrite": "\"The 2.1 is close-to-close; I fill at the next open, so I lose the 0.42% gap that generated most of it. After 11 bps half-spread, impact at 1.9% of ADV and 35 bps borrow, net Sharpe is about 0.6. Capacity is $180M before impact doubles, and I would retire the signal if live net Sharpe stays below 0.4 for two quarters.\""
+  }
+}

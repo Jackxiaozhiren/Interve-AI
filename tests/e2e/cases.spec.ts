@@ -8,11 +8,11 @@ test.describe("public case bank", () => {
   test("index filters by track and opens a case with live CTAs", async ({ page }) => {
     await page.goto("/cases");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Big tech interview cases");
-    await expect(page.getByTestId("cases-count")).toHaveText("52 of 52 cases");
+    await expect(page.getByTestId("cases-count")).toHaveText("61 of 61 cases");
 
     await page.getByRole("link", { name: "ML & AI Systems", exact: true }).first().click();
     await expect(page).toHaveURL(/track=ml-ai-systems/);
-    await expect(page.getByTestId("cases-count")).toHaveText("13 of 52 cases");
+    await expect(page.getByTestId("cases-count")).toHaveText("13 of 61 cases");
 
     await page.getByTestId("case-card-ml-ranking-label-leak").click();
     await expect(page).toHaveURL(/\/cases\/ml-ranking-label-leak$/);

@@ -1,0 +1,90 @@
+name: Validate case contribution
+
+# Fast, content-only gate for community scenario packs. The full CI gate stays
+# in ci.yml; this one exists so a contributor gets a red X in under a minute,
+# scoped to the files they touched, instead of waiting on the whole pipeline.
+on:
+  pull_request:
+    paths:
+      - "content/**"
+      - "src/lib/case-bank.ts"
+      - "src/lib/scenario-packs.ts"
+      - "src/lib/benchmarks/**"
+      - "scripts/validate-content.mjs"
+      - "scripts/eval-agentic-traps.ts"
+      - "scripts/pack-create.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  content-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Schema, domain counts, rubric anchors, pack metadata and the trap suite.
+      # A case that still contains the FILL_ME scaffold sentinel fails here.
+      - run: npm run content:validate
+
+      # Zero network calls: proves the suite's own claim classifies as a blind
+      # copy and that every catch signal compiles, before anyone spends a token.
+      - run: npm run eval:agentic-traps:dry
+
+      - run: npx vitest run tests/unit/content-bank.test.ts tests/unit/scenario-packs.test.ts tests/unit/agentic-trap-benchmark.test.ts
+
+      # Every new case file must be reachable from the typed registry, or it
+      # exists on disk and nowhere in the product.
+      - name: new cases are registered in case-bank.ts
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$BASE_REF" || true
+          changed="$(git diff --name-only "origin/$BASE_REF"...HEAD -- 'content/cases/*.json' || true)"
+          if [ -z "$changed" ]; then
+            echo "no case files changed"
+            exit 0
+          fi
+          fail=0
+          for file in $changed; do
+            [ -e "$file" ] || continue
+            slug="$(basename "$file" .json)"
+            if ! grep -q "content/cases/$slug.json" src/lib/case-bank.ts; then
+              echo "::error file=$file::not imported by src/lib/case-bank.ts — run npm run pack:create to register it"
+              fail=1
+            fi
+          done
+          exit $fail
+
+      # A new pack must also appear in the registry that renders /cases.
+      - name: new packs are registered in scenario-packs.ts
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "origin/$BASE_REF"...HEAD -- 'content/packs/*.json' || true)"
+          if [ -z "$changed" ]; then
+            echo "no pack metadata changed"
+            exit 0
+          fi
+          fail=0
+          for file in $changed; do
+            [ -e "$file" ] || continue
+            slug="$(basename "$file" .json)"
+            if ! grep -q "content/packs/$slug.json" src/lib/scenario-packs.ts; then
+              echo "::error file=$file::not imported by src/lib/scenario-packs.ts"
+              fail=1
+            fi
+          done
+          exit $fail

@@ -115,12 +115,8 @@ const VERIFIED: Record<string, Entry> = {
     why: "/100 scale suffix and the rubric's 1-5 anchors (DimensionSchema: int().min(1).max(5))",
   },
   "src/components/home/HeroSection.tsx": {
-    digits: ["01", "1.1", "2", "2.4", "24", "52"],
-    why: "the same worked evidence example as /landing plus the case-bank count; 52 is verified by tests/unit/content-bank.test.ts and CASES.length, not an invented growth metric",
-  },
-  "src/components/home/HomeNav.tsx": {
-    digits: ["52"],
-    why: "the same CASES.length-backed case-bank count on the navigation entry",
+    digits: ["01", "1.1", "2", "2.4", "24"],
+    why: "the same worked evidence example as /landing; the case-bank count itself is interpolated from CASES.length rather than printed as a literal, so it left this list when the bank grew past 52",
   },
   "src/components/home/FeaturesSection.tsx": {
     digits: ["2"],

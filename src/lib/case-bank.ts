@@ -1,10 +1,15 @@
 /**
- * Typed view over the 52-case benchmark bank.
+ * Typed view over the 61-case benchmark bank, grouped into scenario packs.
  *
  * Files live outside `src/` on purpose: contributors can add a case and run
  * `npm run content:validate` without touching product code. This generated
  * import registry keeps the runtime bundle tree-shakeable and is rewritten by
  * the case authoring script whenever the bank changes.
+ *
+ * `track` remains the scoring lane (it selects a calibrated rubric and the
+ * onboarding route) so historical sessions keep resolving to the same
+ * standard. `domain` is the newer, orthogonal browsing dimension: the original
+ * 52 cases predate it and are read as `tech-data` by `domainOf()`.
  */
 import type { InterviewTrack } from "@/ai/interview/types";
 import type { CodeChallenge, DataTable } from "@/lib/code-check/types";
@@ -60,6 +65,15 @@ import case49 from "../../content/cases/quant-sharpe-overfit.json";
 import case50 from "../../content/cases/quant-var-stress.json";
 import case51 from "../../content/cases/swe-short-link.json";
 import case52 from "../../content/cases/grad-research-fit.json";
+import case53 from "../../content/cases/qf-cvar-hedge-unwind.json";
+import case54 from "../../content/cases/qf-open-execution-alpha.json";
+import case55 from "../../content/cases/qf-ecl-stage-migration.json";
+import case56 from "../../content/cases/bs-packaging-price-migration.json";
+import case57 from "../../content/cases/bs-blended-cac-channel-decay.json";
+import case58 from "../../content/cases/bs-take-rate-gmv-leak.json";
+import case59 from "../../content/cases/rd-ablation-seed-variance.json";
+import case60 from "../../content/cases/rd-leaderboard-contamination.json";
+import case61 from "../../content/cases/rd-underpowered-significance.json";
 
 export interface CaseQuestion {
   id: string;
@@ -72,11 +86,41 @@ export interface CaseSeoPitfall {
   detail: string;
 }
 
+/** Scenario pack a case belongs to. The four legacy tracks sit inside tech-data. */
+export type CaseDomain = "tech-data" | "quant-finance" | "business-strategy" | "research-defense";
+
+export const CASE_DOMAINS: CaseDomain[] = [
+  "tech-data",
+  "quant-finance",
+  "business-strategy",
+  "research-defense",
+];
+
+/**
+ * Declarative Copilot trap shipped inside a case file. `src/lib/agentic/traps.ts`
+ * gives these precedence over the built-in bank, so a scenario pack can carry
+ * its own interference without a product-code change.
+ */
+export interface CaseCopilotTrap {
+  trapId: string;
+  kind: string;
+  labelZh: string;
+  code: string;
+  summary: string;
+  handwave: string;
+  flawZh: string;
+  fixSignals: string[];
+  probeZh: string;
+}
+
 export interface CaseBankCase {
   id: string;
   version: string;
   slug: string;
   track: InterviewTrack["id"];
+  /** Absent on the original 52 cases; `domainOf()` reads those as tech-data. */
+  domain?: CaseDomain;
+  packId?: string;
   title: string;
   company_style: string;
   difficulty: "Mid" | "Senior" | "Staff";
@@ -90,13 +134,16 @@ export interface CaseBankCase {
   };
   questions: CaseQuestion[];
   tools: { monaco: boolean; tldraw: boolean };
-  rubricId: InterviewTrack["id"];
+  /** A track id or a domain rubric id; content/rubrics holds both. */
+  rubricId: InterviewTrack["id"] | string;
   evidenceExpectations: string[];
   bilingual: { en: string; zh: string };
   /** Optional structured sample tables for the Data Context Drawer. */
   tables?: DataTable[];
   /** Optional local code challenge with deterministic checks. */
   codeChallenge?: CodeChallenge;
+  /** Optional declarative Copilot trap (scenario-pack authored). */
+  copilotTrap?: CaseCopilotTrap;
   /** Public SEO preview fields; the full answer stays gated. */
   seo: { title: string; description: string; dimensions: string[]; pitfalls: CaseSeoPitfall[] };
   /** Staff-level benchmark answer, never rendered on public pages. */
@@ -156,10 +203,35 @@ export const CASES: CaseBankCase[] = [
   case42,
   case43,
   case44,
+  case53,
+  case54,
+  case55,
+  case56,
+  case57,
+  case58,
+  case59,
+  case60,
+  case61,
 ] as CaseBankCase[];
 
 export function casesForTrack(track: InterviewTrack["id"]): CaseBankCase[] {
   return CASES.filter((c) => c.track === track);
+}
+
+/** The domain a case belongs to; the original bank predates the field. */
+export function domainOf(item: Pick<CaseBankCase, "domain"> | undefined): CaseDomain {
+  return item?.domain ?? "tech-data";
+}
+
+export function casesForDomain(domain: CaseDomain): CaseBankCase[] {
+  return CASES.filter((c) => domainOf(c) === domain);
+}
+
+/** Cases are ordered newest-first inside a pack so the demo opens a fresh case. */
+export function launchCaseForDomain(domain: CaseDomain): CaseBankCase {
+  const found = casesForDomain(domain)[0];
+  if (!found) throw new Error(`No benchmark case for domain ${domain}`);
+  return found;
 }
 
 export function caseBySlug(slug: string): CaseBankCase | undefined {

@@ -41,6 +41,7 @@ export function Footer() {
                 to a signed-out visitor — not a resource page. */}
             <Link href="/chat" className="text-sm text-[var(--interve-text-secondary)] hover:text-[var(--interve-brand-accent)] transition-colors">AI 对话</Link>
             <Link href="/practice" className="text-sm text-[var(--interve-text-secondary)] hover:text-[var(--interve-brand-accent)] transition-colors">面试题库</Link>
+            <Link href="/benchmarks" className="text-sm text-[var(--interve-text-secondary)] hover:text-[var(--interve-brand-accent)] transition-colors">Agentic 陷阱榜</Link>
             <Link href="/pricing" className="text-sm text-[var(--interve-text-secondary)] hover:text-[var(--interve-brand-accent)] transition-colors">订阅方案</Link>
           </div>
 

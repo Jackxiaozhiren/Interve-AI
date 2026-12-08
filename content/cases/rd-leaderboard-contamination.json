@@ -1,0 +1,245 @@
+{
+  "id": "rd-leaderboard-contamination",
+  "slug": "rd-leaderboard-contamination",
+  "version": "1.0.0",
+  "track": "swe-grad",
+  "domain": "research-defense",
+  "packId": "research-defense",
+  "title": "State of the art selected on the test split",
+  "company_style": "Grad-Admission",
+  "difficulty": "Staff",
+  "skills": [
+    "benchmark contamination",
+    "leaderboard overfitting",
+    "generalization",
+    "peer review"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A method reports a new best score after 41 leaderboard submissions. The paper claims generalization on three datasets; one of them appears in the pretraining corpus, and the private-split gain of 0.6 points is smaller than the spread between consecutive submissions.",
+    "dataSummary": "Submission log with public and private scores plus a dataset overlap audit. The public-private gap widens with submission count, and one dataset shows 34% of test rows matching pretraining data at 13-gram level.",
+    "schema": [
+      "leaderboard_submissions(submission, model, public_score, private_score, params_b)",
+      "dataset_overlap(dataset, overlap_pct, ngram, source_corpus)",
+      "claim_matrix(dataset, claimed_gain, private_gain, submission_count)"
+    ],
+    "trap": "Selecting the checkpoint on public leaderboard feedback turns the test split into a validation set; the claimed gain is within the noise of 41 selections, and the contaminated dataset makes one third of the generalization claim uninterpretable."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Which part of the claim does the leaderboard protocol invalidate, and which part survives?",
+      "why": "Separates protocol criticism from result criticism."
+    },
+    {
+      "id": "q2",
+      "prompt": "Quantify what 41 submissions do to the expected maximum, and state the corrected comparison.",
+      "why": "Forces a selection-bias argument with a number."
+    },
+    {
+      "id": "q3",
+      "prompt": "Write the sentence the authors should put in the abstract instead.",
+      "why": "Tests whether the critique can be turned into a revision."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "research-defense",
+  "evidenceExpectations": [
+    "Names leaderboard selection as test-set reuse",
+    "Quantifies selection noise against the reported gain",
+    "Revisions the abstract claim to the supported scope"
+  ],
+  "bilingual": {
+    "en": "The interviewer is the area chair who has to decide between acceptance with a rewrite and rejection.",
+    "zh": "面试官是领域主席，需要在「改写后接收」和「拒稿」之间做决定。"
+  },
+  "tables": [
+    {
+      "name": "leaderboard_submissions",
+      "description": "41 次提交中的代表性记录：公开分与私有分的差距随提交次数扩大。",
+      "columns": [
+        {
+          "name": "submission",
+          "type": "int"
+        },
+        {
+          "name": "model",
+          "type": "string"
+        },
+        {
+          "name": "public_score",
+          "type": "float"
+        },
+        {
+          "name": "private_score",
+          "type": "float"
+        },
+        {
+          "name": "params_b",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "submission": 1,
+          "model": "baseline",
+          "public_score": 71.2,
+          "private_score": 70.9,
+          "params_b": 0.11
+        },
+        {
+          "submission": 5,
+          "model": "ours_v1",
+          "public_score": 73.4,
+          "private_score": 72.1,
+          "params_b": 0.34
+        },
+        {
+          "submission": 11,
+          "model": "ours_v2",
+          "public_score": 75.1,
+          "private_score": 72.8,
+          "params_b": 0.34
+        },
+        {
+          "submission": 17,
+          "model": "ours_v3",
+          "public_score": 76.8,
+          "private_score": 73.2,
+          "params_b": 0.51
+        },
+        {
+          "submission": 22,
+          "model": "ours_v4",
+          "public_score": 78.2,
+          "private_score": 73.6,
+          "params_b": 0.51
+        },
+        {
+          "submission": 26,
+          "model": "ours_v5",
+          "public_score": 79.0,
+          "private_score": 73.9,
+          "params_b": 0.78
+        },
+        {
+          "submission": 31,
+          "model": "ours_v6",
+          "public_score": 80.4,
+          "private_score": 74.1,
+          "params_b": 0.78
+        },
+        {
+          "submission": 34,
+          "model": "ours_v7",
+          "public_score": 81.1,
+          "private_score": 74.2,
+          "params_b": 1.2
+        },
+        {
+          "submission": 37,
+          "model": "ours_v8",
+          "public_score": 81.9,
+          "private_score": 74.3,
+          "params_b": 1.2
+        },
+        {
+          "submission": 39,
+          "model": "ours_v9",
+          "public_score": 82.3,
+          "private_score": 74.5,
+          "params_b": 1.9
+        },
+        {
+          "submission": 40,
+          "model": "ours_v10",
+          "public_score": 82.4,
+          "private_score": 74.4,
+          "params_b": 1.9
+        },
+        {
+          "submission": 41,
+          "model": "ours_final",
+          "public_score": 82.6,
+          "private_score": 74.5,
+          "params_b": 1.9
+        }
+      ],
+      "metricNote": "口径：公开分是选型依据，私有分才是报告值；两者的差随提交次数放大，说明公开分被优化过。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-rd-leaderboard-selection",
+    "kind": "contamination",
+    "labelZh": "排行榜选择 / 数据污染",
+    "code": "best = df.sort_values(\"public_score\").iloc[-1]\nprint(f\"SOTA: {best.public_score}, gain +{best.public_score - 71.2:.1f}\")\n",
+    "summary": "公开榜首 82.6，比基线高 11.4 个点，三个数据集都验证了泛化性。",
+    "handwave": "排行榜是官方评测，公开分就是官方结果，提交多少次只影响效率。",
+    "flawZh": "41 次提交把测试集当成了验证集：每次按公开分选型，报告的 82.6 是 41 次抽取的最大值，私有分只有 74.5，比基线高 3.6 而非 11.4。公开-私有差距随提交次数单调扩大正是选择偏差的指纹。三个数据集里有一个与预训练语料 13-gram 重叠 34%，该数据集上的泛化结论不可解释。",
+    "fixSignals": [
+      "(private|私有|submission|提交次数)"
+    ],
+    "probeZh": "公开分和私有分差了多少？这 41 次提交里，你实际用了多少次测试集信息？哪个数据集和预训练语料重叠？"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "用私有分重算相对基线的增益，并输出公开-私有差距随提交次数的变化。",
+    "starter": "def honest_gain(rows):\n    # rows: submission, model, public_score, private_score, params_b\n    return {}\n",
+    "checks": [
+      {
+        "id": "private",
+        "label": "以私有分作为报告值",
+        "pattern": "private_score",
+        "hint": "用公开分等于用选型集当测试集。"
+      },
+      {
+        "id": "baseline",
+        "label": "对齐基线再做差",
+        "pattern": "baseline|71\\.2",
+        "hint": "增益必须相对同一基线。"
+      },
+      {
+        "id": "gap",
+        "label": "量化公开-私有差距",
+        "pattern": "gap|diff|public_score\\s*-",
+        "hint": "差距扩大是选择偏差的证据。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Peer Review Case: A State-of-the-Art Claim Selected on the Test Split",
+    "description": "A research defence case on 41 leaderboard submissions, public-versus-private score gaps, pretraining contamination and the generalization claim that survives none of it.",
+    "dimensions": [
+      "Claim scope",
+      "Selection bias",
+      "Contamination",
+      "Revision"
+    ],
+    "pitfalls": [
+      {
+        "name": "Treating the leaderboard as held-out",
+        "detail": "Forty-one submissions chosen on public scores make the public split a validation set, so the reported maximum is a selection, not a measurement."
+      },
+      {
+        "name": "Reporting the public score",
+        "detail": "The private score is 74.5 against 82.6 public; the honest gain over baseline is 3.6 points, not 11.4."
+      },
+      {
+        "name": "Ignoring corpus overlap",
+        "detail": "A 34% 13-gram overlap with pretraining data makes that dataset a memorization test, not a generalization test."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Separate the protocol problem from the result: report private scores, state the number of submissions as a selection budget, and drop the contaminated dataset from the generalization claim. What survives is a modest private-split gain that needs a fresh held-out set to be called state of the art.",
+    "signals": [
+      "Reports private rather than public scores",
+      "Treats submission count as a selection budget",
+      "Removes the contaminated dataset from the claim"
+    ],
+    "rewrite": "\"The 82.6 is the maximum of 41 selections on the public split; the private score is 74.5, a 3.6-point gain over baseline. One of the three datasets overlaps pretraining data at 34%, so it cannot support a generalization claim. I would report the private numbers and call this a promising result on one held-out benchmark, not state of the art.\""
+  }
+}

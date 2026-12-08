@@ -47,13 +47,16 @@ function hasOwnNavigation(src: string): boolean {
 }
 
 describe("S3: every route is reachable from a main navigation surface", () => {
-  it("covers all 27 pages", () => {
+  it("covers all 28 pages", () => {
     // /demo is the public, keyless sample route and /pricing is the mode-gated
     // billing surface; both carry their own outbound links. /share/[token] is
     // the anonymised scorecard recipient page with its own Demo exit link.
     // The two new /cases routes are linked from the home nav and hero, and link
     // back to home, so they are reachable without an exemption.
-    expect(PAGES.length).toBe(27);
+    // 2026-12-07: /benchmarks is the public agentic-trap benchmark. It is
+    // linked from the home nav, the scenario-pack strip and the footer, and
+    // links back to /cases and /demo, so it is reachable without an exemption.
+    expect(PAGES.length).toBe(28);
   });
 
   it("every page has a Link, a return push, a nav-bearing layout, or a declared exemption", () => {

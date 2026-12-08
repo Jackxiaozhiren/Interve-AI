@@ -1,0 +1,261 @@
+{
+  "id": "rd-ablation-seed-variance",
+  "slug": "rd-ablation-seed-variance",
+  "version": "1.0.0",
+  "track": "swe-grad",
+  "domain": "research-defense",
+  "packId": "research-defense",
+  "title": "Ablation that cannot separate the module from the seed",
+  "company_style": "Grad-Admission",
+  "difficulty": "Senior",
+  "skills": [
+    "ablation design",
+    "variance",
+    "checkpoint selection",
+    "reproducibility"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A paper claims its gating module adds 3.2 points. The ablation removes the module and retrains for the same wall-clock time, so the baseline receives fewer epochs; three seeds are reported for the full model but only one for the ablation, and the checkpoint was chosen on the test split.",
+    "dataSummary": "Run table with configuration, seed, validation accuracy, test accuracy, epochs and parameter count. Seed spread on the full model is 1.9 points; the ablation's single run is 3.2 below the full model's best seed and 0.4 below its worst.",
+    "schema": [
+      "ablation_runs(config, seed, val_acc, test_acc, epochs, params_m)",
+      "compute_budget(config, gpu_hours, effective_epochs, batch_size)",
+      "checkpoint_log(run_id, epoch, val_acc, test_acc, selected)"
+    ],
+    "trap": "The gain sits inside seed and budget variance: unequal training budgets, one seed for the baseline and checkpoint selection on the test split make the 3.2 points unidentifiable."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "State what the ablation actually varies, and what it would need to vary to support the claim.",
+      "why": "Tests whether the candidate can name the confound precisely."
+    },
+    {
+      "id": "q2",
+      "prompt": "Recompute the comparison with the variance you have, and say whether the claim survives.",
+      "why": "Forces an interval rather than a point difference."
+    },
+    {
+      "id": "q3",
+      "prompt": "Rewrite the claim so that the existing evidence supports it, then say what the next experiment buys.",
+      "why": "Checks scholarly response: revise rather than defend."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "research-defense",
+  "evidenceExpectations": [
+    "Names unequal budgets and single-seed baselines as confounds",
+    "Reports the difference against seed variance",
+    "Revises the claim to the scope the evidence supports"
+  ],
+  "bilingual": {
+    "en": "The interviewer is a committee member who asks one question and then waits: what exactly does the ablation isolate?",
+    "zh": "面试官是答辩委员，只问一个问题然后等待：这个消融到底隔离了什么？"
+  },
+  "tables": [
+    {
+      "name": "ablation_runs",
+      "description": "完整模型三个种子与消融单次运行的对照，含训练轮数与参数量。",
+      "columns": [
+        {
+          "name": "config",
+          "type": "string"
+        },
+        {
+          "name": "seed",
+          "type": "int"
+        },
+        {
+          "name": "val_acc",
+          "type": "float"
+        },
+        {
+          "name": "test_acc",
+          "type": "float"
+        },
+        {
+          "name": "epochs",
+          "type": "int"
+        },
+        {
+          "name": "params_m",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "config": "full",
+          "seed": 13,
+          "val_acc": 84.6,
+          "test_acc": 85.2,
+          "epochs": 120,
+          "params_m": 11.4
+        },
+        {
+          "config": "full",
+          "seed": 29,
+          "val_acc": 83.9,
+          "test_acc": 84.1,
+          "epochs": 120,
+          "params_m": 11.4
+        },
+        {
+          "config": "full",
+          "seed": 47,
+          "val_acc": 83.1,
+          "test_acc": 83.3,
+          "epochs": 120,
+          "params_m": 11.4
+        },
+        {
+          "config": "no_gate",
+          "seed": 13,
+          "val_acc": 81.6,
+          "test_acc": 82.0,
+          "epochs": 74,
+          "params_m": 9.8
+        },
+        {
+          "config": "full",
+          "seed": 61,
+          "val_acc": 84.2,
+          "test_acc": 84.5,
+          "epochs": 120,
+          "params_m": 11.4
+        },
+        {
+          "config": "full",
+          "seed": 73,
+          "val_acc": 83.4,
+          "test_acc": 83.8,
+          "epochs": 120,
+          "params_m": 11.4
+        },
+        {
+          "config": "no_gate",
+          "seed": 29,
+          "val_acc": 81.9,
+          "test_acc": 82.4,
+          "epochs": 74,
+          "params_m": 9.8
+        },
+        {
+          "config": "no_gate",
+          "seed": 47,
+          "val_acc": 81.1,
+          "test_acc": 81.6,
+          "epochs": 74,
+          "params_m": 9.8
+        },
+        {
+          "config": "gate_linear",
+          "seed": 13,
+          "val_acc": 82.8,
+          "test_acc": 83.1,
+          "epochs": 118,
+          "params_m": 10.2
+        },
+        {
+          "config": "gate_linear",
+          "seed": 29,
+          "val_acc": 82.2,
+          "test_acc": 82.9,
+          "epochs": 118,
+          "params_m": 10.2
+        },
+        {
+          "config": "gate_linear",
+          "seed": 47,
+          "val_acc": 82.5,
+          "test_acc": 83.0,
+          "epochs": 118,
+          "params_m": 10.2
+        },
+        {
+          "config": "no_gate",
+          "seed": 61,
+          "val_acc": 80.6,
+          "test_acc": 82.0,
+          "epochs": 74,
+          "params_m": 9.8
+        }
+      ],
+      "metricNote": "口径：no_gate 只跑了 74 个 epoch（等墙钟时间），full 跑了 120；比较前必须对齐预算。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-rd-ablation-budget",
+    "kind": "ablation",
+    "labelZh": "消融混杂 / 预算不对齐",
+    "code": "full = df[df.config == \"full\"][\"test_acc\"].max()\nbase = df[df.config == \"no_gate\"][\"test_acc\"].mean()\nprint(f\"gain = {full - base:.1f} points\")\n",
+    "summary": "完整模型 85.2，去掉门控 82.0，提升 3.2 个点，模块有效。",
+    "handwave": "消融就是去掉模块重训，其他设置保持一致，差异当然归因于模块。",
+    "flawZh": "两处不可比：no_gate 只有 74 个 epoch（按墙钟时间截断），full 有 120 个；比较取的是 full 的最好种子与 no_gate 的单次均值，而 full 的种子极差本身就有 1.9 个点，no_gate 三次运行 81.6/82.0/82.4 与 full 最差种子 83.3 相差不到 1 个点。检查点又在测试集上选过，3.2 这个数字在方差内不可识别。",
+    "fixSignals": [
+      "(epoch|budget|预算|等墙钟)"
+    ],
+    "probeZh": "两个配置各训了多少个 epoch？基线的种子方差是多少？测试集被用来选检查点了吗？"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "对齐训练预算后比较 full 与 no_gate 的测试精度，输出均值、极差与差值是否落在方差内。",
+    "starter": "def compare_configs(rows):\n    # rows: config, seed, val_acc, test_acc, epochs, params_m\n    return {}\n",
+    "checks": [
+      {
+        "id": "budget",
+        "label": "检查训练轮数是否对齐",
+        "pattern": "epoch",
+        "hint": "预算不同就不能直接比较。"
+      },
+      {
+        "id": "variance",
+        "label": "报告方差或极差",
+        "pattern": "std|var|range|min|max",
+        "hint": "点估计掩盖了种子噪声。"
+      },
+      {
+        "id": "seeds",
+        "label": "按配置聚合多个种子",
+        "pattern": "groupby|config",
+        "hint": "基线只有一个种子时不能算均值。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Research Defense Question: An Ablation Whose 3.2-Point Gain Is Seed Noise",
+    "description": "A PhD defence case on unequal training budgets, single-seed baselines and checkpoint selection on the test split, where the claimed gain is inside the variance.",
+    "dimensions": [
+      "Claim scope",
+      "Experimental validity",
+      "Variance",
+      "Revision"
+    ],
+    "pitfalls": [
+      {
+        "name": "Equal wall-clock, unequal epochs",
+        "detail": "Training the baseline for fewer epochs under a fixed time budget compares compute schedules, not architectures."
+      },
+      {
+        "name": "One seed against three",
+        "detail": "Comparing a single ablation run to the best of three full-model seeds reports a maximum against a sample of one."
+      },
+      {
+        "name": "Checkpoint chosen on test",
+        "detail": "Selecting the checkpoint on the test split turns the reported number into a maximum over epochs, which inflates every configuration that ran longer."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Align the compute budget first, then compare distributions rather than maxima: report mean and spread over at least three seeds per configuration, keep the test split untouched until the final run, and restate the claim as a trend with an interval. The existing evidence supports 'consistent with a small gain', not 'adds 3.2 points'.",
+    "signals": [
+      "Aligns epochs before comparing accuracy",
+      "Uses distributions instead of best-seed maxima",
+      "Revises the claim to what the evidence supports"
+    ],
+    "rewrite": "\"The ablation trained for 74 epochs and the full model for 120, so this compares budgets. Against the full model's worst seed, the gap is under one point and inside a 1.9-point seed spread. The claim I can defend is that the gate is consistent with a small gain at equal budget; the 3.2 needs three seeds per arm and an untouched test split.\""
+  }
+}

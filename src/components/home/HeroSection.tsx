@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { InterveButton } from "@/components/interve-ui";
+import { CASES } from "@/lib/case-bank";
 
 /**
  * Asymmetric hero: the promise on the left, an evidence-shaped product preview
@@ -33,7 +34,7 @@ export function HeroSection() {
             <InterveButton size="lg" variant="primary">Try Interactive Demo (No Sign-in)</InterveButton>
           </Link>
           <Link href="/cases" data-testid="hero-case-bank-cta">
-            <InterveButton size="lg" variant="text">Case Bank 52 道免费真题</InterveButton>
+            <InterveButton size="lg" variant="text">Case Bank {CASES.length} 道免费真题</InterveButton>
           </Link>
         </div>
         <p className="mt-4 text-xs text-[var(--interve-text-secondary)]">

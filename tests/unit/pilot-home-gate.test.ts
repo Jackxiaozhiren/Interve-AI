@@ -71,7 +71,7 @@ describe("home gate and crawl policy agree", () => {
     const disallowed = flat.flatMap((r) => (Array.isArray(r.disallow) ? r.disallow : r.disallow ? [r.disallow] : []));
     expect(disallowed).toContain("/api/");
     expect(disallowed).toContain("/dashboard/");
-    expect(allowed.filter((a) => a !== "/cases" && a !== "/cases/" && a !== "/sitemap.xml")).toEqual([]);
+    expect(allowed.filter((a) => a !== "/cases" && a !== "/cases/" && a !== "/benchmarks" && a !== "/sitemap.xml")).toEqual([]);
   });
 
   it("tags login redirects so a gated homepage does not lose noindex", () => {

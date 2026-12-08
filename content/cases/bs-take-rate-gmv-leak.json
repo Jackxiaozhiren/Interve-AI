@@ -1,0 +1,277 @@
+{
+  "id": "bs-take-rate-gmv-leak",
+  "slug": "bs-take-rate-gmv-leak",
+  "version": "1.0.0",
+  "track": "ds-strategy",
+  "domain": "business-strategy",
+  "packId": "business-strategy",
+  "title": "Take rate raised on a leaking GMV base",
+  "company_style": "Amazon-style",
+  "difficulty": "Staff",
+  "skills": [
+    "marketplace",
+    "take rate",
+    "leakage",
+    "pricing"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A marketplace raises its take rate from 12% to 15% to close a revenue gap. Reported GMV includes cancelled orders, refunds sit outside the revenue numerator, and top sellers have begun closing deals off-platform after the first match. Leadership reads the first month as a 3-point win.",
+    "dataSummary": "Twelve months of gross GMV, refunds, cancellations, net revenue, active sellers and an off-platform leakage estimate. Net take rate is 10.1% before the change, not 12%, and the top decile of sellers drives 54% of GMV.",
+    "schema": [
+      "marketplace_monthly(month, gmv_gross_usd, refunds_usd, cancellations_usd, net_revenue_usd, active_sellers, leakage_est_usd)",
+      "seller_deciles(decile, sellers, gmv_share, off_platform_rate, avg_response_hours)",
+      "fee_changes(effective_date, old_take_rate, new_take_rate, categories)"
+    ],
+    "trap": "Raising the rate on a gross GMV denominator reports an improvement that the net base does not support; the sellers who can leave are exactly the concentrated ones the revenue depends on, and leakage accelerates after the change."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Recompute the take rate on the base that actually pays and reconcile it to the reported 15%.",
+      "why": "Tests denominator discipline before strategy."
+    },
+    {
+      "id": "q2",
+      "prompt": "Which sellers leave first, and how would you detect it inside one month?",
+      "why": "Forces a concentration and leakage argument with a measurable signal."
+    },
+    {
+      "id": "q3",
+      "prompt": "Design the fee change you would actually ship, including the guardrail metric.",
+      "why": "Ends in a shippable design, not a critique."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "business-strategy",
+  "evidenceExpectations": [
+    "Restates the take rate on net GMV",
+    "Quantifies seller concentration and leakage",
+    "States a guardrail metric and a rollback trigger"
+  ],
+  "bilingual": {
+    "en": "The interviewer is the marketplace GM who has to explain to the board why revenue rose while GMV quality fell.",
+    "zh": "面试官是市场业务 GM，需要向董事会解释为什么收入涨了、GMV 质量却掉了。"
+  },
+  "tables": [
+    {
+      "name": "marketplace_monthly",
+      "description": "月度 GMV、退款、取消、净收入、活跃卖家与站外成交估算。",
+      "columns": [
+        {
+          "name": "month",
+          "type": "string"
+        },
+        {
+          "name": "gmv_gross_usd",
+          "type": "float"
+        },
+        {
+          "name": "refunds_usd",
+          "type": "float"
+        },
+        {
+          "name": "cancellations_usd",
+          "type": "float"
+        },
+        {
+          "name": "net_revenue_usd",
+          "type": "float"
+        },
+        {
+          "name": "active_sellers",
+          "type": "int"
+        },
+        {
+          "name": "leakage_est_usd",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "month": "2026-01",
+          "gmv_gross_usd": 41200000,
+          "refunds_usd": 2640000,
+          "cancellations_usd": 1180000,
+          "net_revenue_usd": 3980000,
+          "active_sellers": 18400,
+          "leakage_est_usd": 620000
+        },
+        {
+          "month": "2026-02",
+          "gmv_gross_usd": 42800000,
+          "refunds_usd": 2710000,
+          "cancellations_usd": 1240000,
+          "net_revenue_usd": 4120000,
+          "active_sellers": 18100,
+          "leakage_est_usd": 680000
+        },
+        {
+          "month": "2026-03",
+          "gmv_gross_usd": 44100000,
+          "refunds_usd": 2880000,
+          "cancellations_usd": 1310000,
+          "net_revenue_usd": 4240000,
+          "active_sellers": 17900,
+          "leakage_est_usd": 740000
+        },
+        {
+          "month": "2026-04",
+          "gmv_gross_usd": 43500000,
+          "refunds_usd": 2910000,
+          "cancellations_usd": 1280000,
+          "net_revenue_usd": 4180000,
+          "active_sellers": 17600,
+          "leakage_est_usd": 810000
+        },
+        {
+          "month": "2026-05",
+          "gmv_gross_usd": 45300000,
+          "refunds_usd": 3040000,
+          "cancellations_usd": 1360000,
+          "net_revenue_usd": 4360000,
+          "active_sellers": 17400,
+          "leakage_est_usd": 900000
+        },
+        {
+          "month": "2026-06",
+          "gmv_gross_usd": 46900000,
+          "refunds_usd": 3220000,
+          "cancellations_usd": 1410000,
+          "net_revenue_usd": 4520000,
+          "active_sellers": 17200,
+          "leakage_est_usd": 1010000
+        },
+        {
+          "month": "2026-07",
+          "gmv_gross_usd": 46100000,
+          "refunds_usd": 3180000,
+          "cancellations_usd": 1390000,
+          "net_revenue_usd": 4440000,
+          "active_sellers": 16900,
+          "leakage_est_usd": 1180000
+        },
+        {
+          "month": "2026-08",
+          "gmv_gross_usd": 47800000,
+          "refunds_usd": 3360000,
+          "cancellations_usd": 1470000,
+          "net_revenue_usd": 4610000,
+          "active_sellers": 16600,
+          "leakage_est_usd": 1340000
+        },
+        {
+          "month": "2026-09",
+          "gmv_gross_usd": 48600000,
+          "refunds_usd": 3520000,
+          "cancellations_usd": 1520000,
+          "net_revenue_usd": 4740000,
+          "active_sellers": 16300,
+          "leakage_est_usd": 1520000
+        },
+        {
+          "month": "2026-10",
+          "gmv_gross_usd": 49900000,
+          "refunds_usd": 3740000,
+          "cancellations_usd": 1610000,
+          "net_revenue_usd": 5120000,
+          "active_sellers": 15900,
+          "leakage_est_usd": 1780000
+        },
+        {
+          "month": "2026-11",
+          "gmv_gross_usd": 51400000,
+          "refunds_usd": 3980000,
+          "cancellations_usd": 1720000,
+          "net_revenue_usd": 5680000,
+          "active_sellers": 15400,
+          "leakage_est_usd": 2140000
+        },
+        {
+          "month": "2026-12",
+          "gmv_gross_usd": 52100000,
+          "refunds_usd": 4120000,
+          "cancellations_usd": 1780000,
+          "net_revenue_usd": 5740000,
+          "active_sellers": 15100,
+          "leakage_est_usd": 2460000
+        }
+      ],
+      "metricNote": "口径：报告 take rate 用 net_revenue / gmv_gross；可收费基数是 gmv_gross − refunds − cancellations，两者相差约 2.3 个点。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-bs-gross-take-rate",
+    "kind": "denominator",
+    "labelZh": "分母口径 / 站外泄漏",
+    "code": "take_rate = net_revenue.sum() / gmv_gross.sum()\nprint(f\"take rate {take_rate:.2%}，同比 +3.1pt\")\n",
+    "summary": "take rate 从 12% 提到 15%，收入同比 +3.1 个点，涨价成功。",
+    "handwave": "GMV 是行业统一口径，退款和取消是运营损耗，不该进分母。",
+    "flawZh": "分子是净收入、分母却是毛 GMV，还包含退款与取消：把可收费基数换成毛 GMV，任何费率上调都会在报表上显得更大。真实净 take rate 只有 10.1%。同时头部十分位卖家贡献 54% GMV，站外成交估算从 62 万涨到 246 万美元，恰好是这批能走的卖家在走——涨价把最集中的收入来源推离平台。",
+    "fixSignals": [
+      "(refund|cancel|净|net|leakage|站外)"
+    ],
+    "probeZh": "分母里有多少是退款和取消？这 3 个点里，有多少只是口径变化，有多少是站外流失换来的？"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "用可收费基数（毛 GMV − 退款 − 取消）重算月度净 take rate，并输出站外泄漏占净收入的比例。",
+    "starter": "def net_take_rate(rows):\n    # rows: month, gmv_gross_usd, refunds_usd, cancellations_usd, net_revenue_usd, leakage_est_usd\n    return []\n",
+    "checks": [
+      {
+        "id": "net-base",
+        "label": "分母扣除退款与取消",
+        "pattern": "refund.*cancel|refunds_usd.*cancellations_usd",
+        "hint": "毛 GMV 不是可收费基数。"
+      },
+      {
+        "id": "leakage",
+        "label": "计算站外泄漏占比",
+        "pattern": "leakage",
+        "hint": "流失必须量化，而不是定性描述。"
+      },
+      {
+        "id": "trend",
+        "label": "按月份输出趋势",
+        "pattern": "append|for .* in rows|month",
+        "hint": "单月快照看不出加速。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Marketplace Pricing Case: A Take-Rate Increase That Only Works on Paper",
+    "description": "A marketplace strategy case on gross versus net GMV, refund and cancellation leakage, seller concentration and the off-platform deals a fee increase accelerates.",
+    "dimensions": [
+      "Metric integrity",
+      "Seller concentration",
+      "Leakage",
+      "Guardrails"
+    ],
+    "pitfalls": [
+      {
+        "name": "Net revenue over gross GMV",
+        "detail": "Pairing a net numerator with a gross denominator inflates every fee change, and refunds plus cancellations are about 2.3 points of the base."
+      },
+      {
+        "name": "Ignoring seller concentration",
+        "detail": "The top decile is 54% of GMV, so the sellers with the most to gain from leaving are the ones the revenue depends on."
+      },
+      {
+        "name": "No leakage guardrail",
+        "detail": "Off-platform deals show up in next quarter's GMV, months after the fee decision; a leakage estimate has to be a live guardrail, not a post-mortem."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Restate take rate on the chargeable base, then split the increase's effect into rate and leakage. Because the top decile is 54% of GMV, I would phase the change for that cohort, add a leakage guardrail read weekly, and pre-commit to a rollback if leakage exceeds 4% of net revenue.",
+    "signals": [
+      "Restates the rate on net GMV and reconciles it",
+      "Sizes seller concentration and leakage",
+      "Phases the change with a guardrail and rollback"
+    ],
+    "rewrite": "\"The 3 points are mostly denominator: net revenue over gross GMV, with refunds and cancellations still in the base. On the chargeable base the rate went from 10.1% to 12.2%. Leakage is already 2.46M, up fourfold, and the top decile is 54% of GMV. I would phase the fee for that cohort, read leakage weekly, and roll back if it passes 4% of net revenue.\""
+  }
+}

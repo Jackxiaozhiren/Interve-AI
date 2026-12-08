@@ -6,9 +6,20 @@
   "additionalProperties": false,
   "required": ["id", "version", "track", "name", "nameZh", "dimensions"],
   "properties": {
-    "id": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
+    "id": {
+      "enum": [
+        "ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad",
+        "quant-finance", "business-strategy", "research-defense"
+      ]
+    },
     "version": { "type": "string", "const": "2.1.0" },
-    "track": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
+    "track": {
+      "enum": [
+        "ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad",
+        "quant-finance", "business-strategy", "research-defense"
+      ],
+      "description": "Equal to `id`. The first four ids are scoring lanes; the last three are domain-pack rubrics used by cases whose `rubricId` is their `domain`."
+    },
     "name": { "type": "string" },
     "nameZh": { "type": "string" },
     "dimensions": {

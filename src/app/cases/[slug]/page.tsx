@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CASES, caseBySlug } from "@/lib/case-bank";
+import { CASES, caseBySlug, domainOf } from "@/lib/case-bank";
+import { packForDomain } from "@/lib/scenario-packs";
 import { absoluteUrl, jsonLd } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -39,6 +40,8 @@ export default async function CaseDetailPage({ params }: PageProps) {
   if (!item) notFound();
   const url = absoluteUrl(`/cases/${item.slug}`);
   const preview = item.tables?.[0];
+  const domain = domainOf(item);
+  const pack = packForDomain(domain);
 
   return (
     <main className="mx-auto flex min-h-screen w-full min-w-0 max-w-4xl flex-col gap-8 px-6 py-12">
@@ -50,11 +53,15 @@ export default async function CaseDetailPage({ params }: PageProps) {
         <div className="flex flex-wrap items-center gap-2 text-ui-xs text-zinc-600">
           <span className="rounded-full bg-sky-50 px-2 py-0.5 text-sky-700">{item.company_style}</span>
           <span className="rounded-full bg-zinc-100 px-2 py-0.5">{item.difficulty}</span>
+          <Link href={`/cases?domain=${domain}`} className="rounded-full bg-zinc-100 px-2 py-0.5 hover:text-sky-700">{pack.name}</Link>
           <span>{item.track}</span>
           <span>{item.questions.length} follow-ups</span>
         </div>
         <h1 className="text-ui-3xl font-medium leading-tight text-zinc-900">{item.title}</h1>
         <p className="text-ui-sm leading-7 text-zinc-600">{item.seo.description}</p>
+        <p className="text-ui-xs leading-6 text-zinc-500">
+          Scored against the {pack.rubricIds.includes(domain) ? `${pack.name} rubric` : `${item.track} rubric`} · {pack.tagline}
+        </p>
         <div className="flex flex-wrap gap-1.5">
           {item.skills.map((skill) => <span key={skill} className="rounded-full bg-zinc-100 px-2 py-0.5 text-ui-xs text-zinc-600">{skill}</span>)}
         </div>

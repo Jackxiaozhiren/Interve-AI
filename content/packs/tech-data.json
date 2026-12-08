@@ -1,0 +1,29 @@
+{
+  "id": "tech-data",
+  "version": "1.0.0",
+  "domain": "tech-data",
+  "name": "Tech & Data",
+  "nameZh": "技术与数据",
+  "tagline": "The original 52-case big-tech bank: DS, ML, SWE and graduate admission, each with a real data trap.",
+  "description": "Metric moves, A/B design, causal confounds, SQL and Python inside a real browser sandbox, ranking and LLM system design, and graduate-level research defence. These are the cases the engine was built on; they keep their four calibrated rubrics and their thirteen-per-lane structure so historical sessions and reports never resolve to a different standard.",
+  "tools_enabled": [
+    "sql",
+    "python",
+    "whiteboard",
+    "voice",
+    "agentic_copilot"
+  ],
+  "rubricIds": [
+    "ds-strategy",
+    "ml-ai-systems",
+    "quant-stats",
+    "swe-grad"
+  ],
+  "defaultTrack": "ds-strategy",
+  "launchCase": "ds-attribution-simpson",
+  "outcomes": [
+    "Diagnose a metric movement before proposing a fix",
+    "Write the query that settles the question, in the browser",
+    "Audit an AI copilot's answer instead of shipping it"
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "id": "bs-packaging-price-migration",
+  "slug": "bs-packaging-price-migration",
+  "version": "1.0.0",
+  "track": "ds-strategy",
+  "domain": "business-strategy",
+  "packId": "business-strategy",
+  "title": "Price increase modelled on stated intent",
+  "company_style": "Stripe-style",
+  "difficulty": "Staff",
+  "skills": [
+    "pricing",
+    "elasticity",
+    "cohort analysis",
+    "packaging"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A B2B SaaS company moves from flat per-seat pricing to seat-plus-usage. Finance models 4% logo churn and 18% expansion from a 312-response survey that asked customers whether they would accept a 20% increase. Six weeks after launch the mid-market cohort is renegotiating and admins are capping usage to avoid overage.",
+    "dataSummary": "Cohort table of accounts, MRR, seats, usage units, trailing churn and discount depth. The survey sampled 312 of 4,180 accounts and over-weighted enterprise by 3.1x; realised churn in the first two billing cycles is 9.4% in mid-market against the modelled 4%.",
+    "schema": [
+      "account_cohorts(cohort, accounts, mrr_usd, seats, usage_units, churn_12m, discount_pct)",
+      "billing_cycles(cycle, cohort, upgraded, downgraded, churned, overage_capped)",
+      "survey_responses(segment, responses, invited, accept_20pct_pct)"
+    ],
+    "trap": "Stated intent is not price elasticity: the survey is self-selected and mis-weighted, and expansion is double counted because accounts being migrated onto usage tiers are also credited with an uplift."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Rebuild the revenue bridge for the first two billing cycles and separate price, mix and churn effects.",
+      "why": "Tests whether the candidate can decompose a miss instead of restating it."
+    },
+    {
+      "id": "q2",
+      "prompt": "What does the survey actually measure, and what would you run instead before a second price move?",
+      "why": "Forces a distinction between stated intent and revealed behaviour."
+    },
+    {
+      "id": "q3",
+      "prompt": "Recommend whether to hold, soften or reverse the change for mid-market, with the number that decides it.",
+      "why": "Checks that the analysis ends in a decision rule."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "business-strategy",
+  "evidenceExpectations": [
+    "Names the survey's selection and weighting problems",
+    "Decomposes the miss into price, mix and churn",
+    "Proposes a behavioural test with a decision threshold"
+  ],
+  "bilingual": {
+    "en": "The interviewer is the CFO who approved the model and now has two billing cycles of contrary data.",
+    "zh": "面试官是批准了模型、如今手里有两个账期反向数据的 CFO。"
+  },
+  "tables": [
+    {
+      "name": "account_cohorts",
+      "description": "按客群拆分的账户数、MRR、席位与用量，以及折扣深度和历史流失。",
+      "columns": [
+        {
+          "name": "cohort",
+          "type": "string"
+        },
+        {
+          "name": "accounts",
+          "type": "int"
+        },
+        {
+          "name": "mrr_usd",
+          "type": "float"
+        },
+        {
+          "name": "seats",
+          "type": "int"
+        },
+        {
+          "name": "usage_units",
+          "type": "int"
+        },
+        {
+          "name": "churn_12m",
+          "type": "float"
+        },
+        {
+          "name": "discount_pct",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "cohort": "self_serve",
+          "accounts": 1840,
+          "mrr_usd": 96000,
+          "seats": 3680,
+          "usage_units": 184000,
+          "churn_12m": 0.212,
+          "discount_pct": 0.0
+        },
+        {
+          "cohort": "self_serve",
+          "accounts": 1790,
+          "mrr_usd": 99400,
+          "seats": 3580,
+          "usage_units": 191000,
+          "churn_12m": 0.208,
+          "discount_pct": 0.0
+        },
+        {
+          "cohort": "smb",
+          "accounts": 920,
+          "mrr_usd": 184000,
+          "seats": 5520,
+          "usage_units": 276000,
+          "churn_12m": 0.141,
+          "discount_pct": 0.04
+        },
+        {
+          "cohort": "smb",
+          "accounts": 905,
+          "mrr_usd": 187600,
+          "seats": 5430,
+          "usage_units": 281000,
+          "churn_12m": 0.139,
+          "discount_pct": 0.04
+        },
+        {
+          "cohort": "mid_market",
+          "accounts": 610,
+          "mrr_usd": 488000,
+          "seats": 9760,
+          "usage_units": 610000,
+          "churn_12m": 0.087,
+          "discount_pct": 0.11
+        },
+        {
+          "cohort": "mid_market",
+          "accounts": 596,
+          "mrr_usd": 502300,
+          "seats": 9536,
+          "usage_units": 604000,
+          "churn_12m": 0.094,
+          "discount_pct": 0.13
+        },
+        {
+          "cohort": "enterprise",
+          "accounts": 210,
+          "mrr_usd": 1260000,
+          "seats": 16800,
+          "usage_units": 2520000,
+          "churn_12m": 0.041,
+          "discount_pct": 0.18
+        },
+        {
+          "cohort": "enterprise",
+          "accounts": 208,
+          "mrr_usd": 1294000,
+          "seats": 16640,
+          "usage_units": 2604000,
+          "churn_12m": 0.039,
+          "discount_pct": 0.19
+        },
+        {
+          "cohort": "public_sector",
+          "accounts": 96,
+          "mrr_usd": 142000,
+          "seats": 2880,
+          "usage_units": 168000,
+          "churn_12m": 0.062,
+          "discount_pct": 0.22
+        },
+        {
+          "cohort": "public_sector",
+          "accounts": 95,
+          "mrr_usd": 145500,
+          "seats": 2850,
+          "usage_units": 171000,
+          "churn_12m": 0.061,
+          "discount_pct": 0.22
+        }
+      ],
+      "metricNote": "口径：折扣深度按 MRR 加权；问卷样本 312/4180，企业段被高权重 3.1 倍，不能当作客群弹性。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-bs-stated-intent",
+    "kind": "elasticity",
+    "labelZh": "陈述偏好 / 加权错位",
+    "code": "churn = 0.04      # survey: 96% would accept a 20% increase\nexpansion = 0.18  # usage tier uplift\nnet = base_mrr * (1 - churn + expansion)\nprint(f\"net new MRR {net:,.0f}\")\n",
+    "summary": "问卷 96% 接受涨价，按 4% 流失、18% 扩张，净 MRR 增长 14%，可以直接全量推行。",
+    "handwave": "300 多份样本已经足够，客户自己说能接受就是能接受。",
+    "flawZh": "问卷问的是意图，不是行为：312 份样本自选且企业段被高权重 3.1 倍，4% 这个数字没有任何客群弹性依据。更严重的是 18% 扩张与迁移到用量层级重复计算——同一批账户既被记了升级又被记了扩张。两个账期后中端市场实际流失 9.4%。",
+    "fixSignals": [
+      "(behav|行为|revealed|实际|elasticity)"
+    ],
+    "probeZh": "问卷问的是「你会接受吗」，你观测到的是「你续费了吗」——这两个数在哪个客群上分叉最大？"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "按客群拆出价格、结构（mix）与流失三项对 MRR 的贡献，输出一张对账表。",
+    "starter": "def revenue_bridge(before, after):\n    # before/after: list of dicts with cohort, accounts, mrr_usd, churn_12m\n    # return price / mix / churn contribution per cohort\n    return {}\n",
+    "checks": [
+      {
+        "id": "cohort",
+        "label": "按客群拆分",
+        "pattern": "cohort|groupby",
+        "hint": "混合口径会掩盖中端市场的恶化。"
+      },
+      {
+        "id": "three-effects",
+        "label": "至少拆出三项效应",
+        "pattern": "price|mix|churn",
+        "hint": "价格、结构、流失必须分开。"
+      },
+      {
+        "id": "reconcile",
+        "label": "与总 MRR 对账",
+        "pattern": "sum|total|check",
+        "hint": "三项之和要能回到总变化。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Pricing Strategy Interview Case: When a Survey Says Customers Accept a 20% Increase",
+    "description": "A B2B pricing case on stated intent versus price elasticity, mis-weighted survey samples and an expansion number that double counts the migration itself.",
+    "dimensions": [
+      "Customer evidence",
+      "Metric integrity",
+      "Cohort economics",
+      "Decision rule"
+    ],
+    "pitfalls": [
+      {
+        "name": "Treating survey intent as elasticity",
+        "detail": "A self-selected 312-account sample that over-weights enterprise cannot estimate churn for mid-market, where the price change bites hardest."
+      },
+      {
+        "name": "Double counting expansion",
+        "detail": "Crediting an uplift to accounts that are also being migrated onto usage tiers counts the same revenue twice."
+      },
+      {
+        "name": "No decision threshold",
+        "detail": "Without a pre-committed churn level that would trigger a rollback, the first two billing cycles become an argument instead of a reading."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Rebuild the bridge by cohort with price, mix and churn separated, then replace the survey with a behavioural test: a holdout of mid-market accounts on the old contract, read at one renewal cycle. The decision rule is stated before the test runs, so the result cannot be reinterpreted afterwards.",
+    "signals": [
+      "Separates stated intent from revealed behaviour",
+      "Decomposes the miss into three effects",
+      "Pre-commits to the churn level that triggers a rollback"
+    ],
+    "rewrite": "\"The survey tells me who answered, not what they will pay. The 18% expansion is the migration counted twice, and mid-market churn is already 9.4% against a modelled 4%. I would hold the mid-market cohort on the old contract as a control, read one renewal cycle, and roll back if churn stays above 7%.\""
+  }
+}

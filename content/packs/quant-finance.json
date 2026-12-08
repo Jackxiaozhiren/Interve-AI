@@ -1,0 +1,26 @@
+{
+  "id": "quant-finance",
+  "version": "1.0.0",
+  "domain": "quant-finance",
+  "name": "Quant & Finance",
+  "nameZh": "量化金融与风控",
+  "tagline": "Risk, execution and credit: model the number, then defend it in front of a committee.",
+  "description": "Three pressure-tested finance scenarios: expected shortfall when the hedge is the only liquid leg, alpha that lives in an overnight gap the book cannot trade, and an IFRS 9 provision frozen on a through-the-cycle calibration. Each one requires a Python model in the sandbox, an explicit cost or accounting basis, and a limit or disclosure someone can act on.",
+  "tools_enabled": [
+    "python",
+    "sql",
+    "whiteboard",
+    "voice",
+    "agentic_copilot"
+  ],
+  "rubricIds": [
+    "quant-finance"
+  ],
+  "defaultTrack": "quant-stats",
+  "launchCase": "qf-cvar-hedge-unwind",
+  "outcomes": [
+    "Price a risk number leg by leg instead of netting it",
+    "Separate gross alpha from the cost stack that removes it",
+    "State the measurement basis behind every credit input"
+  ]
+}

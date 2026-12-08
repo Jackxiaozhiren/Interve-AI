@@ -1,0 +1,245 @@
+{
+  "id": "rd-underpowered-significance",
+  "slug": "rd-underpowered-significance",
+  "version": "1.0.0",
+  "track": "swe-grad",
+  "domain": "research-defense",
+  "packId": "research-defense",
+  "title": "Significance from six looks at eighteen subjects",
+  "company_style": "Grad-Admission",
+  "difficulty": "Senior",
+  "skills": [
+    "statistical power",
+    "multiple comparisons",
+    "confidence intervals",
+    "peer review"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A defence candidate reports p = 0.026 on one of six outcome metrics with eighteen subjects per arm and concludes the intervention works. There is no confidence interval and no multiplicity correction, and the metric that moved was added after a pilot.",
+    "dataSummary": "Arm-level summary of n, mean and standard deviation per metric. At 80% power the minimum detectable effect is 7.5 points; the observed difference is 6.2 points, and the Bonferroni threshold across six metrics is 0.0083.",
+    "schema": [
+      "study_arms(metric, arm, n, mean, sd)",
+      "metric_registry(metric, pre_registered, added_after_pilot, primary)",
+      "power_analysis(metric, sd, n_per_arm, mde_80pct, achieved_power)"
+    ],
+    "trap": "The study is underpowered for the effect it claims: six metrics, a metric added after a pilot, no multiplicity correction, and an observed effect below the minimum detectable effect the design could support."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Compute the minimum detectable effect and say what it implies about the observed 6.2 points.",
+      "why": "Tests whether power is treated as a design property, not a post-hoc excuse."
+    },
+    {
+      "id": "q2",
+      "prompt": "Correct for the six metrics and report what is left of the finding.",
+      "why": "Forces a concrete multiplicity calculation."
+    },
+    {
+      "id": "q3",
+      "prompt": "Rewrite the conclusion and the next study's design in two sentences.",
+      "why": "Checks that the critique converts into a revision."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "research-defense",
+  "evidenceExpectations": [
+    "Computes or states the minimum detectable effect",
+    "Applies a multiplicity correction to the six metrics",
+    "Revises the conclusion to a hypothesis for the next study"
+  ],
+  "bilingual": {
+    "en": "The interviewer is the examiner who asks for the effect size and the interval, and then for the power calculation behind them.",
+    "zh": "面试官是答辩考官，先要效应量与区间，再要区间背后的功效计算。"
+  },
+  "tables": [
+    {
+      "name": "study_arms",
+      "description": "两个臂的均值与标准差；n=18/臂，sd 约 8 分。",
+      "columns": [
+        {
+          "name": "metric",
+          "type": "string"
+        },
+        {
+          "name": "arm",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "mean",
+          "type": "float"
+        },
+        {
+          "name": "sd",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "metric": "post_test_score",
+          "arm": "control",
+          "n": 18,
+          "mean": 62.4,
+          "sd": 8.1
+        },
+        {
+          "metric": "post_test_score",
+          "arm": "treatment",
+          "n": 18,
+          "mean": 68.6,
+          "sd": 7.9
+        },
+        {
+          "metric": "retention_7d",
+          "arm": "control",
+          "n": 18,
+          "mean": 0.41,
+          "sd": 0.19
+        },
+        {
+          "metric": "retention_7d",
+          "arm": "treatment",
+          "n": 18,
+          "mean": 0.47,
+          "sd": 0.21
+        },
+        {
+          "metric": "time_on_task",
+          "arm": "control",
+          "n": 18,
+          "mean": 22.8,
+          "sd": 6.4
+        },
+        {
+          "metric": "time_on_task",
+          "arm": "treatment",
+          "n": 18,
+          "mean": 24.1,
+          "sd": 6.9
+        },
+        {
+          "metric": "self_efficacy",
+          "arm": "control",
+          "n": 18,
+          "mean": 3.42,
+          "sd": 0.71
+        },
+        {
+          "metric": "self_efficacy",
+          "arm": "treatment",
+          "n": 18,
+          "mean": 3.58,
+          "sd": 0.68
+        },
+        {
+          "metric": "help_seeking",
+          "arm": "control",
+          "n": 18,
+          "mean": 1.92,
+          "sd": 0.84
+        },
+        {
+          "metric": "help_seeking",
+          "arm": "treatment",
+          "n": 18,
+          "mean": 2.06,
+          "sd": 0.88
+        },
+        {
+          "metric": "satisfaction",
+          "arm": "control",
+          "n": 18,
+          "mean": 4.12,
+          "sd": 0.63
+        },
+        {
+          "metric": "satisfaction",
+          "arm": "treatment",
+          "n": 18,
+          "mean": 4.21,
+          "sd": 0.66
+        }
+      ],
+      "metricNote": "口径：post_test_score 的观测差为 6.2，se≈2.67，95% CI 约 (0.6, 11.8)；六项检验的 Bonferroni 阈值为 0.0083。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-rd-p-hacking",
+    "kind": "power",
+    "labelZh": "功效不足 / 多重比较",
+    "code": "from scipy import stats\nt, p = stats.ttest_ind(treatment, control)\nprint(f\"p = {p:.3f}, significant at 0.05\")\n",
+    "summary": "p = 0.026 < 0.05，干预显著有效，可以写进结论。",
+    "handwave": "0.05 是通用显著性阈值，样本量小只是保守，不影响结论方向。",
+    "flawZh": "n=18/臂、sd≈8 时，80% 功效下的最小可检测效应约 7.5 分，而观测差只有 6.2 分——这个设计根本检不出它声称的效应，显著的 p 是赢家诅咒的产物。六项指标同时检验，Bonferroni 阈值 0.0083、BH-FDR 校正后 q≈0.156，均不显著；而且变动的那项指标是试点之后才加入的，属于事后选指标。",
+    "fixSignals": [
+      "(power|功效|mde|最小可检测)"
+    ],
+    "probeZh": "这个设计在 80% 功效下能检出多大的效应？六项指标一起看，校正后的阈值是多少？"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "计算两组均值差的 95% 置信区间与最小可检测效应，并输出六项指标的校正结论。",
+    "starter": "def power_check(rows, n_metrics=6):\n    # rows: metric, arm, n, mean, sd\n    return {}\n",
+    "checks": [
+      {
+        "id": "ci",
+        "label": "给出置信区间",
+        "pattern": "ci|interval|1\\.96|se",
+        "hint": "只报 p 值等于没报效应量。"
+      },
+      {
+        "id": "mde",
+        "label": "计算最小可检测效应",
+        "pattern": "mde|power|2\\.8",
+        "hint": "功效是设计属性，不是事后解释。"
+      },
+      {
+        "id": "multiplicity",
+        "label": "对六项指标做校正",
+        "pattern": "bonferroni|fdr|n_metrics|0\\.05\\s*/",
+        "hint": "六次检验需要多重比较校正。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Thesis Defence Question: p = 0.026 From Six Metrics and Eighteen Subjects",
+    "description": "A research defence case on statistical power, the minimum detectable effect, multiplicity correction and a metric added after the pilot.",
+    "dimensions": [
+      "Statistical inference",
+      "Power",
+      "Multiplicity",
+      "Revision"
+    ],
+    "pitfalls": [
+      {
+        "name": "Reporting p without an interval",
+        "detail": "A p-value alone hides the size of the effect and whether the design could have detected it at all."
+      },
+      {
+        "name": "Six metrics, one threshold",
+        "detail": "Six tests at 0.05 give roughly a one-in-four chance of a false positive; Bonferroni sets the bar at 0.0083 and the finding does not clear it."
+      },
+      {
+        "name": "A metric added after the pilot",
+        "detail": "Choosing the outcome after seeing pilot data converts an exploratory result into a confirmatory claim it cannot support."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Report the effect with its interval, compute the minimum detectable effect for the design, then correct across the six metrics. The honest conclusion is that the study is a promising pilot: the observed difference is below what the design was powered to detect, and the corrected test is not significant.",
+    "signals": [
+      "States the minimum detectable effect before interpreting p",
+      "Applies a multiplicity correction and reports it",
+      "Downgrades the conclusion to a pilot hypothesis"
+    ],
+    "rewrite": "\"The difference is 6.2 points with a 95% interval of 0.6 to 11.8. At eighteen per arm the design only detects 7.5 points at 80% power, so this is a lucky draw rather than a demonstrated effect. Across six metrics the Bonferroni threshold is 0.0083 and the finding does not clear it. I would report this as a pilot and power the next study at 7.5 points.\""
+  }
+}

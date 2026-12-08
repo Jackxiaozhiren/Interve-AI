@@ -1,0 +1,145 @@
+{
+  "id": "quant-finance",
+  "version": "2.1.0",
+  "track": "quant-finance",
+  "name": "Quant & Finance (calibrated)",
+  "nameZh": "量化金融与风控（校准版）",
+  "dimensions": [
+    {
+      "id": "risk_decomposition",
+      "name": "Risk decomposition",
+      "nameZh": "风险拆解",
+      "weight": 0.35,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Net only",
+          "description": "Reports a single net risk number with no leg or factor breakdown."
+        },
+        {
+          "level": 2,
+          "label": "Named legs",
+          "description": "Names the legs but assumes they can be exited together."
+        },
+        {
+          "level": 3,
+          "label": "Leg-aware",
+          "description": "Sizes each leg's exit horizon and prices the unwind separately."
+        },
+        {
+          "level": 4,
+          "label": "Stress-consistent",
+          "description": "Recomputes correlation and margin calls inside a stress window."
+        },
+        {
+          "level": 5,
+          "label": "Limit-setting",
+          "description": "Turns the stressed loss into a position or liquidity limit with a trigger."
+        }
+      ],
+      "abstentionPrompt": "Ask which leg is illiquid, how long it takes to exit, and what the hedge costs to unwind."
+    },
+    {
+      "id": "execution_realism",
+      "name": "Execution realism",
+      "nameZh": "执行真实性",
+      "weight": 0.3,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Gross",
+          "description": "Quotes gross performance with no cost stack."
+        },
+        {
+          "level": 2,
+          "label": "Named costs",
+          "description": "Mentions fees without quantifying spread, impact or borrow."
+        },
+        {
+          "level": 3,
+          "label": "Costed",
+          "description": "Reports net performance after spread, impact and financing at the traded size."
+        },
+        {
+          "level": 4,
+          "label": "Capacity-aware",
+          "description": "States the size at which impact doubles and how the signal decays."
+        },
+        {
+          "level": 5,
+          "label": "Falsifiable",
+          "description": "Defines the live observation that would retire the strategy."
+        }
+      ],
+      "abstentionPrompt": "Ask at what price and size the trade was executed, and which costs are missing."
+    },
+    {
+      "id": "accounting_semantics",
+      "name": "Accounting semantics",
+      "nameZh": "会计口径",
+      "weight": 0.2,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Label only",
+          "description": "Uses PD, LGD or ECL without stating the measurement basis."
+        },
+        {
+          "level": 2,
+          "label": "Mixed basis",
+          "description": "Mixes through-the-cycle and point-in-time quantities in one number."
+        },
+        {
+          "level": 3,
+          "label": "Separated",
+          "description": "States the basis of each input and the discount rate used."
+        },
+        {
+          "level": 4,
+          "label": "Migration-aware",
+          "description": "Models stage migration and the mix shift explicitly."
+        },
+        {
+          "level": 5,
+          "label": "Auditable",
+          "description": "Reconciles the model output to the reported balance and a sensitivity band."
+        }
+      ],
+      "abstentionPrompt": "Ask whether each input is point-in-time or through-the-cycle, and what discount rate was applied."
+    },
+    {
+      "id": "decision_quality",
+      "name": "Decision quality",
+      "nameZh": "决策质量",
+      "weight": 0.15,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Verdict",
+          "description": "Gives a recommendation with no stated threshold."
+        },
+        {
+          "level": 2,
+          "label": "Threshold",
+          "description": "States a threshold but not what would change it."
+        },
+        {
+          "level": 3,
+          "label": "Trade-off",
+          "description": "Names the trade-off between risk budget and expected return."
+        },
+        {
+          "level": 4,
+          "label": "Pre-committed",
+          "description": "Pre-commits to an action and a review cadence."
+        },
+        {
+          "level": 5,
+          "label": "Governed",
+          "description": "Defines escalation, limits and the evidence pack for a committee."
+        }
+      ],
+      "abstentionPrompt": "Ask what decision the analysis changes and who owns the limit."
+    }
+  ]
+}

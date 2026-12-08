@@ -1,21 +1,45 @@
 import { describe, expect, it } from "vitest";
-import { CASES, caseBySlug, casesForTrack, primaryCaseForTrack } from "@/lib/case-bank";
+import { CASES, caseBySlug, casesForDomain, casesForTrack, domainOf, primaryCaseForTrack } from "@/lib/case-bank";
+import { trapForCase } from "@/lib/agentic/traps";
 import { DimensionSchema } from "@/ai/evaluation-contract";
 import { RUBRICS } from "@/ai/rubrics";
 import { buildEvaluationUserPrompt } from "@/ai/prompts/evaluation";
 import { INTERVIEW_TRACKS } from "@/ai/interview/types";
 
 describe("the open case bank", () => {
-  it("ships thirteen benchmark cases per vertical track", () => {
-    expect(CASES).toHaveLength(52);
+  it("keeps the original thirteen cases per vertical track inside tech-data", () => {
+    // The original 52 are the asset this rewrite must not damage. The rule is
+    // scoped to the tech-data bucket so a new domain can grow independently.
+    const original = CASES.filter((c) => domainOf(c) === "tech-data");
+    expect(original).toHaveLength(52);
     for (const track of INTERVIEW_TRACKS) {
-      expect(casesForTrack(track.id), track.id).toHaveLength(13);
+      expect(casesForTrack(track.id).filter((c) => domainOf(c) === "tech-data"), track.id).toHaveLength(13);
       expect(primaryCaseForTrack(track.id).rubricId).toBe(track.id);
     }
   });
 
+  it("ships three cross-domain scenarios per new scenario pack", () => {
+    expect(CASES).toHaveLength(61);
+    for (const domain of ["quant-finance", "business-strategy", "research-defense"] as const) {
+      expect(casesForDomain(domain), domain).toHaveLength(3);
+      for (const item of casesForDomain(domain)) {
+        expect(item.packId, item.id).toBe(domain);
+        expect(item.rubricId, item.id).toBe(domain);
+        expect(item.tables?.length, item.id).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("gives every scenario-pack case a curated copilot trap", () => {
+    for (const item of CASES.filter((c) => domainOf(c) !== "tech-data")) {
+      const trap = trapForCase(item.id);
+      expect(trap?.trapId, item.id).toBe(item.copilotTrap?.trapId);
+      expect(trap?.fixSignals.length, item.id).toBeGreaterThan(0);
+    }
+  });
+
   it("keeps unique slugs and SEO-safe public previews", () => {
-    expect(new Set(CASES.map((c) => c.slug)).size).toBe(52);
+    expect(new Set(CASES.map((c) => c.slug)).size).toBe(61);
     for (const c of CASES) {
       expect(caseBySlug(c.slug)?.id, c.slug).toBe(c.id);
       expect(c.seo.description.length, c.id).toBeGreaterThanOrEqual(100);

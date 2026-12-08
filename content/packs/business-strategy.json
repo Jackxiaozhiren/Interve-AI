@@ -1,0 +1,26 @@
+{
+  "id": "business-strategy",
+  "version": "1.0.0",
+  "domain": "business-strategy",
+  "name": "Business & Consulting",
+  "nameZh": "商业与咨询",
+  "tagline": "Pricing, growth and marketplace cases where the metric definition decides the answer.",
+  "description": "A pricing migration modelled on survey intent, a blended CAC that stays flat while the only scalable channel dies, and a take-rate increase measured on a gross base that includes refunds. Each case ships a real cohort table you can query in DuckDB-Wasm and a decision rule the candidate has to pre-commit to.",
+  "tools_enabled": [
+    "sql",
+    "python",
+    "whiteboard",
+    "voice",
+    "agentic_copilot"
+  ],
+  "rubricIds": [
+    "business-strategy"
+  ],
+  "defaultTrack": "ds-strategy",
+  "launchCase": "bs-packaging-price-migration",
+  "outcomes": [
+    "Reconcile a headline KPI to the base that pays",
+    "Separate mix effects from rate effects before deciding",
+    "Pre-commit to the threshold that triggers a rollback"
+  ]
+}

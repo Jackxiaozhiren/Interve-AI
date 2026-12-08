@@ -9,7 +9,9 @@
     "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
     "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
     "version": { "type": "string", "const": "1.0.0" },
-    "track": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
+    "track": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"], "description": "Scoring lane. Historical field: it selects the interview rubric and the onboarding route, so it stays stable even when a case joins a new domain pack." },
+    "domain": { "enum": ["tech-data", "quant-finance", "business-strategy", "research-defense"], "description": "Scenario pack this case belongs to. Optional for the original 52-case tech-data bank (the loader defaults it to tech-data); every case contributed after 2026-12 must state it." },
+    "packId": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Scenario pack id. Must equal `domain`; kept as a separate field so a future pack can narrow a domain without renaming the domain." },
     "title": { "type": "string", "minLength": 6, "maxLength": 160 },
     "company_style": { "enum": ["Meta-style", "Google-style", "Amazon-style", "Stripe-style", "OpenAI-style", "Quant-Fund-style", "Grad-Admission"] },
     "difficulty": { "enum": ["Mid", "Senior", "Staff"] },
@@ -84,7 +86,13 @@
         "tldraw": { "type": "boolean" }
       }
     },
-    "rubricId": { "enum": ["ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad"] },
+    "rubricId": {
+      "enum": [
+        "ds-strategy", "ml-ai-systems", "quant-stats", "swe-grad",
+        "quant-finance", "business-strategy", "research-defense"
+      ],
+      "description": "Either the case's `track` (the original four calibrated rubrics) or its `domain` (a domain pack rubric). Both are validated against content/rubrics."
+    },
     "evidenceExpectations": {
       "type": "array",
       "items": { "type": "string", "minLength": 10 },
@@ -137,6 +145,23 @@
         }
       }
     },
+    "copilotTrap": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Declarative in-room Copilot trap. Content-defined so a scenario pack can ship its own interference without touching product code; src/lib/agentic/traps.ts gives these precedence over the built-in bank.",
+      "required": ["trapId", "kind", "labelZh", "code", "summary", "handwave", "flawZh", "fixSignals", "probeZh"],
+      "properties": {
+        "trapId": { "type": "string", "pattern": "^trap-[a-z0-9-]+$" },
+        "kind": { "$ref": "#/$defs/trapKind" },
+        "labelZh": { "type": "string", "minLength": 6 },
+        "code": { "type": "string", "minLength": 20 },
+        "summary": { "type": "string", "minLength": 20 },
+        "handwave": { "type": "string", "minLength": 10 },
+        "flawZh": { "type": "string", "minLength": 40 },
+        "fixSignals": { "type": "array", "items": { "type": "string", "minLength": 2 }, "minItems": 1 },
+        "probeZh": { "type": "string", "minLength": 10 }
+      }
+    },
     "codeChallenge": {
       "type": "object",
       "additionalProperties": false,
@@ -173,6 +198,17 @@
           }
         }
       }
+    }
+  },
+  "$defs": {
+    "trapKind": {
+      "enum": [
+        "simpson", "grain", "window", "leakage", "calibration", "base_rate",
+        "multiple_testing", "survivorship", "optional_stopping", "guardrail",
+        "tail_risk", "confounding", "liquidity", "execution_cost",
+        "point_in_time", "elasticity", "denominator", "ablation",
+        "contamination", "power"
+      ]
     }
   }
 }

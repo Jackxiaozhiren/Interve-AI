@@ -1,0 +1,145 @@
+{
+  "id": "business-strategy",
+  "version": "2.1.0",
+  "track": "business-strategy",
+  "name": "Business & Strategy (calibrated)",
+  "nameZh": "商业与战略（校准版）",
+  "dimensions": [
+    {
+      "id": "metric_integrity",
+      "name": "Metric integrity",
+      "nameZh": "指标完整性",
+      "weight": 0.3,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Headline only",
+          "description": "Quotes a KPI without its definition or denominator."
+        },
+        {
+          "level": 2,
+          "label": "Ambiguous",
+          "description": "Defines the numerator but leaves the base and exclusions implicit."
+        },
+        {
+          "level": 3,
+          "label": "Defined",
+          "description": "States numerator, denominator and exclusions, and reconciles to reported numbers."
+        },
+        {
+          "level": 4,
+          "label": "Decomposed",
+          "description": "Splits the metric into mix and rate effects before drawing a conclusion."
+        },
+        {
+          "level": 5,
+          "label": "Audited",
+          "description": "Shows the instrumentation or contract change that could move the metric without behaviour."
+        }
+      ],
+      "abstentionPrompt": "Ask what the denominator is, what was excluded, and whether the instrumentation changed."
+    },
+    {
+      "id": "causal_discipline",
+      "name": "Causal discipline",
+      "nameZh": "因果纪律",
+      "weight": 0.3,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Correlation",
+          "description": "Reads a before/after movement as the effect of the change."
+        },
+        {
+          "level": 2,
+          "label": "Plausible story",
+          "description": "Offers a mechanism but no comparison group."
+        },
+        {
+          "level": 3,
+          "label": "Comparison",
+          "description": "Names a control, holdout or pre-trend check."
+        },
+        {
+          "level": 4,
+          "label": "Identified",
+          "description": "States the identifying assumption and what would violate it."
+        },
+        {
+          "level": 5,
+          "label": "Decision-grade",
+          "description": "Sizes the decision under uncertainty and pre-commits to the readout."
+        }
+      ],
+      "abstentionPrompt": "Ask what the comparison group is and which assumption identifies the effect."
+    },
+    {
+      "id": "customer_evidence",
+      "name": "Customer evidence",
+      "nameZh": "客户证据",
+      "weight": 0.2,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Assertion",
+          "description": "Speaks for customers without evidence."
+        },
+        {
+          "level": 2,
+          "label": "Survey",
+          "description": "Cites stated intent as if it were behaviour."
+        },
+        {
+          "level": 3,
+          "label": "Behavioural",
+          "description": "Uses revealed preference, contract data or a live test."
+        },
+        {
+          "level": 4,
+          "label": "Segmented",
+          "description": "Separates segments and checks whether the sample represents them."
+        },
+        {
+          "level": 5,
+          "label": "Falsifiable",
+          "description": "Names the observation that would prove the segmentation wrong."
+        }
+      ],
+      "abstentionPrompt": "Ask whether the evidence is stated intent or observed behaviour, and how the sample was weighted."
+    },
+    {
+      "id": "economics",
+      "name": "Unit economics",
+      "nameZh": "单位经济",
+      "weight": 0.2,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Revenue only",
+          "description": "Talks revenue with no margin, payback or cost to serve."
+        },
+        {
+          "level": 2,
+          "label": "Partial",
+          "description": "Computes payback on gross margin and ignores support or implementation cost."
+        },
+        {
+          "level": 3,
+          "label": "Full",
+          "description": "Includes cost to serve, implementation lag and discount depth."
+        },
+        {
+          "level": 4,
+          "label": "Cohort",
+          "description": "Reports payback by cohort and separates expansion from new logos."
+        },
+        {
+          "level": 5,
+          "label": "Portfolio",
+          "description": "Allocates a fixed budget across channels on marginal payback."
+        }
+      ],
+      "abstentionPrompt": "Ask what costs are excluded from payback and whether it is blended or marginal."
+    }
+  ]
+}

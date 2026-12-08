@@ -7,10 +7,10 @@ import { generateMetadata, generateStaticParams } from "@/app/cases/[slug]/page"
 import { metadata as indexMetadata } from "@/app/cases/page";
 
 describe("programmatic case-bank SEO", () => {
-  it("statically generates all 52 slugs exactly once", () => {
+  it("statically generates all 61 slugs exactly once", () => {
     const params = generateStaticParams();
-    expect(params).toHaveLength(52);
-    expect(new Set(params.map((p) => p.slug)).size).toBe(52);
+    expect(params).toHaveLength(61);
+    expect(new Set(params.map((p) => p.slug)).size).toBe(61);
     expect(params.map((p) => p.slug).sort()).toEqual(CASES.map((c) => c.slug).sort());
   });
 
@@ -28,10 +28,12 @@ describe("programmatic case-bank SEO", () => {
 
   it("publishes the home, demo, index and all case URLs in the sitemap", () => {
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls).toHaveLength(55);
+    // home + demo + cases + benchmarks + one URL per case
+    expect(urls).toHaveLength(65);
     expect(urls).toContain(`${SITE_URL}/`);
     expect(urls).toContain(`${SITE_URL}/demo`);
     expect(urls).toContain(`${SITE_URL}/cases`);
+    expect(urls).toContain(`${SITE_URL}/benchmarks`);
     for (const item of CASES) expect(urls).toContain(`${SITE_URL}/cases/${item.slug}`);
     // A gated page advertised in a sitemap is a broken promise.
     expect(urls.some((u) => /\/dashboard|\/api\/|\/setup|\/interview/.test(u))).toBe(false);

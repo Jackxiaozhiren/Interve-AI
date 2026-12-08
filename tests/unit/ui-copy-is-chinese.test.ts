@@ -105,6 +105,11 @@ const PENDING: string[] = [
   // itself is authored in content/cases and stays bilingual.
   "src/app/cases/page.tsx",
   "src/app/cases/[slug]/page.tsx",
+  // Public benchmark surface (2026-12-07): the protocol, taxonomy and metric
+  // names (trap_catch_rate, blind_copy_rate) are the published contract, and
+  // translating a metric id would break reproducibility. Chinese summary lives
+  // in the taxonomy's labelZh, authored in content/benchmarks.
+  "src/app/benchmarks/page.tsx",
 ];
 
 const CJK = /[\u4e00-\u9fff]/;

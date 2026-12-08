@@ -1,0 +1,250 @@
+{
+  "id": "qf-cvar-hedge-unwind",
+  "slug": "qf-cvar-hedge-unwind",
+  "version": "1.0.0",
+  "track": "quant-stats",
+  "domain": "quant-finance",
+  "packId": "quant-finance",
+  "title": "Expected shortfall that unwinds both legs on the same day",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Staff",
+  "skills": [
+    "CVaR",
+    "liquidity risk",
+    "hedge unwind",
+    "margin"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A market-neutral fund reports one-day 99% expected shortfall of 3.8% on a $620M book. The risk team computes ES on the net position and assumes the long basket and the short index-future hedge are liquidated on the same day. In the March stress the future was rolled at a 2.4% premium while the basket took nine sessions to exit.",
+    "dataSummary": "Leg-level panel for six sessions around the stress. Basket ADV is 4.1% of the position per day; the future is 0.3 days. Realised correlation between the legs moved from -0.82 in the calm window to +0.35 in the stress week, and the futures margin call peaked at $71M on day two.",
+    "schema": [
+      "pnl_legs(trade_date, leg, pnl_usd, notional_usd, adv_days)",
+      "margin_calls(trade_date, leg, call_usd, cash_available_usd)",
+      "stress_windows(window_id, start_date, end_date, trigger)"
+    ],
+    "trap": "Net-position ES hides a liquidity mismatch: the hedge is the liquid leg and the alpha book is not, so a margin call forces the illiquid leg to be sold into the drawdown while the hedge is unwound at a premium."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Rebuild the expected shortfall so each leg is charged its own exit cost, and state the number you would take to the risk committee.",
+      "why": "Tests whether the candidate abandons the net-position shortcut under pressure."
+    },
+    {
+      "id": "q2",
+      "prompt": "Which assumption breaks first in the stress, and which observation would have warned you three days earlier?",
+      "why": "Forces a monitorable early-warning signal rather than a post-hoc story."
+    },
+    {
+      "id": "q3",
+      "prompt": "Turn the nine-day exit horizon into a position limit and name the trigger that forces de-risking.",
+      "why": "Checks that the analysis ends in a limit rather than a narrative."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "quant-finance",
+  "evidenceExpectations": [
+    "Rejects net-position ES and prices each leg's exit separately",
+    "Quantifies the margin call as a forced-seller constraint",
+    "States a limit or trigger tied to the measured ADV"
+  ],
+  "bilingual": {
+    "en": "The interviewer asks the candidate to defend the number in front of a risk committee that has already seen the March margin call.",
+    "zh": "面试官要求候选人在已经看过三月保证金追缴的风险委员会面前，为这个数字辩护。"
+  },
+  "tables": [
+    {
+      "name": "pnl_legs",
+      "description": "逐腿损益、名义规模与按 ADV 计算的清仓天数（压力窗口前后各三日）。",
+      "columns": [
+        {
+          "name": "trade_date",
+          "type": "date",
+          "description": "交易日"
+        },
+        {
+          "name": "leg",
+          "type": "string",
+          "description": "long_basket 或 short_future"
+        },
+        {
+          "name": "pnl_usd",
+          "type": "float",
+          "description": "当日损益（美元）"
+        },
+        {
+          "name": "notional_usd",
+          "type": "float",
+          "description": "名义规模（美元）"
+        },
+        {
+          "name": "adv_days",
+          "type": "float",
+          "description": "按 ADV 计的清仓天数"
+        }
+      ],
+      "rows": [
+        {
+          "trade_date": "2026-03-02",
+          "leg": "long_basket",
+          "pnl_usd": -4100000,
+          "notional_usd": 412000000,
+          "adv_days": 8.6
+        },
+        {
+          "trade_date": "2026-03-02",
+          "leg": "short_future",
+          "pnl_usd": 2900000,
+          "notional_usd": 208000000,
+          "adv_days": 0.3
+        },
+        {
+          "trade_date": "2026-03-03",
+          "leg": "long_basket",
+          "pnl_usd": -11400000,
+          "notional_usd": 398000000,
+          "adv_days": 8.9
+        },
+        {
+          "trade_date": "2026-03-03",
+          "leg": "short_future",
+          "pnl_usd": 6100000,
+          "notional_usd": 208000000,
+          "adv_days": 0.3
+        },
+        {
+          "trade_date": "2026-03-04",
+          "leg": "long_basket",
+          "pnl_usd": -18700000,
+          "notional_usd": 379000000,
+          "adv_days": 9.2
+        },
+        {
+          "trade_date": "2026-03-04",
+          "leg": "short_future",
+          "pnl_usd": 2200000,
+          "notional_usd": 208000000,
+          "adv_days": 0.4
+        },
+        {
+          "trade_date": "2026-03-05",
+          "leg": "long_basket",
+          "pnl_usd": -9300000,
+          "notional_usd": 366000000,
+          "adv_days": 9.0
+        },
+        {
+          "trade_date": "2026-03-05",
+          "leg": "short_future",
+          "pnl_usd": -1400000,
+          "notional_usd": 208000000,
+          "adv_days": 0.4
+        },
+        {
+          "trade_date": "2026-03-06",
+          "leg": "long_basket",
+          "pnl_usd": 3800000,
+          "notional_usd": 371000000,
+          "adv_days": 8.4
+        },
+        {
+          "trade_date": "2026-03-06",
+          "leg": "short_future",
+          "pnl_usd": -2600000,
+          "notional_usd": 208000000,
+          "adv_days": 0.3
+        },
+        {
+          "trade_date": "2026-03-09",
+          "leg": "long_basket",
+          "pnl_usd": 1200000,
+          "notional_usd": 374000000,
+          "adv_days": 8.1
+        },
+        {
+          "trade_date": "2026-03-09",
+          "leg": "short_future",
+          "pnl_usd": -900000,
+          "notional_usd": 208000000,
+          "adv_days": 0.3
+        }
+      ],
+      "metricNote": "口径：net ES 用两条腿的净额，逐腿 ES 必须先按 adv_days 折算各自的退出成本，再合并。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-qf-net-es",
+    "kind": "liquidity",
+    "labelZh": "净头寸 ES / 流动性错配",
+    "code": "net_notional = long_notional - short_notional\nnet_pnl = pnl_long + pnl_short\nes_99 = np.percentile(net_pnl, 1)\nprint(f\"99% ES = {es_99:,.0f}，占净头寸 {abs(es_99)/net_notional:.2%}\")\n",
+    "summary": "净头寸 ES 是 3.8%，两条腿同日平仓，仍在 4.5% 的风险预算内，不需要调整。",
+    "handwave": "相关性长期为负，对冲有效，净头寸就是风险口径；adv_days 只是运营细节。",
+    "flawZh": "用净损益取分位数等于假设两条腿能同时以市价退出：多头篮子要 9 个交易日，期货腿 0.3 天，而且压力周相关性由 -0.82 翻到 +0.35。保证金追缴在第 2 天就来，实际被迫先卖流动性最差的腿，净头寸口径系统性低估尾部。",
+    "fixSignals": [
+      "(adv_days|逐腿|per.leg|流动性)"
+    ],
+    "probeZh": "两条腿各自要几天才能退出？保证金追缴发生在第几天，那时你被迫卖的是哪条腿？"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "按 leg 拆分，用 adv_days 折算每 1% 名义规模的退出成本，输出压力日组合层面的逐腿 ES。",
+    "starter": "def stressed_es(rows, confidence=0.99):\n    # rows: list of dicts with trade_date, leg, pnl_usd, notional_usd, adv_days\n    # charge each leg for its own exit horizon instead of netting first\n    return {}\n",
+    "checks": [
+      {
+        "id": "per-leg",
+        "label": "按 leg 分组而不是先净额",
+        "pattern": "groupby|leg|defaultdict",
+        "hint": "先净额就把流动性差异抹掉了。"
+      },
+      {
+        "id": "horizon",
+        "label": "把 adv_days 折进退出成本",
+        "pattern": "adv_days|horizon|days",
+        "hint": "清仓天数决定冲击成本，不是常数。"
+      },
+      {
+        "id": "quantile",
+        "label": "用分位数而不是均值",
+        "pattern": "percentile|quantile|sorted",
+        "hint": "ES 是尾部均值，起点是分位数。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Expected Shortfall Interview Question: Why Net-Position CVaR Misses the Hedge Unwind",
+    "description": "A staff-level quant risk case: rebuild 99% expected shortfall when the hedge is liquid, the alpha book needs nine days to exit, and a margin call arrives on day two.",
+    "dimensions": [
+      "Risk decomposition",
+      "Liquidity horizons",
+      "Margin constraints",
+      "Limit setting"
+    ],
+    "pitfalls": [
+      {
+        "name": "Netting before charging liquidity",
+        "detail": "A single net ES assumes both legs exit at the same price and the same time, which is exactly what a stress removes."
+      },
+      {
+        "name": "Trusting the calm-window correlation",
+        "detail": "The legs correlated -0.82 in calm and +0.35 in the stress week, so the hedge stops hedging when the margin call lands."
+      },
+      {
+        "name": "Reporting ES without a limit",
+        "detail": "A risk number nobody can act on is not a risk decision; the nine-day exit has to become a position cap and a trigger."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Report expected shortfall leg by leg: price the basket's nine-day exit at its own impact curve, price the future's roll premium, and add the margin call as a financing constraint that forces the illiquid leg to be sold first. Then convert the stressed number into a position cap and a trigger on the futures basis.",
+    "signals": [
+      "Rejects the net-position shortcut explicitly",
+      "Prices each leg's exit horizon with adv_days",
+      "Turns the stressed loss into a limit and a trigger"
+    ],
+    "rewrite": "\"Net-position ES of 3.8% assumes I can exit both legs at the same instant. I cannot: the future is a third of a day, the basket is nine. Charging each leg its own exit cost and adding the day-two margin call puts stressed ES near 6.1%, above the 4.5% budget. I would cap the basket at six days of ADV and set a trigger on the futures basis.\""
+  }
+}

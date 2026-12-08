@@ -1,0 +1,145 @@
+{
+  "id": "research-defense",
+  "version": "2.1.0",
+  "track": "research-defense",
+  "name": "Academic & Research Defense (calibrated)",
+  "nameZh": "学术答辩与科研评审（校准版）",
+  "dimensions": [
+    {
+      "id": "claim_scope",
+      "name": "Claim scope",
+      "nameZh": "结论边界",
+      "weight": 0.3,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Overclaim",
+          "description": "States a general conclusion from a single setting."
+        },
+        {
+          "level": 2,
+          "label": "Hedged vaguely",
+          "description": "Adds caveats without naming which claim they bound."
+        },
+        {
+          "level": 3,
+          "label": "Scoped",
+          "description": "States the population, setting and metric the claim covers."
+        },
+        {
+          "level": 4,
+          "label": "Bounded",
+          "description": "Separates what was shown from what is extrapolated."
+        },
+        {
+          "level": 5,
+          "label": "Falsifiable",
+          "description": "Names the result that would refute the central claim."
+        }
+      ],
+      "abstentionPrompt": "Ask which sentence in the abstract the evidence actually supports."
+    },
+    {
+      "id": "experimental_validity",
+      "name": "Experimental validity",
+      "nameZh": "实验效度",
+      "weight": 0.3,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Single run",
+          "description": "Reports one run or one seed with no variance."
+        },
+        {
+          "level": 2,
+          "label": "Unequal",
+          "description": "Compares configurations trained with different budgets."
+        },
+        {
+          "level": 3,
+          "label": "Controlled",
+          "description": "Matches budgets, reports seeds and separates tuning from evaluation."
+        },
+        {
+          "level": 4,
+          "label": "Pre-registered",
+          "description": "Fixes the evaluation protocol before the final runs."
+        },
+        {
+          "level": 5,
+          "label": "Audited",
+          "description": "Checks contamination, leakage and the selection path to the reported number."
+        }
+      ],
+      "abstentionPrompt": "Ask how many seeds, what budget each arm received, and how many configurations were evaluated on the test split."
+    },
+    {
+      "id": "statistical_inference",
+      "name": "Statistical inference",
+      "nameZh": "统计推断",
+      "weight": 0.25,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "P-value only",
+          "description": "Reports p < 0.05 with no effect size or interval."
+        },
+        {
+          "level": 2,
+          "label": "Effect size",
+          "description": "Reports a mean difference but no interval."
+        },
+        {
+          "level": 3,
+          "label": "Interval",
+          "description": "Reports a confidence interval and the test it comes from."
+        },
+        {
+          "level": 4,
+          "label": "Power-aware",
+          "description": "States the minimum detectable effect and the achieved power."
+        },
+        {
+          "level": 5,
+          "label": "Corrected",
+          "description": "Controls family-wise error or FDR across the reported metrics."
+        }
+      ],
+      "abstentionPrompt": "Ask for the interval, the minimum detectable effect and how many metrics were tested."
+    },
+    {
+      "id": "scholarly_response",
+      "name": "Scholarly response",
+      "nameZh": "学术应答",
+      "weight": 0.15,
+      "anchors": [
+        {
+          "level": 1,
+          "label": "Defensive",
+          "description": "Repeats the claim when challenged."
+        },
+        {
+          "level": 2,
+          "label": "Concedes",
+          "description": "Accepts the criticism without saying what changes."
+        },
+        {
+          "level": 3,
+          "label": "Engages",
+          "description": "Distinguishes what the critique invalidates from what it does not."
+        },
+        {
+          "level": 4,
+          "label": "Revises",
+          "description": "States a concrete revision to the claim, analysis or experiment."
+        },
+        {
+          "level": 5,
+          "label": "Plans",
+          "description": "Commits to the next experiment and the criterion it must meet."
+        }
+      ],
+      "abstentionPrompt": "Ask what specifically changes in the paper as a result of the critique."
+    }
+  ]
+}

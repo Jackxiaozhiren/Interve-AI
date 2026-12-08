@@ -1,0 +1,263 @@
+{
+  "id": "qf-ecl-stage-migration",
+  "slug": "qf-ecl-stage-migration",
+  "version": "1.0.0",
+  "track": "quant-stats",
+  "domain": "quant-finance",
+  "packId": "quant-finance",
+  "title": "Expected credit loss that freezes the rating mix",
+  "company_style": "Quant-Fund-style",
+  "difficulty": "Staff",
+  "skills": [
+    "IFRS 9",
+    "PD/LGD",
+    "stage migration",
+    "credit risk"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "A lender reports $41M of IFRS 9 expected credit loss. Probability of default comes from a through-the-cycle table calibrated on 2015-2019, while the portfolio's subprime share rose from 11% to 29% in eighteen months and stage-2 transfers doubled. The model applies no macro overlay and discounts at the current effective rate.",
+    "dataSummary": "Four quarters of rating migration with stage balances. Point-in-time PDs are two to three times the through-the-cycle PDs in the lower grades, loss given default is 45% secured and 72% unsecured, and weighted average life moved from 2.1 to 3.4 years.",
+    "schema": [
+      "rating_migration(quarter, from_rating, to_rating, exposure_musd, pd_ttc, pd_pit)",
+      "stage_balances(quarter, stage, exposure_musd, ecl_musd)",
+      "macro_overlay(quarter, unemployment_pct, hpi_yoy_pct, overlay_factor)"
+    ],
+    "trap": "A through-the-cycle PD applied to a point-in-time balance sheet understates stage-2 migration; the mix shift and the longer weighted average life push ECL up, and the model's apparent stability is an artefact of the frozen calibration."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Recompute ECL for the latest quarter and show which input moves the number most.",
+      "why": "Forces a sensitivity ranking rather than a single restated total."
+    },
+    {
+      "id": "q2",
+      "prompt": "Explain why the model looked stable for four quarters and what that stability actually measured.",
+      "why": "Tests whether the candidate can diagnose a calibration artefact."
+    },
+    {
+      "id": "q3",
+      "prompt": "State the disclosure you would require before signing the number.",
+      "why": "Connects model risk to governance output."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "quant-finance",
+  "evidenceExpectations": [
+    "Separates point-in-time from through-the-cycle inputs",
+    "Quantifies the mix shift and the stage-2 migration",
+    "States a sensitivity band rather than a point estimate"
+  ],
+  "bilingual": {
+    "en": "The interviewer is the model risk reviewer who has to sign the provision and wants the sensitivity band, not the point estimate.",
+    "zh": "面试官是必须签字确认拨备的模型风险复核人，要的是敏感性区间而不是点估计。"
+  },
+  "tables": [
+    {
+      "name": "rating_migration",
+      "description": "四个季度的评级迁移与两种 PD 口径，暴露 TTC 与 PIT 的差距。",
+      "columns": [
+        {
+          "name": "quarter",
+          "type": "string"
+        },
+        {
+          "name": "from_rating",
+          "type": "string"
+        },
+        {
+          "name": "to_rating",
+          "type": "string"
+        },
+        {
+          "name": "exposure_musd",
+          "type": "float"
+        },
+        {
+          "name": "pd_ttc",
+          "type": "float",
+          "description": "全周期违约概率"
+        },
+        {
+          "name": "pd_pit",
+          "type": "float",
+          "description": "时点违约概率"
+        }
+      ],
+      "rows": [
+        {
+          "quarter": "2025Q2",
+          "from_rating": "A",
+          "to_rating": "A",
+          "exposure_musd": 1840.0,
+          "pd_ttc": 0.006,
+          "pd_pit": 0.005
+        },
+        {
+          "quarter": "2025Q2",
+          "from_rating": "B",
+          "to_rating": "B",
+          "exposure_musd": 1120.0,
+          "pd_ttc": 0.021,
+          "pd_pit": 0.019
+        },
+        {
+          "quarter": "2025Q2",
+          "from_rating": "C",
+          "to_rating": "B",
+          "exposure_musd": 340.0,
+          "pd_ttc": 0.058,
+          "pd_pit": 0.071
+        },
+        {
+          "quarter": "2025Q3",
+          "from_rating": "B",
+          "to_rating": "C",
+          "exposure_musd": 410.0,
+          "pd_ttc": 0.021,
+          "pd_pit": 0.048
+        },
+        {
+          "quarter": "2025Q3",
+          "from_rating": "C",
+          "to_rating": "C",
+          "exposure_musd": 980.0,
+          "pd_ttc": 0.058,
+          "pd_pit": 0.112
+        },
+        {
+          "quarter": "2025Q3",
+          "from_rating": "C",
+          "to_rating": "D",
+          "exposure_musd": 220.0,
+          "pd_ttc": 0.104,
+          "pd_pit": 0.236
+        },
+        {
+          "quarter": "2025Q4",
+          "from_rating": "B",
+          "to_rating": "C",
+          "exposure_musd": 520.0,
+          "pd_ttc": 0.021,
+          "pd_pit": 0.061
+        },
+        {
+          "quarter": "2025Q4",
+          "from_rating": "C",
+          "to_rating": "D",
+          "exposure_musd": 380.0,
+          "pd_ttc": 0.104,
+          "pd_pit": 0.284
+        },
+        {
+          "quarter": "2026Q1",
+          "from_rating": "C",
+          "to_rating": "D",
+          "exposure_musd": 610.0,
+          "pd_ttc": 0.104,
+          "pd_pit": 0.317
+        },
+        {
+          "quarter": "2026Q1",
+          "from_rating": "D",
+          "to_rating": "D",
+          "exposure_musd": 470.0,
+          "pd_ttc": 0.198,
+          "pd_pit": 0.402
+        },
+        {
+          "quarter": "2026Q1",
+          "from_rating": "A",
+          "to_rating": "B",
+          "exposure_musd": 260.0,
+          "pd_ttc": 0.006,
+          "pd_pit": 0.014
+        },
+        {
+          "quarter": "2026Q1",
+          "from_rating": "B",
+          "to_rating": "B",
+          "exposure_musd": 890.0,
+          "pd_ttc": 0.021,
+          "pd_pit": 0.052
+        }
+      ],
+      "metricNote": "口径：ECL = PD × LGD × EAD 折现；TTC PD 用于跨周期稳定，PIT PD 才是当期拨备的输入。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-qf-ttc-ecl",
+    "kind": "point_in_time",
+    "labelZh": "TTC PD / 口径混用",
+    "code": "ecl = (df[\"exposure_musd\"] * df[\"pd_ttc\"] * 0.45).sum()\nprint(f\"ECL = ${ecl:.1f}M，环比稳定\")\n",
+    "summary": "ECL 41M，和上季度基本持平，模型稳定，不需要 macro overlay。",
+    "handwave": "PD 表是多年校准的，稳定就是好事；评级迁移是运营指标，不影响拨备。",
+    "flawZh": "用 TTC PD 乘当期 EAD 再把 LGD 固定为 45%，等于把时点资产负债表塞进全周期参数：次级占比从 11% 升到 29%、stage-2 迁徙翻倍，PIT PD 在低评级是 TTC 的三倍。加上加权平均期限从 2.1 年拉长到 3.4 年，稳定恰恰是口径冻结的产物。",
+    "fixSignals": [
+      "(pd_pit|point.?in.?time|时点)"
+    ],
+    "probeZh": "每个输入是时点还是全周期？次级占比变了多少，stage-2 迁徙又是多少？"
+  },
+  "codeChallenge": {
+    "language": "python",
+    "prompt": "用 PIT PD 重算最新季度的 ECL，并按评级输出贡献，指出哪个输入最敏感。",
+    "starter": "def ecl_by_rating(rows, lgd=0.45):\n    # rows: quarter, from_rating, to_rating, exposure_musd, pd_ttc, pd_pit\n    return {}\n",
+    "checks": [
+      {
+        "id": "pit",
+        "label": "使用 pd_pit 而不是 pd_ttc",
+        "pattern": "pd_pit",
+        "hint": "口径混用是本案例的核心陷阱。"
+      },
+      {
+        "id": "ead",
+        "label": "乘上敞口",
+        "pattern": "exposure",
+        "hint": "ECL 是 PD×LGD×EAD。"
+      },
+      {
+        "id": "band",
+        "label": "给出敏感性区间而不是单点",
+        "pattern": "range|band|min|max|scenario",
+        "hint": "模型风险复核要的是区间。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "IFRS 9 Interview Question: Why a Stable ECL Model Understates Credit Loss",
+    "description": "A credit-risk case on through-the-cycle PD, point-in-time balances, stage-2 migration and a mix shift that makes a stable provision the warning sign.",
+    "dimensions": [
+      "Accounting semantics",
+      "PD calibration",
+      "Stage migration",
+      "Sensitivity"
+    ],
+    "pitfalls": [
+      {
+        "name": "Mixing TTC PD with PIT exposure",
+        "detail": "A through-the-cycle default rate applied to a point-in-time balance sheet reports stability while the underlying mix deteriorates."
+      },
+      {
+        "name": "Ignoring stage-2 migration",
+        "detail": "Doubling stage-2 transfers changes the lifetime-loss population, which a one-year PD cannot represent."
+      },
+      {
+        "name": "No sensitivity band",
+        "detail": "A single ECL figure with no range hides that the PD basis choice moves the number by more than the quarter-on-quarter change."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Rebuild the provision on point-in-time PDs, keep LGD differentiated by collateral, discount at the original effective rate, and report a sensitivity band across PD basis, LGD and macro overlay. Then explain that the previous stability came from a frozen calibration, not from a stable book.",
+    "signals": [
+      "States the measurement basis of every input",
+      "Quantifies the mix shift and migration",
+      "Reports a band and what moves it"
+    ],
+    "rewrite": "\"The 41M is a through-the-cycle PD multiplied by a point-in-time book. On PIT PDs the same exposure gives about 58M, and the range across PD basis and LGD is 52 to 66M. The flat trend you saw was the calibration, not the portfolio: subprime went from 11% to 29% and stage-2 transfers doubled. I would not sign a point estimate without that band.\""
+  }
+}

@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import {
   HeroSection,
   FeaturesSection,
+  ScenarioPacksSection,
   DemoSection,
   StatsStrip,
   PricingSection,
@@ -21,6 +22,7 @@ export default function HomePage() {
       <main className="pt-32 pb-16 px-6 lg:px-16 max-w-7xl mx-auto flex flex-col gap-32 responsive-container">
         <HeroSection />
         <FeaturesSection />
+        <ScenarioPacksSection />
         <DemoSection />
         <StatsStrip />
         <PricingSection />

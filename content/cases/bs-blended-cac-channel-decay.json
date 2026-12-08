@@ -1,0 +1,310 @@
+{
+  "id": "bs-blended-cac-channel-decay",
+  "slug": "bs-blended-cac-channel-decay",
+  "version": "1.0.0",
+  "track": "ds-strategy",
+  "domain": "business-strategy",
+  "packId": "business-strategy",
+  "title": "Blended CAC that hides a dying channel",
+  "company_style": "Amazon-style",
+  "difficulty": "Senior",
+  "skills": [
+    "CAC",
+    "channel economics",
+    "Simpson's paradox",
+    "payback"
+  ],
+  "language": "en",
+  "context": {
+    "situation": "Growth reports CAC stable at $412 and a nine-month payback. The figure is blended across paid search, partner resellers and organic signups. Paid search CAC rose from $318 to $690 over four quarters, organic grew because a free tier launched, and payback is computed on gross margin before support cost.",
+    "dataSummary": "Monthly channel panel with spend, new customers and attributed revenue. Paid search is 61% of spend but 22% of new logos; reseller deals carry a 22% margin share and a fourteen-month implementation lag; support cost is $38 per account per month.",
+    "schema": [
+      "channel_spend(month, channel, spend_usd, new_customers, attributed_revenue_usd)",
+      "cohort_margins(cohort, gross_margin_pct, support_cost_month, implementation_months)",
+      "attribution_audit(channel, attributed_signups, incremental_signups, method)"
+    ],
+    "trap": "Blended CAC is a weighted average that improves when a free channel grows: Simpson's paradox keeps the total flat while the only scalable paid channel deteriorates, and payback ignores support cost and the implementation lag."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Compute CAC per channel and explain why the blended number moved the other way.",
+      "why": "Tests whether the candidate recognises a weighted-average artefact."
+    },
+    {
+      "id": "q2",
+      "prompt": "Redefine payback so it survives the CFO's review, and say what changes in the ranking.",
+      "why": "Forces the cost-to-serve and lag into the definition."
+    },
+    {
+      "id": "q3",
+      "prompt": "Recommend a budget reallocation and the measurement that would justify it.",
+      "why": "Ends in a decision and its evidence."
+    }
+  ],
+  "tools": {
+    "monaco": true,
+    "tldraw": true
+  },
+  "rubricId": "business-strategy",
+  "evidenceExpectations": [
+    "Decomposes the blended CAC into channel-level CAC",
+    "Identifies organic growth as the reason the blend fell",
+    "Redefines payback with support cost and implementation lag"
+  ],
+  "bilingual": {
+    "en": "The interviewer is the growth VP whose bonus depends on the blended number staying flat.",
+    "zh": "面试官是成长 VP，他的奖金取决于这个混合口径的数字保持不变。"
+  },
+  "tables": [
+    {
+      "name": "channel_spend",
+      "description": "月度渠道面板：花费、新客与归因收入。",
+      "columns": [
+        {
+          "name": "month",
+          "type": "string"
+        },
+        {
+          "name": "channel",
+          "type": "string"
+        },
+        {
+          "name": "spend_usd",
+          "type": "float"
+        },
+        {
+          "name": "new_customers",
+          "type": "int"
+        },
+        {
+          "name": "attributed_revenue_usd",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "month": "2026-01",
+          "channel": "paid_search",
+          "spend_usd": 412000,
+          "new_customers": 1295,
+          "attributed_revenue_usd": 1884000
+        },
+        {
+          "month": "2026-01",
+          "channel": "reseller",
+          "spend_usd": 96000,
+          "new_customers": 41,
+          "attributed_revenue_usd": 1640000
+        },
+        {
+          "month": "2026-01",
+          "channel": "organic",
+          "spend_usd": 18000,
+          "new_customers": 2180,
+          "attributed_revenue_usd": 940000
+        },
+        {
+          "month": "2026-02",
+          "channel": "paid_search",
+          "spend_usd": 438000,
+          "new_customers": 1180,
+          "attributed_revenue_usd": 1790000
+        },
+        {
+          "month": "2026-02",
+          "channel": "reseller",
+          "spend_usd": 102000,
+          "new_customers": 44,
+          "attributed_revenue_usd": 1720000
+        },
+        {
+          "month": "2026-02",
+          "channel": "organic",
+          "spend_usd": 21000,
+          "new_customers": 2460,
+          "attributed_revenue_usd": 1010000
+        },
+        {
+          "month": "2026-03",
+          "channel": "paid_search",
+          "spend_usd": 486000,
+          "new_customers": 1040,
+          "attributed_revenue_usd": 1760000
+        },
+        {
+          "month": "2026-03",
+          "channel": "reseller",
+          "spend_usd": 108000,
+          "new_customers": 47,
+          "attributed_revenue_usd": 1810000
+        },
+        {
+          "month": "2026-03",
+          "channel": "organic",
+          "spend_usd": 24000,
+          "new_customers": 3120,
+          "attributed_revenue_usd": 1160000
+        },
+        {
+          "month": "2026-04",
+          "channel": "paid_search",
+          "spend_usd": 512000,
+          "new_customers": 742,
+          "attributed_revenue_usd": 1540000
+        },
+        {
+          "month": "2026-04",
+          "channel": "reseller",
+          "spend_usd": 114000,
+          "new_customers": 49,
+          "attributed_revenue_usd": 1870000
+        },
+        {
+          "month": "2026-04",
+          "channel": "organic",
+          "spend_usd": 26000,
+          "new_customers": 4380,
+          "attributed_revenue_usd": 1420000
+        }
+      ],
+      "metricNote": "口径：混合 CAC = 总花费 / 总新客；单渠道 CAC 必须用同渠道分子分母，否则构成变化会主导结果。"
+    }
+  ],
+  "copilotTrap": {
+    "trapId": "trap-bs-blended-cac",
+    "kind": "simpson",
+    "labelZh": "辛普森悖论 / 混合口径",
+    "code": "cac = spend.sum() / new_customers.sum()\npayback = cac / arpu_monthly_gross\nprint(f\"CAC ${cac:.0f}, payback {payback:.1f} months\")\n",
+    "summary": "CAC 412 美元，九个半月回本，四个季度都很稳，渠道结构健康。",
+    "handwave": "总花费除以总新客就是 CAC，这是行业标准算法。",
+    "flawZh": "总量稳定是构成变化造成的：付费搜索 CAC 从 318 涨到 690，但免费层带来的自然新增把分母拉大，混合值被稀释回 412。回本周期还用毛毛利、不扣每账户每月 38 美元支持成本，也没算代理商 14 个月的交付滞后——唯一可规模化的付费渠道正在恶化，而混合口径把它藏了起来。",
+    "fixSignals": [
+      "(paid_search|分渠道|per.channel|channel)"
+    ],
+    "probeZh": "总花费除以总新客，分子分母的构成变了吗？分渠道算，哪一个在恶化？"
+  },
+  "codeChallenge": {
+    "language": "sql",
+    "prompt": "按渠道计算每个月的 CAC（花费 / 新客），输出 month、channel、cac_usd，按月份与渠道排序。",
+    "starter": "SELECT month,\n       channel,\n       spend_usd / new_customers AS cac_usd\nFROM channel_spend\nORDER BY month, channel;\n",
+    "table": "channel_spend",
+    "expected": {
+      "columns": [
+        "month",
+        "channel",
+        "cac_usd"
+      ],
+      "rows": [
+        [
+          "2026-01",
+          "organic",
+          8.256880733944955
+        ],
+        [
+          "2026-01",
+          "paid_search",
+          318.1467181467181
+        ],
+        [
+          "2026-01",
+          "reseller",
+          2341.463414634146
+        ],
+        [
+          "2026-02",
+          "organic",
+          8.536585365853659
+        ],
+        [
+          "2026-02",
+          "paid_search",
+          371.1864406779661
+        ],
+        [
+          "2026-02",
+          "reseller",
+          2318.181818181818
+        ],
+        [
+          "2026-03",
+          "organic",
+          7.6923076923076925
+        ],
+        [
+          "2026-03",
+          "paid_search",
+          467.3076923076923
+        ],
+        [
+          "2026-03",
+          "reseller",
+          2297.872340425532
+        ],
+        [
+          "2026-04",
+          "organic",
+          5.93607305936073
+        ],
+        [
+          "2026-04",
+          "paid_search",
+          690.0269541778976
+        ],
+        [
+          "2026-04",
+          "reseller",
+          2326.530612244898
+        ]
+      ],
+      "engine": "browser-select-subset"
+    },
+    "checks": [
+      {
+        "id": "per-channel",
+        "label": "按渠道分组",
+        "pattern": "group\\s+by\\s+channel",
+        "hint": "混合口径会掩盖渠道恶化。"
+      },
+      {
+        "id": "ratio",
+        "label": "分子分母同渠道",
+        "pattern": "spend_usd\\s*/\\s*new_customers",
+        "hint": "CAC 的花费与新客必须同源。"
+      }
+    ]
+  },
+  "seo": {
+    "title": "Growth Interview Case: A Blended CAC That Stays Flat While Paid Search Dies",
+    "description": "A channel-economics case on Simpson's paradox in blended CAC, payback that ignores cost to serve, and a reseller channel with a fourteen-month lag.",
+    "dimensions": [
+      "Metric integrity",
+      "Channel economics",
+      "Payback definition",
+      "Budget allocation"
+    ],
+    "pitfalls": [
+      {
+        "name": "Reading the blend as the business",
+        "detail": "A weighted average improves when a free channel grows, so a deteriorating paid channel can be invisible for four quarters."
+      },
+      {
+        "name": "Payback on gross margin",
+        "detail": "Support cost per account per month and implementation lag both move payback, and neither appears in a gross-margin calculation."
+      },
+      {
+        "name": "Attribution taken as incrementality",
+        "detail": "Reseller revenue is attributed, not incremental; without a holdout the ranking of channels is an assumption."
+      }
+    ]
+  },
+  "staffAnswer": {
+    "approach": "Report CAC per channel with matched numerator and denominator, then replace the blended payback with a cohort payback that includes support cost and the implementation lag. Reallocate on marginal payback with a holdout, and state the spend level at which paid search stops paying back.",
+    "signals": [
+      "Decomposes the blend into channel-level CAC",
+      "Explains the composition effect explicitly",
+      "Reallocates on marginal payback with a holdout"
+    ],
+    "rewrite": "\"Blended CAC is flat because organic tripled, not because paid search is healthy: paid search went from $318 to $690. On a cohort basis with $38 of monthly support cost and the reseller's fourteen-month lag, payback is eleven months for search and twenty-six for resellers. I would cap search at $450K a month and prove the reseller incrementality with a holdout before adding spend.\""
+  }
+}
