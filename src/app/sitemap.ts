@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: absoluteUrl("/demo"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/cases"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: absoluteUrl("/benchmarks"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     ...CASES.map((item) => ({
       url: absoluteUrl(`/cases/${item.slug}`),
       lastModified: now,

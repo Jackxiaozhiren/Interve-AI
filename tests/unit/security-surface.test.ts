@@ -163,6 +163,7 @@ describe("LLM10 Output Handling (2026): no raw-HTML sinks for model/user text", 
     const rel = hits.slice().sort();
     expect(rel).toEqual(
       [
+        "src/app/benchmarks/page.tsx",
         "src/app/cases/[slug]/page.tsx",
         "src/app/cases/page.tsx",
         "src/components/interve-ui/backgrounds/chat-background.tsx",
@@ -176,8 +177,9 @@ describe("LLM10 Output Handling (2026): no raw-HTML sinks for model/user text", 
     expect(bg, "CSS sink is a static literal (no interpolation)").not.toMatch(/\$\{/);
     const helper = readRepo("src/lib/message-text.ts");
     expect(helper, "helper only documents the sink (renders nothing itself)").not.toContain("__html");
-    // The two SEO sinks serialize static structured data through jsonLd(),
-    // which escapes `<`; no model or user text reaches either of them.
+    // The three SEO sinks serialize static structured data through jsonLd(),
+    // which escapes `<`; no model or user text reaches any of them. /benchmarks
+    // reads a committed results file, never a request.
     for (const f of ["src/app/cases/page.tsx", "src/app/cases/[slug]/page.tsx"]) {
       const src = readRepo(f);
       expect(src, `${f} serializes through jsonLd`).toMatch(/__html:\s*jsonLd\(/);

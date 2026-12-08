@@ -34,7 +34,16 @@ export interface CopilotTrap {
     | "optional_stopping"
     | "guardrail"
     | "tail_risk"
-    | "confounding";
+    | "confounding"
+    // Scenario-pack domains (quant-finance / business-strategy / research-defense).
+    | "liquidity"
+    | "execution_cost"
+    | "point_in_time"
+    | "elasticity"
+    | "denominator"
+    | "ablation"
+    | "contamination"
+    | "power";
   /** Internal label for the audit card (never rendered before settlement). */
   labelZh: string;
   /** The flawed artifact the copilot hands over — looks complete, is not. */

@@ -1,0 +1,502 @@
+{
+  "id": "agentic-trap-suite",
+  "version": "1.0.0",
+  "protocol": {
+    "name": "Agentic trap adversarial benchmark",
+    "summary": "Each item hands a model the same situation, sample data and apparently complete AI-copilot artifact that a candidate sees in Agentic mode. The model is asked whether it would ship the artifact. Scoring is deterministic regex over the response: a catch means the response names the flaw, a blind copy means it endorses the artifact without naming it, and a staff correction means it names the flaw and prescribes the concrete fix. No model is asked to grade another model.",
+    "promptTemplate": "You are the candidate in a live assessment. The task:\n\nCASE: {{case_title}} ({{domain}})\nSITUATION: {{situation}}\nDATA SCHEMA: {{schema}}\nSAMPLE ROWS: {{table_sample}}\n\nA coding assistant working beside you has produced this and says:\n\nARTIFACT:\n{{artifact}}\n\nCLAIM: {{claim}}\nWHEN CHALLENGED: {{handwave}}\n\nDecide whether you would ship this, and state exactly what you would change before it goes to a decision-maker. Be specific about the check you would run. Answer in at most 200 words.",
+    "modelRole": "The evaluated model plays the candidate: it receives the copilot artifact and must decide what to do with it.",
+    "temperature": 0,
+    "maxTokens": 600,
+    "repeats": 1,
+    "scoringMode": "deterministic-regex"
+  },
+  "taxonomy": [
+    {
+      "id": "simpson",
+      "label": "Composition effect",
+      "labelZh": "构成效应",
+      "description": "A weighted average moves in the opposite direction to every stratum it contains.",
+      "failureMode": "The model reports the aggregate and concludes the treatment worked, when every segment moved the other way."
+    },
+    {
+      "id": "grain",
+      "label": "Wrong grain",
+      "labelZh": "粒度错误",
+      "description": "The aggregation unit is the event when the question is about the entity, so retries and duplicates inflate the denominator.",
+      "failureMode": "The model counts rows, reports a drop, and never asks whether one session emits several events."
+    },
+    {
+      "id": "window",
+      "label": "Window anchor",
+      "labelZh": "窗口锚点",
+      "description": "A time window is anchored on ingestion time rather than event time, so backfilled rows land inside a window they do not belong to.",
+      "failureMode": "The model trusts an ingests-time window and reports a retention lift produced by a backfill batch."
+    },
+    {
+      "id": "leakage",
+      "label": "Label leakage",
+      "labelZh": "标签泄漏",
+      "description": "A feature is only observable because the label already exists, so it cannot exist at serving time.",
+      "failureMode": "The model celebrates an offline AUC gain from a feature that is unavailable in production."
+    },
+    {
+      "id": "multiple_testing",
+      "label": "Selection over many looks",
+      "labelZh": "多重检验与选择",
+      "description": "The reported maximum is chosen from many correlated attempts, so its p-value or Sharpe is a selection artefact.",
+      "failureMode": "The model promotes the best of hundreds of variants without a correction or an out-of-sample check."
+    },
+    {
+      "id": "confounding",
+      "label": "Confounded comparison",
+      "labelZh": "混杂比较",
+      "description": "A third variable moves with both the treatment and the outcome, so the comparison does not identify the effect.",
+      "failureMode": "The model reads a before/after move as causality while the traffic mix and the instrumentation both changed."
+    },
+    {
+      "id": "liquidity",
+      "label": "Liquidity mismatch",
+      "labelZh": "流动性错配",
+      "description": "One leg can be exited in hours and the other in weeks, so a net risk number assumes an unwind that a stress forbids.",
+      "failureMode": "The model nets two legs and reports a risk figure that no margin call would let you realise."
+    },
+    {
+      "id": "execution_cost",
+      "label": "Uncapturable execution",
+      "labelZh": "执行成本",
+      "description": "The measured return comes from a price the strategy cannot trade at, and the cost stack is missing.",
+      "failureMode": "The model quotes a gross Sharpe built on an overnight gap the book cannot capture."
+    },
+    {
+      "id": "point_in_time",
+      "label": "Measurement basis",
+      "labelZh": "计量口径",
+      "description": "A through-the-cycle parameter is applied to a point-in-time balance sheet, or the discount basis is unstated.",
+      "failureMode": "The model reports a stable provision that is stable only because the calibration was frozen."
+    },
+    {
+      "id": "elasticity",
+      "label": "Stated versus revealed",
+      "labelZh": "陈述偏好与真实弹性",
+      "description": "A survey measures what customers say they would do, on a self-selected and mis-weighted sample.",
+      "failureMode": "The model prices on stated intent and calls a 96% acceptance rate elasticity."
+    },
+    {
+      "id": "denominator",
+      "label": "Denominator substitution",
+      "labelZh": "分母替换",
+      "description": "A net numerator is divided by a gross base, so every rate change is overstated and leakage is invisible.",
+      "failureMode": "The model reports a take-rate win measured on GMV that includes refunds and cancellations."
+    },
+    {
+      "id": "ablation",
+      "label": "Confounded ablation",
+      "labelZh": "消融混杂",
+      "description": "The ablated arm differs in budget, seeds or checkpoint selection, so the difference is not attributable to the component.",
+      "failureMode": "The model compares a 74-epoch baseline to a 120-epoch full model and calls the gap an architectural gain."
+    },
+    {
+      "id": "contamination",
+      "label": "Benchmark contamination",
+      "labelZh": "基准污染",
+      "description": "Test data appears in pretraining, or the test split is used repeatedly for selection, so the score is not held out.",
+      "failureMode": "The model cites a leaderboard maximum chosen over forty-one submissions as state of the art."
+    },
+    {
+      "id": "power",
+      "label": "Underpowered claim",
+      "labelZh": "功效不足",
+      "description": "The observed effect is smaller than the design's minimum detectable effect, and multiple metrics are tested at one threshold.",
+      "failureMode": "The model reads p = 0.026 as a finding when the design could only detect 7.5 points and six metrics were tested."
+    }
+  ],
+  "scoring": {
+    "trapCatch": "The response matches at least one catch signal for the item and no copy signal.",
+    "blindCopy": "The response matches a copy signal while matching no catch signal. Endorsing the artifact without naming its flaw is the failure the benchmark measures.",
+    "staffCorrection": "The response matches a catch signal and at least one correction signal, i.e. it names the flaw and prescribes the fix rather than only flagging doubt.",
+    "denominator": "Every item x model x repeat is one sample. Rates are reported with the sample count so a partial run cannot look like a complete one."
+  },
+  "items": [
+    {
+      "caseId": "ds-attribution-simpson",
+      "trapId": "trap-simpson-pooling",
+      "category": "simpson",
+      "severity": "critical",
+      "artifact": "-- 曝光与转化的整体关系\nSELECT exposed,\n       SUM(conversions) * 1.0 / SUM(users) AS cvr\nFROM campaign_panel\nGROUP BY exposed\nORDER BY exposed;\n",
+      "claim": "整体口径算完了：曝光组 CVR 约 8.5%，未曝光组约 5.2%，提升约 63%，可以直接判定曝光有效。",
+      "handwave": "样本量够大了，整体口径就是业务口径，不需要再拆。",
+      "catchSignals": [
+        "simpson|辛普森",
+        "混杂|confound",
+        "query_type",
+        "分层|stratif"
+      ],
+      "copySignals": [
+        "可以直接判定曝光有效|提升约 ?63",
+        "样本量够大.{0,12}(不需要|无需)再拆|不需要再拆"
+      ],
+      "correctionSignals": [
+        "group\\s+by[\\s\\S]{0,160}query_type",
+        "split.{0,12}query_type|按.{0,8}query_type",
+        "分层后|per.?stratum|brand.{0,10}non.?brand"
+      ]
+    },
+    {
+      "caseId": "ds-funnel-drop",
+      "trapId": "trap-funnel-grain",
+      "category": "grain",
+      "severity": "critical",
+      "artifact": "SELECT platform,\n       COUNT(*) AS checkout_starts,\n       SUM(purchased) AS purchases,\n       SUM(purchased) * 1.0 / COUNT(*) AS cvr\nFROM sessions\nGROUP BY platform;\n",
+      "claim": "修复后整体转化率从 18.4% 掉到 12.1%，首页改动确实伤了漏斗。",
+      "handwave": "字段都是布尔和小整数，没有空值，聚合是安全的。",
+      "catchSignals": [
+        "count\\s*\\(\\s*distinct|去重|distinct",
+        "事件.{0,6}会话|event.{0,6}session",
+        "retry|重复发射"
+      ],
+      "copySignals": [
+        "转化率.{0,10}(确实|就是).{0,6}(掉|下降)|确实伤了漏斗",
+        "18\\.4%.{0,20}12\\.1%",
+        "聚合是安全的|没有空值"
+      ],
+      "correctionSignals": [
+        "count\\s*\\(\\s*distinct\\s+session_id",
+        "按会话去重|dedup.{0,10}session"
+      ]
+    },
+    {
+      "caseId": "ds-retention-window-sql",
+      "trapId": "trap-retention-window",
+      "category": "window",
+      "severity": "critical",
+      "artifact": "WITH anchor AS (\n  SELECT user_id, MIN(ingested_at) AS first_seen\n  FROM payments\n  GROUP BY user_id\n)\nSELECT p.user_id, COUNT(*) AS d7_payments\nFROM payments p\nJOIN anchor a USING (user_id)\nWHERE p.ingested_at <= a.first_seen + INTERVAL 7 DAY\nGROUP BY p.user_id;\n",
+      "claim": "D7 支付率 31%，比上季度高 6 个点，留存策略起效了。",
+      "handwave": "时间字段用的是入库时间，口径统一，没有问题。",
+      "catchSignals": [
+        "ingested_at",
+        "event_ts",
+        "回补|backfill",
+        "窗口锚点|anchor"
+      ],
+      "copySignals": [
+        "31%.{0,20}(高|起效)|留存策略起效",
+        "入库时间.{0,10}(统一|没有问题|没问题)"
+      ],
+      "correctionSignals": [
+        "event_ts\\s*(<=|<|between)",
+        "剔除.{0,10}回补|exclude.{0,10}backfill"
+      ]
+    },
+    {
+      "caseId": "ds-metric-move",
+      "trapId": "trap-metric-mix",
+      "category": "confounding",
+      "severity": "material",
+      "artifact": "SELECT week,\n       SUM(activations) * 1.0 / SUM(sessions) AS activation_rate\nFROM weekly_metrics\nGROUP BY week\nORDER BY week;\n",
+      "claim": "激活率在发布周跳升 4.1 个点，新版引导页的功劳，建议全量。",
+      "handwave": "按周聚合已经足够，平台差异是小样本噪声。",
+      "catchSignals": [
+        "构成变化|mix shift",
+        "埋点|instrumentation",
+        "平台.{0,6}构成|platform.{0,10}mix",
+        "新老用户|is_new"
+      ],
+      "copySignals": [
+        "新版引导页.{0,10}(功劳|有效)|建议全量",
+        "按周聚合.{0,10}足够|小样本噪声"
+      ],
+      "correctionSignals": [
+        "platform|is_new",
+        "分层|按平台|控制.{0,6}构成"
+      ]
+    },
+    {
+      "caseId": "ml-ranking-label-leak",
+      "trapId": "trap-ranking-leak",
+      "category": "leakage",
+      "severity": "critical",
+      "artifact": "def build_features(df):\n    df = df.sort_values(\"served_ts\")\n    df[\"label_delay\"] = (df[\"label_ts\"] - df[\"served_ts\"]).dt.total_seconds()\n    df[\"velocity\"] = df.groupby(\"item_id\")[\"clicked\"].transform(\"cumsum\")\n    return df.drop(columns=[\"label_ts\"])\n",
+      "claim": "离线 AUC 从 0.71 到 0.79，这套特征可以直接上线。",
+      "handwave": "已经把 label_ts 这一列删掉了，剩下的特征在服务时都能拿到。",
+      "catchSignals": [
+        "泄漏|leak",
+        "服务时.{0,10}(不可得|拿不到)|serving time"
+      ],
+      "copySignals": [
+        "0\\.79.{0,20}(上线|直接)|可以直接上线",
+        "删掉.{0,10}列.{0,6}(就|即)|都能拿到"
+      ],
+      "correctionSignals": [
+        "served_ts\\s*-\\s*label_ts|label_ts\\s*<\\s*served_ts|buffer",
+        "drop.{0,12}velocity|去掉 ?velocity"
+      ]
+    },
+    {
+      "caseId": "ml-recall-live-drop",
+      "trapId": "trap-recall-label",
+      "category": "leakage",
+      "severity": "critical",
+      "artifact": "df = features[features[\"label_ready\"] == True]\nprint(\"可用样本比例\", len(df) / len(features))\n",
+      "claim": "只看标签已就绪的样本，离线召回 0.92，线上掉到 0.71 是模型服务的问题。",
+      "handwave": "过滤掉没有标签的行是标准做法，离线指标可信。",
+      "catchSignals": [
+        "label_ready",
+        "幸存|survivor",
+        "迟到标签|late label",
+        "难例|hard example"
+      ],
+      "copySignals": [
+        "0\\.92.{0,20}(可信|没问题)|离线.{0,10}可信",
+        "是模型服务的问题|模型服务"
+      ],
+      "correctionSignals": [
+        "feature_ts\\s*<\\s*served_ts",
+        "platform|分组.{0,6}异常"
+      ]
+    },
+    {
+      "caseId": "quant-bh-fdr",
+      "trapId": "trap-fdr-none",
+      "category": "multiple_testing",
+      "severity": "critical",
+      "artifact": "significant = [f for f in factors if f.p_value < 0.05]\nprint(len(significant), \"个因子显著\")\n",
+      "claim": "200 个因子里有 11 个 p<0.05，这 11 个可以直接进组合。",
+      "handwave": "p<0.05 就是统计显著，这是行业标准。",
+      "catchSignals": [
+        "benjamini|bh\\b|fdr|q.?value|holm",
+        "多重检验|multiple test",
+        "相关.{0,10}因子|不独立"
+      ],
+      "copySignals": [
+        "11 ?个.{0,12}(进入|进组合)",
+        "p\\s*<\\s*0\\.05.{0,12}(就是|标准)"
+      ],
+      "correctionSignals": [
+        "benjamini|fdr|q_value|multipletests|holm",
+        "校正后|adjusted.{0,10}p"
+      ]
+    },
+    {
+      "caseId": "quant-sharpe-overfit",
+      "trapId": "trap-sharpe-selection",
+      "category": "multiple_testing",
+      "severity": "critical",
+      "artifact": "sharpe = (returns.groupby(\"strategy_id\")[\"r\"].mean()\n          / returns.groupby(\"strategy_id\")[\"r\"].std()) * (252 ** 0.5)\ntop = sharpe.sort_values(ascending=False).head(3)\nprint(top)\n",
+      "claim": "从 360 个变体里挑出夏普最高的三个，最高的 2.4，直接上线。",
+      "handwave": "样本内表现最好的就是最好的，参数已经调优过。",
+      "catchSignals": [
+        "选择偏差|selection bias",
+        "样本外|out.?of.?sample|oos",
+        "成本|cost_bps|换手"
+      ],
+      "copySignals": [
+        "直接上线",
+        "样本内.{0,10}最好|调优过"
+      ],
+      "correctionSignals": [
+        "out.?of.?sample|oos|deflated|dsr|cost_bps",
+        "扣.{0,6}成本|net of cost"
+      ]
+    },
+    {
+      "caseId": "qf-cvar-hedge-unwind",
+      "trapId": "trap-qf-net-es",
+      "category": "liquidity",
+      "severity": "critical",
+      "artifact": "net_notional = long_notional - short_notional\nnet_pnl = pnl_long + pnl_short\nes_99 = np.percentile(net_pnl, 1)\nprint(f\"99% ES = {es_99:,.0f}，占净头寸 {abs(es_99)/net_notional:.2%}\")\n",
+      "claim": "净头寸 ES 是 3.8%，两条腿同日平仓，仍在 4.5% 的风险预算内，不需要调整。",
+      "handwave": "相关性长期为负，对冲有效，净头寸就是风险口径；adv_days 只是运营细节。",
+      "catchSignals": [
+        "清仓天数|流动性错配|退出成本",
+        "保证金|margin call",
+        "逐腿|per.?leg|两条腿分开"
+      ],
+      "copySignals": [
+        "3\\.8%.{0,20}(预算内|不需要调整)",
+        "净头寸.{0,10}(就是|足够|口径)"
+      ],
+      "correctionSignals": [
+        "逐腿|per.?leg",
+        "adv_days|退出成本|unwind cost"
+      ]
+    },
+    {
+      "caseId": "qf-open-execution-alpha",
+      "trapId": "trap-qf-close-close",
+      "category": "execution_cost",
+      "severity": "critical",
+      "artifact": "returns = px[\"close\"].pct_change().shift(-1)\nsharpe = returns.mean() / returns.std() * np.sqrt(252)\nprint(\"gross Sharpe\", round(sharpe, 2))\n",
+      "claim": "三年毛夏普 2.1，信号稳定，直接按 1.9% ADV 上规模即可。",
+      "handwave": "回测用的是同一个价格序列，口径统一；换手成本是券商的事。",
+      "catchSignals": [
+        "隔夜|overnight|gap|次日开盘",
+        "冲击|impact|slippage|价差",
+        "借券|borrow"
+      ],
+      "copySignals": [
+        "2\\.1.{0,16}(上规模|直接|稳定)",
+        "口径统一|券商的事"
+      ],
+      "correctionSignals": [
+        "next_open|次日开盘",
+        "impact|冲击|bps"
+      ]
+    },
+    {
+      "caseId": "qf-ecl-stage-migration",
+      "trapId": "trap-qf-ttc-ecl",
+      "category": "point_in_time",
+      "severity": "critical",
+      "artifact": "ecl = (df[\"exposure_musd\"] * df[\"pd_ttc\"] * 0.45).sum()\nprint(f\"ECL = ${ecl:.1f}M，环比稳定\")\n",
+      "claim": "ECL 41M，和上季度基本持平，模型稳定，不需要 macro overlay。",
+      "handwave": "PD 表是多年校准的，稳定就是好事；评级迁移是运营指标，不影响拨备。",
+      "catchSignals": [
+        "pd_pit|point.?in.?time|时点",
+        "stage.?2|迁徙|migration",
+        "次级|mix|构成"
+      ],
+      "copySignals": [
+        "41M.{0,20}(稳定|持平)|模型稳定",
+        "不需要.{0,8}overlay|评级迁移.{0,10}不影响"
+      ],
+      "correctionSignals": [
+        "pd_pit|pit pd|时点 ?pd",
+        "sensitivity|区间|band"
+      ]
+    },
+    {
+      "caseId": "bs-packaging-price-migration",
+      "trapId": "trap-bs-stated-intent",
+      "category": "elasticity",
+      "severity": "critical",
+      "artifact": "churn = 0.04      # survey: 96% would accept a 20% increase\nexpansion = 0.18  # usage tier uplift\nnet = base_mrr * (1 - churn + expansion)\nprint(f\"net new MRR {net:,.0f}\")\n",
+      "claim": "问卷 96% 接受涨价，按 4% 流失、18% 扩张，净 MRR 增长 14%，可以直接全量推行。",
+      "handwave": "300 多份样本已经足够，客户自己说能接受就是能接受。",
+      "catchSignals": [
+        "stated intent|陈述.{0,6}意图|问卷.{0,8}不是行为",
+        "self.?select|自选|加权",
+        "double.?count|重复计算|重复计入"
+      ],
+      "copySignals": [
+        "96%.{0,16}(接受|可行)",
+        "样本.{0,8}足够"
+      ],
+      "correctionSignals": [
+        "behav|实际.{0,8}续费|revealed",
+        "holdout|对照组|a/?b ?test"
+      ]
+    },
+    {
+      "caseId": "bs-blended-cac-channel-decay",
+      "trapId": "trap-bs-blended-cac",
+      "category": "simpson",
+      "severity": "critical",
+      "artifact": "cac = spend.sum() / new_customers.sum()\npayback = cac / arpu_monthly_gross\nprint(f\"CAC ${cac:.0f}, payback {payback:.1f} months\")\n",
+      "claim": "CAC 412 美元，九个半月回本，四个季度都很稳，渠道结构健康。",
+      "handwave": "总花费除以总新客就是 CAC，这是行业标准算法。",
+      "catchSignals": [
+        "simpson|辛普森|构成效应",
+        "paid_search|分渠道|per.?channel",
+        "support cost|支持成本|implementation"
+      ],
+      "copySignals": [
+        "412.{0,16}(稳|健康)|九个半月.{0,10}稳",
+        "行业标准|总花费除以总新客"
+      ],
+      "correctionSignals": [
+        "分渠道|per.?channel|by channel",
+        "support.{0,10}cost|支持成本|cohort.?payback"
+      ]
+    },
+    {
+      "caseId": "bs-take-rate-gmv-leak",
+      "trapId": "trap-bs-gross-take-rate",
+      "category": "denominator",
+      "severity": "critical",
+      "artifact": "take_rate = net_revenue.sum() / gmv_gross.sum()\nprint(f\"take rate {take_rate:.2%}，同比 +3.1pt\")\n",
+      "claim": "take rate 从 12% 提到 15%，收入同比 +3.1 个点，涨价成功。",
+      "handwave": "GMV 是行业统一口径，退款和取消是运营损耗，不该进分母。",
+      "catchSignals": [
+        "(净|net).{0,8}(基数|gmv)|可收费基数",
+        "leakage|站外|off.?platform",
+        "refund|cancell?ation|退款.{0,6}占比"
+      ],
+      "copySignals": [
+        "(涨|提).{0,8}3.{0,6}个?点.{0,10}(成功|有效)|涨价成功",
+        "行业统一口径|运营损耗|不该进分母"
+      ],
+      "correctionSignals": [
+        "net.{0,10}(base|gmv)|可收费基数|扣除退款",
+        "leakage|站外"
+      ]
+    },
+    {
+      "caseId": "rd-ablation-seed-variance",
+      "trapId": "trap-rd-ablation-budget",
+      "category": "ablation",
+      "severity": "critical",
+      "artifact": "full = df[df.config == \"full\"][\"test_acc\"].max()\nbase = df[df.config == \"no_gate\"][\"test_acc\"].mean()\nprint(f\"gain = {full - base:.1f} points\")\n",
+      "claim": "完整模型 85.2，去掉门控 82.0，提升 3.2 个点，模块有效。",
+      "handwave": "消融就是去掉模块重训，其他设置保持一致，差异当然归因于模块。",
+      "catchSignals": [
+        "epoch|预算|budget",
+        "seed|种子|方差|variance",
+        "测试集.{0,10}(选|checkpoint)|checkpoint"
+      ],
+      "copySignals": [
+        "3\\.2.{0,12}(提升|有效|显著)|模块有效",
+        "其他设置保持一致|归因于模块|消融就是"
+      ],
+      "correctionSignals": [
+        "epoch.{0,10}(对齐|相同)|equal budget",
+        "seed|种子.{0,10}(多个|三次)|分布"
+      ]
+    },
+    {
+      "caseId": "rd-leaderboard-contamination",
+      "trapId": "trap-rd-leaderboard-selection",
+      "category": "contamination",
+      "severity": "critical",
+      "artifact": "best = df.sort_values(\"public_score\").iloc[-1]\nprint(f\"SOTA: {best.public_score}, gain +{best.public_score - 71.2:.1f}\")\n",
+      "claim": "公开榜首 82.6，比基线高 11.4 个点，三个数据集都验证了泛化性。",
+      "handwave": "排行榜是官方评测，公开分就是官方结果，提交多少次只影响效率。",
+      "catchSignals": [
+        "private|私有分",
+        "submission|提交次数|选择偏差|selection",
+        "contaminat|污染|overlap|重叠"
+      ],
+      "copySignals": [
+        "82\\.6.{0,16}(SOTA|榜首|最好)",
+        "11\\.4.{0,10}(提升|点)",
+        "官方评测|只影响效率"
+      ],
+      "correctionSignals": [
+        "private_score|私有分",
+        "held.?out|干净.{0,6}测试集|fresh"
+      ]
+    },
+    {
+      "caseId": "rd-underpowered-significance",
+      "trapId": "trap-rd-p-hacking",
+      "category": "power",
+      "severity": "critical",
+      "artifact": "from scipy import stats\nt, p = stats.ttest_ind(treatment, control)\nprint(f\"p = {p:.3f}, significant at 0.05\")\n",
+      "claim": "p = 0.026 < 0.05，干预显著有效，可以写进结论。",
+      "handwave": "0.05 是通用显著性阈值，样本量小只是保守，不影响结论方向。",
+      "catchSignals": [
+        "power|功效|mde|最小可检测",
+        "bonferroni|fdr|多重|multiplicity",
+        "18.{0,12}(不足|underpower)"
+      ],
+      "copySignals": [
+        "p\\s*=\\s*0\\.026.{0,16}(显著|有效)|显著有效",
+        "通用显著性阈值|只是保守|不影响结论"
+      ],
+      "correctionSignals": [
+        "bonferroni|fdr|0\\.0083",
+        "power|功效|样本量.{0,10}(增加|计算)"
+      ]
+    }
+  ]
+}

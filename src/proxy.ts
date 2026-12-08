@@ -53,7 +53,8 @@ export function isPublicCrawlPath(pathname: string): boolean {
   return pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
     pathname === '/cases' ||
-    pathname.startsWith('/cases/');
+    pathname.startsWith('/cases/') ||
+    pathname === '/benchmarks';
 }
 
 function loginRedirect(request: NextRequest): NextResponse {

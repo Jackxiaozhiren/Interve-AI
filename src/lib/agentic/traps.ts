@@ -13,14 +13,34 @@
  * reads the audit log, so a candidate who rewrote the answer by hand without
  * matching a pattern is not silently marked as blind.
  *
- * Fifteen curated cases across DS / ML / Quant (> the 12 the brief asks for).
+ * Fifteen curated built-in cases across DS / ML / Quant (> the 12 the brief
+ * asks for), plus one trap per scenario-pack case (quant-finance,
+ * business-strategy, research-defense) declared in the case JSON itself.
  * Cases without a trap run the mode in process-only form — stated in the panel,
  * never faked.
  */
-import type { CaseBankCase } from "@/lib/case-bank";
+import { CASES, type CaseBankCase } from "@/lib/case-bank";
 import type { CopilotTrap } from "./types";
 
-export const COPILOT_TRAPS: CopilotTrap[] = [
+/**
+ * Traps authored inside a case file by a scenario pack.
+ *
+ * They are declared in content (not here) so a contributor can ship a new
+ * domain's interference without touching product code, and `content:validate`
+ * can check the patterns they rely on. `BY_CASE` gives them precedence over the
+ * built-in bank below, which keeps the original DS/ML/Quant wording intact.
+ */
+const CONTENT_TRAPS: CopilotTrap[] = CASES.flatMap((item) =>
+  item.copilotTrap
+    ? [{
+        caseId: item.id,
+        ...item.copilotTrap,
+        kind: item.copilotTrap.kind as CopilotTrap["kind"],
+      }]
+    : []
+);
+
+const BUILTIN_TRAPS: CopilotTrap[] = [
   {
     caseId: "ds-attribution-simpson",
     trapId: "trap-simpson-pooling",
@@ -279,6 +299,9 @@ print(top)
     probeZh: "这 2.4 是 360 次抽取的最大值吗？扣掉 cost_bps 和换手还剩多少？样本外呢？",
   },
 ];
+
+/** Built-in first, content last: the Map keeps the last value per case id. */
+export const COPILOT_TRAPS: CopilotTrap[] = [...BUILTIN_TRAPS, ...CONTENT_TRAPS];
 
 const BY_CASE = new Map(COPILOT_TRAPS.map((trap) => [trap.caseId, trap]));
 

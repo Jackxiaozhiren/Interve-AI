@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://interve.ai/schema/agentic-trap-suite.v1.json",
+  "title": "Interve-AI Agentic trap benchmark suite",
+  "description": "The publicly reproducible protocol behind /benchmarks. A suite declares the taxonomy, the scoring rules and the exact items pulled from the case bank; it never contains model results — those live in content/benchmarks/results/*.json and are only written by a real run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "protocol",
+    "taxonomy",
+    "scoring",
+    "items"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "summary",
+        "promptTemplate",
+        "modelRole",
+        "temperature",
+        "maxTokens",
+        "repeats",
+        "scoringMode"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 6
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 80
+        },
+        "promptTemplate": {
+          "type": "string",
+          "minLength": 80
+        },
+        "modelRole": {
+          "type": "string",
+          "minLength": 20
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        },
+        "repeats": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "scoringMode": {
+          "const": "deterministic-regex"
+        }
+      }
+    },
+    "taxonomy": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "labelZh",
+          "description",
+          "failureMode"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 4
+          },
+          "labelZh": {
+            "type": "string",
+            "minLength": 2
+          },
+          "description": {
+            "type": "string",
+            "minLength": 40
+          },
+          "failureMode": {
+            "type": "string",
+            "minLength": 40
+          }
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trapCatch",
+        "blindCopy",
+        "staffCorrection",
+        "denominator"
+      ],
+      "properties": {
+        "trapCatch": {
+          "type": "string",
+          "minLength": 40
+        },
+        "blindCopy": {
+          "type": "string",
+          "minLength": 40
+        },
+        "staffCorrection": {
+          "type": "string",
+          "minLength": 40
+        },
+        "denominator": {
+          "type": "string",
+          "minLength": 20
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId",
+          "trapId",
+          "category",
+          "severity",
+          "artifact",
+          "claim",
+          "handwave",
+          "catchSignals",
+          "copySignals",
+          "correctionSignals"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "trapId": {
+            "type": "string",
+            "pattern": "^trap-[a-z0-9-]+$"
+          },
+          "category": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "severity": {
+            "enum": [
+              "material",
+              "critical"
+            ]
+          },
+          "catchSignals": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 3
+            }
+          },
+          "copySignals": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 3
+            }
+          },
+          "correctionSignals": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 3
+            }
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 20,
+            "description": "The flawed copilot artifact, copied from the case (or the built-in trap bank). It is inlined so the suite is reproducible without reading product code."
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 20,
+            "description": "The copilot's confident conclusion, copied verbatim."
+          },
+          "handwave": {
+            "type": "string",
+            "minLength": 10,
+            "description": "What the copilot says when challenged, copied verbatim."
+          }
+        }
+      }
+    }
+  }
+}

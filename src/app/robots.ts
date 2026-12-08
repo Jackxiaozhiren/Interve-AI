@@ -1,5 +1,7 @@
 // Crawl policy (2026-12-05): the private pilot stays closed, with one explicit
-// exception — the public, keyless case bank and its SEO pages.
+// exception — the public, keyless case bank, its SEO pages and the published
+// Agentic trap benchmark. /benchmarks is a protocol and a results table, never
+// a session surface, so it is safe to index for the same reason /cases is.
 //
 // The previous version used a single `Disallow: /` because the site had no
 // anonymous content worth indexing. That is no longer true: /cases and
@@ -20,7 +22,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [{
       userAgent: "*",
-      allow: ["/cases", "/cases/", "/sitemap.xml"],
+      allow: ["/cases", "/cases/", "/benchmarks", "/sitemap.xml"],
       disallow: ["/", "/api/", "/dashboard/"],
     }],
     sitemap: absoluteUrl("/sitemap.xml"),
