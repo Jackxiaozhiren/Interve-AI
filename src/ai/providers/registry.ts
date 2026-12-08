@@ -39,6 +39,29 @@ export const BYOK_MODEL_IDS = {
   ollama: process.env.OLLAMA_MODEL || "llama3.1",
 } as const;
 
+/**
+ * Self-host backend selection.
+ *
+ * `zhipu` is the historical default and stays the default: a deployment that
+ * never sets `AI_BACKEND` behaves exactly as it did before this switch existed.
+ * `openai-compatible` is the zero-subscription lane — it reads `OPENAI_BASE_URL`
+ * and `OPENAI_MODEL`, so a local Ollama, DeepSeek, vLLM or any OpenAI-compatible
+ * gateway serves the whole product with no Supabase and no Stripe.
+ */
+export type AiBackend = "zhipu" | "openai-compatible" | "gemini" | "openai";
+
+export function aiBackend(): AiBackend {
+  const explicit = process.env.AI_BACKEND?.trim();
+  if (explicit === "openai-compatible" || explicit === "gemini" || explicit === "openai" || explicit === "zhipu") {
+    return explicit;
+  }
+  return "zhipu";
+}
+
+/** Model id for the OpenAI-compatible lane; env-owned, never a product claim. */
+export const COMPAT_MODEL_ID =
+  process.env.OPENAI_MODEL || process.env.OPENAI_COMPAT_MODEL || process.env.OLLAMA_MODEL || "llama3.1";
+
 export const DEFAULT_MAX_RETRIES = 2;
 /** Where a manual fallback exists, keep total attempts bounded. */
 export const FALLBACK_MAX_RETRIES = 1;
@@ -127,6 +150,47 @@ export function anthropic(): AnthropicProvider {
   return anthropicClient;
 }
 
+let compatClient: OpenAIProvider | null = null;
+/**
+ * Any OpenAI-compatible endpoint: local Ollama (`http://localhost:11434/v1`),
+ * DeepSeek, vLLM, LiteLLM, OpenRouter. The key defaults to a placeholder
+ * because a local server ignores it; a hosted gateway supplies its own.
+ */
+export function openaiCompatible(): OpenAIProvider {
+  if (!compatClient) {
+    compatClient = createOpenAI({
+      baseURL: process.env.OPENAI_BASE_URL || "http://localhost:11434/v1",
+      apiKey: process.env.OPENAI_COMPAT_API_KEY || process.env.OPENAI_API_KEY || "local",
+      name: "openai-compatible",
+    });
+  }
+  return compatClient;
+}
+
+/**
+ * The default chat model, resolved once so `resolveChatModel`,
+ * `resolveCopilotModel` and `resolveCostAwareModel` cannot disagree about which
+ * backend answers when a caller passes no spec.
+ */
+export function resolveDefaultChatModel(preferThinking: boolean): { model: LanguageModel; modelId: string } {
+  switch (aiBackend()) {
+    case "openai-compatible":
+      return { model: openaiCompatible().chat(COMPAT_MODEL_ID), modelId: COMPAT_MODEL_ID };
+    case "gemini": {
+      const id = preferThinking ? MODEL_IDS.geminiFlash : MODEL_IDS.geminiFlash15;
+      return { model: google()(id), modelId: id };
+    }
+    case "openai": {
+      const id = preferThinking ? MODEL_IDS.gpt4o : MODEL_IDS.gpt4oMini;
+      return { model: openai().chat(id), modelId: id };
+    }
+    default: {
+      const id = preferThinking ? MODEL_IDS.zhipuThinking : MODEL_IDS.zhipuFlash;
+      return { model: zhipu().chat(id), modelId: id };
+    }
+  }
+}
+
 let ollamaClient: OpenAIProvider | null = null;
 /** BYOK: local/self-hosted Ollama through its OpenAI-compatible endpoint. */
 export function ollama(): OpenAIProvider {
@@ -163,6 +227,7 @@ export function resolveByokModel(): { model: LanguageModel; modelId: string } {
 export function resetProviderClients(): void {
   zhipuClient = null;
   googleClient = null;
+  compatClient = null;
   openaiClient = null;
   openrouterClient = null;
   anthropicClient = null;
@@ -201,7 +266,7 @@ export function resolveChatModel(spec: ChatModelSpec): { model: LanguageModel; m
   if (spec === "byok" || spec === "anthropic" || spec === "ollama") {
     return resolveByokModel();
   }
-  return { model: zhipu().chat(MODEL_IDS.zhipuThinking), modelId: MODEL_IDS.zhipuThinking };
+  return resolveDefaultChatModel(true);
 }
 
 /** Copilot default (gemini flash variant), preserved from its route. */
@@ -212,7 +277,7 @@ export function resolveCopilotModel(spec: ChatModelSpec): { model: LanguageModel
   if (spec === "gemini") {
     return { model: google()(MODEL_IDS.geminiFlash15), modelId: MODEL_IDS.geminiFlash15 };
   }
-  return { model: zhipu().chat(MODEL_IDS.zhipuFlash), modelId: MODEL_IDS.zhipuFlash };
+  return resolveDefaultChatModel(false);
 }
 
 /**
@@ -231,11 +296,12 @@ export function resolvePracticeModel(spec: ChatModelSpec): { model: LanguageMode
 
 /** Cost-aware Zhipu routing (previously triplicated with drift). */
 export function resolveCostAwareModel(charLength: number): { model: LanguageModel; modelId: string } {
-  const modelId = charLength > 2000 ? MODEL_IDS.zhipuThinking : MODEL_IDS.zhipuFlash;
-  // NOTE: must use .chat() — the callable default is the Responses API
-  // (/responses), which Zhipu's OpenAI-compatible endpoint does not implement
-  // (404). Live-verified 2026-09-13 with a free key.
-  return { model: zhipu().chat(modelId), modelId };
+  // NOTE: the Zhipu lane must use .chat() — the callable default is the
+  // Responses API (/responses), which Zhipu's OpenAI-compatible endpoint does
+  // not implement (404). Live-verified 2026-09-13 with a free key. The
+  // self-host lane goes through the same helper, so one switch moves every
+  // default-resolved route together.
+  return resolveDefaultChatModel(charLength > 2000);
 }
 
 /** Interview-eval routing: long OR many-turn interviews use thinking. */

@@ -1,12 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
+ * The port the lane binds. 3000 by default, which is what CI and the docs
+ * assume; overridable because a developer often already has an unrelated server
+ * on 3000, and "borrow the stranger's server" is how a smoke lane ends up
+ * asserting against the wrong build. `reuseExistingServer` stays on locally —
+ * it is the escape hatch when the port is genuinely ours.
+ */
+export const E2E_PORT = Number(process.env.E2E_PORT ?? 3000);
+
+/**
  * The origin specs navigate to. Owned here and imported by tests/helpers.ts,
  * which has to set an HttpOnly cookie before the first navigation — at that
  * point page.url() is still about:blank, so the helper cannot derive the origin
  * from the page and must not grow its own copy of this string.
  */
-export const BASE_URL = 'http://localhost:3000';
+export const BASE_URL = `http://localhost:${E2E_PORT}`;
 
 export default defineConfig({
   testDir: './tests',
@@ -89,8 +98,8 @@ export default defineConfig({
   })(),
 
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3000',
+    command: `npm run dev -- --port ${E2E_PORT}`,
+    url: `http://localhost:${E2E_PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180 * 1000,
     // Phase 14: mock-journey lane. E2E_MOCK=1 boots the SAME dev server

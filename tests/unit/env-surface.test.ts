@@ -68,6 +68,9 @@ const REQUIRED_SECRET_TYPE = [
   // Route A BYOK + cloud billing. All are server-only; none is NEXT_PUBLIC_*.
   "ANTHROPIC_API_KEY",
   "OLLAMA_API_KEY",
+  // Self-host lane: may hold a paid gateway key (DeepSeek, OpenRouter, OpenAI)
+  // or the literal "local" for an Ollama that ignores it. Server-only.
+  "OPENAI_COMPAT_API_KEY",
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
   "SUPABASE_SERVICE_ROLE_KEY",

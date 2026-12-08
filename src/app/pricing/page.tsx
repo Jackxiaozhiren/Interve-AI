@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { APP_MODE, FEATURES } from "@/lib/app-mode";
+import { APP_MODE, FEATURES, selfHostAi } from "@/lib/app-mode";
+import { CASES } from "@/lib/case-bank";
 import { Button } from "@/components/ui/button";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 
@@ -15,12 +16,20 @@ export default function PricingPage() {
         <h1 className="text-ui-3xl font-medium text-[var(--interve-text-title)]">开源自托管：零订阅</h1>
         <p className="max-w-2xl text-ui-base leading-relaxed text-[var(--interve-text-secondary)]">
           克隆仓库、带上你自己的 OpenAI / Anthropic / Ollama 密钥即可运行完整面试闭环。
-          语音、代码、白板与证据级复盘没有付费墙；八个标杆 Case 与评分标准都在仓库里，欢迎提 PR。
+          语音、代码、白板与证据级复盘没有付费墙；{CASES.length} 个跨领域场景与评分标准都在仓库里，欢迎提 PR。
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/demo"><Button variant="primary">先试一段示例面试</Button></Link>
           <Link href="/setup"><Button variant="outline">进入完整训练</Button></Link>
         </div>
+        <p className="text-ui-sm text-[var(--interve-text-secondary)]">
+          当前模型后端：<code className="rounded bg-zinc-100 px-1 py-0.5">{selfHostAi().backend}</code>
+          {" · "}
+          <code className="rounded bg-zinc-100 px-1 py-0.5">{selfHostAi().model}</code>
+          {" @ "}
+          <code className="rounded bg-zinc-100 px-1 py-0.5">{selfHostAi().host}</code>
+          {selfHostAi().isLocal ? "（本地推理，零调用成本）" : "（远程 OpenAI 兼容端点）"}
+        </p>
         <p className="text-ui-sm text-[var(--interve-text-secondary)]">
           想要免配置托管、由服务端持有模型密钥并按额度计费？使用云端模式部署，或访问托管站点。
         </p>
@@ -52,7 +61,7 @@ export default function PricingPage() {
           <ul className="mt-4 flex flex-col gap-2 text-ui-sm text-[var(--interve-text-secondary)]">
             <li>托管环境体验一次</li>
             <li>语音、代码、白板与证据级复盘</li>
-            <li>八个开源标杆 Case</li>
+            <li>{CASES.length} 个开源场景</li>
           </ul>
           <Link href="/demo" className="mt-6 inline-block"><Button variant="outline">先试示例</Button></Link>
         </article>

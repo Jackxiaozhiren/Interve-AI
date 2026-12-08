@@ -76,7 +76,7 @@ describe("deploy consistency (G1)", () => {
   // returned object, not on the source text — the file's comments legitimately
   // mention /signup and /landing while the rule allows nothing, so a text match
   // would pass for the wrong reason in both directions.
-  it("robots keeps the private pilot closed except for the public case bank", () => {
+  it("robots keeps the private pilot closed except for the public crawl surfaces", () => {
     // 2026-12-05: the private pilot no longer means "nothing is indexable".
     // /cases and /cases/[slug] are keyless static pages built for search; the
     // broad `Disallow: /` still covers every gated surface, and the more
@@ -89,7 +89,10 @@ describe("deploy consistency (G1)", () => {
     if (!rule) throw new Error("robots() returned no rule");
     expect(String(rule.userAgent)).toBe("*");
     expect(rule.disallow).toEqual(["/", "/api/", "/dashboard/"]);
-    expect(rule.allow).toEqual(["/cases", "/cases/", "/sitemap.xml"]);
+    // 2026-12-07: /benchmarks joins the same exception — it publishes a
+    // protocol and a results table, never a session surface. Kept as an exact
+    // list so a future public page has to be added here on purpose.
+    expect(rule.allow).toEqual(["/cases", "/cases/", "/benchmarks", "/sitemap.xml"]);
 
     // robots.txt stops fetches; it cannot remove an entry that is already
     // indexed. The header is the other half of the policy, and its exemption

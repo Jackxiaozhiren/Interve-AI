@@ -18,6 +18,13 @@ RUN \
 # Rebuild the source code only when needed
 FROM base AS builder
 WORKDIR /app
+# NEXT_PUBLIC_* is inlined into the client bundle at build time, so the mode has
+# to be a build argument here rather than a runtime env only. The default is the
+# open-source mode the public compose file uses; a cloud image overrides it.
+ARG NEXT_PUBLIC_APP_MODE=opensource
+ARG NEXT_PUBLIC_SITE_URL=
+ENV NEXT_PUBLIC_APP_MODE=$NEXT_PUBLIC_APP_MODE
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
@@ -45,6 +52,10 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
+# `content/` stays on disk beside the standalone server: the scenario packs and
+# the benchmark results directory are read by server modules, and a self-hoster
+# must be able to drop a new results JSON in without rebuilding the image.
+COPY --from=builder --chown=nextjs:nodejs /app/content ./content
 
 # Set the correct permission for prerender cache
 RUN mkdir .next

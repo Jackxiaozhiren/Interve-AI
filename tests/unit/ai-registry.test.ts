@@ -181,8 +181,13 @@ describe("provider decoupling (static)", () => {
     const src = read("src/ai/providers/registry.ts");
     // The callable default is the Responses API; Zhipu only serves
     // chat-completions. Live-verified 2026-09-13 (free key).
+    //
+    // The cost-aware entry point now delegates to `resolveDefaultChatModel`, so
+    // the literal `zhipu().chat(modelId)` moved into that helper rather than
+    // disappearing. The rule this arm protects is unchanged: every Zhipu model
+    // is obtained through `.chat(...)`, never by calling the provider.
     expect(src).not.toMatch(/zhipu\(\)\(/);
-    expect(src).toContain("zhipu().chat(modelId)");
+    expect(src).toMatch(/zhipu\(\)\.chat\(\w+\)/);
   });
 
   it("every Zhipu generateObject site wires fence repair", () => {

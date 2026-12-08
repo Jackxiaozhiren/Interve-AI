@@ -1,0 +1,73 @@
+# Zero-subscription self-host stack: one command, no Supabase, no Stripe.
+#
+#   docker compose -f docker-compose.opensource.yml up --build
+#
+# Two ways to supply a model:
+#
+#   A. Host Ollama already running (default) — the web container reaches it
+#      through host.docker.internal and uses OPENAI_BASE_URL from this file.
+#   B. Let compose run Ollama too:
+#        docker compose -f docker-compose.opensource.yml --profile ollama up --build
+#      then set OPENAI_BASE_URL=http://ollama:11434/v1 and pull the model once:
+#        docker compose -f docker-compose.opensource.yml exec ollama ollama pull llama3.1
+#
+# A hosted OpenAI-compatible gateway (DeepSeek, vLLM, LiteLLM, OpenRouter) needs
+# only OPENAI_BASE_URL + OPENAI_API_KEY + OPENAI_MODEL in the environment.
+name: interve-ai-opensource
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_MODE: opensource
+    image: interve-ai:opensource
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      # The only mode this file supports. Cloud mode needs Supabase + Stripe.
+      APP_MODE: opensource
+      NEXT_PUBLIC_APP_MODE: opensource
+      # No hosted vendor is required; the local/compatible lane is the default.
+      AI_BACKEND: ${AI_BACKEND:-openai-compatible}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://host.docker.internal:11434/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-llama3.1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-local}
+      OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-local}
+      # Signed session cookies. Change this before exposing the port publicly:
+      #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-before-exposing-this-port}
+      # Public marketing/home surface is the point of a self-host instance.
+      ALLOW_PUBLIC_HOME: ${ALLOW_PUBLIC_HOME:-1}
+      ALLOW_PUBLIC_SIGNUP: ${ALLOW_PUBLIC_SIGNUP:-1}
+      # Supabase is optional: without it the app falls back to local sessions.
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    extra_hosts:
+      # Lets the container reach an Ollama running on the host on Linux as well
+      # as Docker Desktop.
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  # Optional: run the model server in the same compose project.
+  # Enable with `--profile ollama`, and point OPENAI_BASE_URL at it.
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  ollama-models:

@@ -2,7 +2,7 @@
 // interview-chat + analyze-interview with divergent logging/headers).
 import type { LanguageModel } from "ai";
 import { logApi, usageOf } from "@/lib/api/logging";
-import { MODEL_IDS, FALLBACK_MAX_RETRIES } from "./registry";
+import { FALLBACK_MAX_RETRIES, resolveDefaultChatModel } from "./registry";
 
 export interface FallbackRun<T> {
   route: string;
@@ -23,9 +23,12 @@ export interface FallbackOutcome<T> {
 }
 
 /**
- * Runs primary, then exactly one Zhipu-flash fallback. Observability is
- * uniform: fallback attempts are logged with `fallback: true` and the
- * caller is expected to set the `x-fallback` response header.
+ * Runs primary, then exactly one fallback on the *default* backend. In the
+ * historical Zhipu lane that is glm-4-flash, unchanged; in the self-host lane
+ * (`AI_BACKEND=openai-compatible`) it is whatever local model is configured,
+ * so a zero-subscription deployment does not fall back to a vendor it has no
+ * key for. Observability is uniform: fallback attempts are logged with
+ * `fallback: true` and the caller sets the `x-fallback` header.
  */
 export async function withModelFallback<T>(opts: FallbackRun<T>): Promise<FallbackOutcome<T>> {
   try {
@@ -49,21 +52,21 @@ export async function withModelFallback<T>(opts: FallbackRun<T>): Promise<Fallba
       model: opts.primaryModelId,
       fallback: true,
     });
-    const { zhipu } = await import("./registry");
+    const fallback = resolveDefaultChatModel(false);
     const fallbackStart = performance.now();
     let fbUsage: unknown;
-    const value = await opts.run(zhipu().chat(MODEL_IDS.zhipuFlash), (u) => {
+    const value = await opts.run(fallback.model, (u) => {
       fbUsage = u;
     });
     logApi(opts.route, {
       requestId: opts.requestId,
       status: 200,
       latencyMs: Math.round(performance.now() - fallbackStart),
-      model: MODEL_IDS.zhipuFlash,
+      model: fallback.modelId,
       fallback: true,
       ...usageOf(fbUsage),
     });
-    return { value, modelId: MODEL_IDS.zhipuFlash, fallback: true };
+    return { value, modelId: fallback.modelId, fallback: true };
   }
 }
 

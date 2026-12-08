@@ -4,7 +4,7 @@ import { UI_MESSAGE_ROLES, toUiMessages } from "@/lib/message-text";
 import { guardRequest, errorResponse, applyQuotaHeaders } from "@/lib/api/guard";
 import { logApi, logStreamUsage } from "@/lib/api/logging";
 import { classifyUpstreamError, streamErrorNotice } from "@/lib/api/classify-error";
-import { resolveChatModel, zhipu, MODEL_IDS, FALLBACK_MAX_RETRIES } from "@/ai/providers/registry";
+import { resolveChatModel, resolveDefaultChatModel, FALLBACK_MAX_RETRIES } from "@/ai/providers/registry";
 import { isMockEnabled, mockTextStream, MOCK_STREAMS } from "@/ai/providers/mock";
 import { buildInterviewSystemPrompt } from "@/ai/prompts/interview";
 import { buildCoverageSection } from "@/ai/prompts/coverage";
@@ -193,23 +193,25 @@ export async function POST(req: Request) {
     } catch (primaryError) {
       logApi(ROUTE, { requestId, status: 200, latencyMs: Math.round(performance.now() - startTime), model: model || 'zhipu', fallback: true, reason: classifyUpstreamError(primaryError) });
       const fallbackStartTime = performance.now();
-      // Fallback model
+      // Fallback on the default backend: glm-4-flash historically, the local
+      // model when AI_BACKEND=openai-compatible. A self-hoster has no Zhipu key.
+      const fallbackModel = resolveDefaultChatModel(false);
       const fallbackResult = await streamText({
-        model: zhipu().chat(MODEL_IDS.zhipuFlash),
+        model: fallbackModel.model,
         maxRetries: FALLBACK_MAX_RETRIES,
         instructions: systemPrompt,
         messages: recentMessages,
         abortSignal: signal,
       });
       const response = fallbackResult.toUIMessageStreamResponse({
-        onError: streamErrorNotice(ROUTE, requestId, MODEL_IDS.zhipuFlash),
+        onError: streamErrorNotice(ROUTE, requestId, fallbackModel.modelId),
       });
       const fallbackEndTime = performance.now();
-      logApi(ROUTE, { requestId, status: 200, latencyMs: Math.round(fallbackEndTime - fallbackStartTime), model: MODEL_IDS.zhipuFlash, fallback: true });
-      logStreamUsage(ROUTE, requestId, MODEL_IDS.zhipuFlash, fallbackResult.usage, { fallback: true, started: fallbackStartTime });
+      logApi(ROUTE, { requestId, status: 200, latencyMs: Math.round(fallbackEndTime - fallbackStartTime), model: fallbackModel.modelId, fallback: true });
+      logStreamUsage(ROUTE, requestId, fallbackModel.modelId, fallbackResult.usage, { fallback: true, started: fallbackStartTime });
       response.headers.set('X-Response-Time', `${(fallbackEndTime - fallbackStartTime).toFixed(2)}ms`);
       response.headers.set('x-request-id', requestId);
-      response.headers.set('x-fallback', MODEL_IDS.zhipuFlash);
+      response.headers.set('x-fallback', fallbackModel.modelId);
       applyQuotaHeaders(response, quota);
       return response;
     }
