@@ -88,7 +88,10 @@
     `interview_mode`（`classic|agentic`，可空 + CHECK）与 `copilot_audit`（jsonb，
     助手交互审计：提问 / 回复 / 是否插入 / 是否运行 / 是否自行修改 / 验证笔记）。
     纯加列，不改任何策略：这两列落在 002 的 owner 策略覆盖内，候选人只能读写
-    自己那一行；历史行保持 `null`，classic 会话不写。首次执行任一环境都需要。
+    自己那一行；历史行保持 `null`，classic 会话不写。
+    **状态：当前 linked 项目（bfgglzjltfvfpobzscet）已于 2026-12-08 应用**
+    （SQL Editor 执行并通过 `information_schema.columns` 核验 `interview_mode`/`text`
+    与 `copilot_audit`/`jsonb` 均已存在且可空）；其他环境首次部署前仍需执行。
     未写 `IF NOT EXISTS` 的约束名冲突风险为零（列名与 CHECK 都是新的）。
 
 ## 冻结文件（只读，永不执行、永不编辑）
